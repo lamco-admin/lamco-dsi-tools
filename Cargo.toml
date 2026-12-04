@@ -1,6 +1,6 @@
 [package]
 name = "lamco-dsi-tools"
-version = "0.4.0"
+version = "0.4.1"
 edition = "2024"
 rust-version = "1.89"
 # The founder decided on 2026-12-03 that the crates go to crates.io later, and
@@ -11,7 +11,7 @@ license = "MIT OR Apache-2.0"
 description = "A toolkit that measures and diagnoses how programs see and control a Linux desktop: dsisee watches, dsido drives, dsitell analyzes."
 authors = ["Lamco Development LLC <office@lamco.io>"]
 repository = "https://github.com/lamco-admin/lamco-dsi-tools"
-homepage = "https://lamco.ai"
+homepage = "https://lamco.ai/products/lamco-dsi-tools/"
 readme = "README.md"
 keywords = ["wayland", "desktop", "diagnostics", "libei", "pipewire"]
 categories = ["command-line-utilities", "development-tools::debugging", "development-tools::profiling"]
@@ -235,7 +235,7 @@ pipewire = { version = "0.10", features = ["v0_3_65"], optional = true }
 # functions. Its only dependency is rustix, which is in the tree already.
 # The path is what a build in this repository uses, and the version is what a
 # package of this crate names, since a package holds no path.
-dsi-dmabuf-read = { version = "0.4.0", path = "crates/dsi-dmabuf-read", optional = true }
+dsi-dmabuf-read = { version = "0.4.1", path = "crates/dsi-dmabuf-read", optional = true }
 
 [dev-dependencies]
 # The generators of the man pages under doc/man and the shell completions

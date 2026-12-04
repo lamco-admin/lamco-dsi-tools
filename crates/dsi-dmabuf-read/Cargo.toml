@@ -1,6 +1,6 @@
 [package]
 name = "dsi-dmabuf-read"
-version = "0.4.0"
+version = "0.4.1"
 edition = "2024"
 rust-version = "1.89"
 # The founder decided on 2026-12-03 that the crates go to crates.io later, and

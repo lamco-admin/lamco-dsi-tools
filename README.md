@@ -3,6 +3,9 @@
 A toolkit that measures and diagnoses how programs see and control a Linux desktop: Screen capture, input,
 clipboard, session state, audio and displays, with timing for each.
 
+Its page is <https://lamco.ai/products/lamco-dsi-tools/>, and the documentation is at
+<https://lamco.ai/products/lamco-dsi-tools/docs/>.
+
 DSI stands for desktop session interfaces: The interfaces a program uses to see and control a Linux desktop.
 
 ## Install
@@ -39,8 +42,10 @@ the reason. Its two audio commands,
 libraries, and the `portable` one elsewhere.
 
 The `full` programs are built on Debian 12 against libpipewire 1.4.2, and `dsisee` and `dsido` are
-the two that need the library; `dsitell` and `dsido-uinput` do not. Which older releases of
-libpipewire the `full` programs run with has not been tried.
+the two that need the library; `dsitell` and `dsido-uinput` do not. A `full` build of 2026-11-27, made
+against the same libpipewire 1.4.2, ran with PipeWire 1.0.5 and with 1.6.0; the table under
+[What has been run on a real desktop](#what-has-been-run-on-a-real-desktop) says where. The released
+programs themselves have not been tried with a libpipewire older than 1.4.2.
 
 ### Verifying a download
 
@@ -184,8 +189,11 @@ dsido wlr replay inject.json --out replayed.json                   # the recorde
 
 ## What has been run on a real desktop
 
-The runs in the first table were made on 2026-11-26 and 2026-11-27, and those in the second on
-2026-11-27 and 2026-11-28 (UTC). Together they are every run on a real desktop so far.
+The runs in the first table were made on 2026-11-26 and 2026-11-27, and those in the second from
+2026-11-27 to 2026-11-29 (UTC). With the runs of the builds for 64-bit ARM, under them, they are every
+run on a real desktop so far. Every machine of the first two tables was a virtual machine with virtual
+graphics, but for the rows that name a function of a graphics card, so the times in them set desktops
+side by side under equal conditions and describe no real hardware.
 
 | Desktop | Build | What was run |
 |---|---|---|
@@ -199,7 +207,7 @@ The runs in the first table were made on 2026-11-26 and 2026-11-27, and those in
 The audio figure on these three machines, about 42.7 ms from playing to hearing on each, was measured on
 null sinks. It equals two quanta of 1024 frames at 48 kHz, so it describes the graph and no hardware.
 
-The runs of 2026-11-27 and 2026-11-28 (UTC), by what was measured:
+The runs from 2026-11-27 to 2026-11-29 (UTC), by what was measured:
 
 | What was run | Where, and what the run is known to have given |
 |---|---|
@@ -207,68 +215,121 @@ The runs of 2026-11-27 and 2026-11-28 (UTC), by what was measured:
 | `capture probe` over ext-image-copy-capture | COSMIC, cosmic-comp 1.0.0 |
 | Captures of a fleet of nine desktops | Mutter 48.7 and 51.0, KWin 6.5.6 and 6.8.2, Sway 1.9, Hyprland 0.56.2, labwc 0.20.3, cosmic-comp 1.0.0, Cinnamon on Wayland |
 | A screen cast through the portal with DMA-BUF buffers | KWin 6.7.4, on a function of an Intel Arc Pro B60. 472 of 472 buffers were DMA-BUFs, with the modifier 0x0. Their markers were not read |
+| Markers read from the DMA-BUFs of a graphics driver, and input to pixels on them | KWin 6.7.4, on a function of an Intel Arc Pro B60, on 2026-11-29. A screen cast through the portal whose buffers were linear DMA-BUFs (modifier 0x0) that the client library had not mapped: The helper mapped 72 of 72 read-only, a marker was decoded in 64 and none was found in 8. `dsido eis inject` with the witness and `--markers`, and `dsitell glass`: 22 of 22 steps were seen by the window and shown by a captured buffer |
 | `dsido output set` | Mutter 48.7 (DisplayConfig) and KWin 6.8.2 (kde_output_management_v2). On each: Applied, restored, and restored after an interrupt |
 | A virtual monitor through the portal | Mutter 48.7 and KWin 6.8.2 |
 | Restore tokens | Mutter 48.7 and KWin 6.8.2. The dialog was skipped on the second start |
 | `dsido input-capture enable` | Mutter 48.7. 3 activations |
 | The `kde-output-device` dissector | KWin 6.5.6 and 6.8.2 |
-| The portal route of the clipboard | Mutter 48.7. The selection signal was read, in its `(as)` form. The read of the content failed with `EAGAIN`; that is fixed since and has not been run again |
+| The portal route of the clipboard | Mutter 48.7. The selection signal was read, in its `(as)` form. The read of the content failed with `EAGAIN`, since GNOME hands back a pipe that is not ready yet. After the read was changed to wait on its pipe, 26 bytes were read through GNOME's portal in 11 ms; the record of that read does not name the GNOME release |
 | Touch through the kernel route: `dsido kernel inject touch` with `dsisee input witness` and `dsitell loop`, on 2026-11-28 | Sway 1.9: A tap and a drag delivered, the tap 2 of 2 steps and the drag 22 of 22. GNOME Shell 48.7: The drag delivered, 22 of 22; the witness recorded one touch down, 20 motions and one up, which are the drag's. The tap was reported as 2 of 2 by the build of that day, but its pairing took the drag's events, since that build's pairing had no end: The tap was not delivered |
 | Touch through libei: `dsido eis inject touch` with the witness, on 2026-11-28 | GNOME Shell 48.7: The steps were sent and not delivered. The witness's seat gained the touch capability 5.3 ms after the first step was requested |
 | The session watch started from an SSH login, on 2026-11-28 | Sway 1.9 and KWin 6.8.2: The watch followed the display session. On KWin it recorded the idle lock at +5:11 |
+| Markers read from DMA-BUFs through the helper, on 2026-11-28 | KWin 6.7.4, on a function of an Intel Arc Pro B60, 1920 by 1080, through the portal. 592 of 592 buffers were mapped read-only and every marker was decoded. KWin listed two buffer layouts, linear and implicit, and chose linear whether it was offered both or linear alone |
+| Long runs (`--soak`), ten minutes each, on 2026-11-28 | Sway 1.9, one run idle and one with four processors loaded: 36,408 intervals idle and 36,401 loaded, and 1 presented frame missed idle and 0 loaded. The instrument's own memory stayed at 11.2 MB from the first minute to the ninth. A capture that was killed outright was read back and flagged as not closed |
+| A long run paired with an animation that ended with it, on 2026-11-28 | Sway 1.9: No false stalls at the end, and no frames missed |
+| Long runs on the portal route, ten minutes each beside an animation of 60 frames a second, on 2026-11-28 | GNOME Shell 48.7: 35,922 buffers, no stalls, 68 presented frames missed. KWin 6.8.2: 18,075 buffers and 19 presented frames missed. Five minutes into the run KDE's idle timer locked the session and switched the display off, the capture fell to about two buffers a second, and 183 buffers showed no marker; the stall and rate findings were raised. The session watch was built after this run |
+| Keyboard layouts on the wlroots route: `dsido wlr inject` with `--layout` and the witness, on 2026-11-28 | Sway 1.9: Text typed on the German, French, British and US layouts, every key paired by the witness. The session's own layout was unchanged |
+| Input to pixels with the focus wait, on 2026-11-28 | KWin 6.8.2: 22 of 22 keys |
+| A window captured alone (`--window`) with `--read-markers`, on 2026-11-28 | cosmic-comp 1.0.0 (ext-image-copy-capture): 600 of 600 markers read. An earlier run in which pairing printed nothing was the test reading a file before it was written |
+| The cursor's own session (`--cursor`), on 2026-11-28 | cosmic-comp 1.0.0 (ext-image-copy-capture): 17,512 of 17,513 cursor frames held the same bytes as the one before, so the compositor answers a request without waiting for a change |
 | The idle inhibitor, on 2026-11-28 | KWin 6.8.2: It held off the lock for a run of 6.5 minutes |
+| Touch through the kernel route, again, on 2026-11-29 | GNOME Shell 48.7 and KWin 6.8.2: A tap and a drag delivered on each. On GNOME the witness recorded two touch downs and two touch ups, the tap's and the drag's |
+| Touch through libei, again, on 2026-11-29 | GNOME Shell 48.7 and KWin 6.8.2: A tap delivered on each. The seat had touch 37 ms (GNOME) and 42 ms (KWin) before the first step, which is what the wait before the first touch step was added for. The record names no drag on this route |
+| The idle inhibitor, on 2026-11-29 | GNOME Shell 48.7: It took both locks it asked for, logind's and the screen saver interface's with a cookie, and gave them back. The idle delay of that machine was zero, so there was no lock to hold off |
+| The idle inhibitor and the session watch against a real lock, on 2026-11-29 | GNOME Shell 48.7, set for the run to go idle after 60 seconds and to lock, and put back afterwards. Without the inhibitor the session was locked and idle at 1 minute 55 seconds, the capture stopped delivering, and the stalls were attributed to the locked span. With it the session never locked or went idle: 1,800 buffers every 30 seconds, and no stalls |
+| The cursor as metadata (`--cursor-mode metadata`) on the portal route, on 2026-11-29 | KWin 6.8.2: All 20 buffers carried the cursor. Eight pointer moves through the kernel route showed as a change of position in exactly eight buffers. The cursor's image, 32 by 32, came once and was recorded as a hash |
+
+Release 0.4.0, the `full` build from its tarball, was run on 2026-12-04 (UTC) on two more desktops, both
+virtual machines with no GPU:
+
+| Desktop | What was run |
+|---|---|
+| GNOME Shell 50.1 (Ubuntu 26.04.1, PipeWire 1.6.2, xdg-desktop-portal 1.21.1, libei 1.5.0) | `check --wake-portal`. `capture observe --route portal --persist permanent --restore-token`, twice: Through the dialog, `Start` was answered after a person's 26 seconds and returned a token; with the token, after 63.9 ms, read as no dialog, and the finding `PORTAL-010` was raised. One stream, with 1 and 2 memory buffers of a still screen. `eis probe`: The connection held, with one seat and three devices, all resumed |
+| KDE Plasma, KWin 6.8.2 (Manjaro, PipeWire 1.6.11, xdg-desktop-portal 1.22.1, libei 1.6.0) | The same. Through the dialog, `Start` was answered after 34 seconds; with the token, after 261.6 ms, read as no dialog, and `PORTAL-010` was raised. One stream, with 18 and 9 buffers, all DMA-BUFs with the modifier 0x0. `eis probe`: The connection held, with one seat and three devices, all resumed |
+
+Both desktops announced their libei devices at version 2 of `ei_device`, so neither run sent the `ready`
+request; see the list below.
+
+The builds for 64-bit ARM (aarch64) of release 0.4.0 were run on 2026-12-04 (UTC) on one desktop: GNOME
+Shell 48.7 on Debian 13, with PipeWire 1.4.2, on a fully emulated machine, so no time taken there says
+anything of a real one.
+
+| Build | What was run |
+|---|---|
+| `full` (`aarch64-unknown-linux-gnu`) | `dsisee check --wake-portal`: The first run, just after the machine started, was ended by its 30 second limit while the portal was being started, and said so of each dissector it had not reached; the second took 6.5 seconds and examined every function. `dsitell health` and `dsitell bundle` of that capture. `dsisee audio stream --duration 3`: 124 buffers arrived through libpipewire. A closed loop on the kernel route: `dsido kernel inject text hello` with `--elevate-with sudo`, a fullscreen `dsisee input witness`, and `dsitell loop`, which paired 10 of 10 keys. A witness window that was not fullscreen was not given the keyboard focus when started from a remote shell, and `--wait-witness` then sent nothing and said why |
+| `portable` (`aarch64-unknown-linux-musl`) | `dsisee check --wake-portal`, `dsitell health` and `dsitell bundle`. No `dsido` command of this build was run |
+
+Nothing has been run on aarch64 hardware.
 
 Not run anywhere:
 
-- `--soak` on any command, `dsitell timing --series` on a capture of a real run, and `dsido load cpu` and
-  `dsido load memory`
-- What was changed for touch after the runs of 2026-11-28: The wait before the first touch step on the
-  libei and kernel routes (`settle` and `touch_wait`), `--settle-ms` of `dsido eis inject`, the seat in
-  the witness's note, and the end of the injection capture that `dsitell loop` holds an event to.
-  `--step-ms` and `INPUT-013` have not been run either, and no touch has been seen on KWin
+- `dsido load memory`
+- `--step-ms` and `INPUT-013`
 - The `ready` request on a libei connection. The client library is `reis` 0.7.1 since 2026-12-03, which
   announces version 3 of `ei_device`, and the instrument answers each device's `done` with `ready` and
   records it as `device_ready_sent`. Every run of `eis probe`, `eis observe` and `dsido eis inject` in
-  the tables above was made with `reis` 0.6, which announced version 2 and had no such request, so no
-  run on a desktop has sent it. It was run only against the server half of the same library, in a test.
+  the tables above was made with `reis` 0.6, which announced version 2 and had no such request, so none of
+  them sent it. `eis probe` of release 0.4.0 was run on 2026-12-04 on GNOME Shell 50.1 with libei 1.5.0
+  and on KWin 6.8.2 with libei 1.6.0: Both announced their devices at version 2 and resumed them, and the
+  request was not sent. So no run on a desktop has sent it. It was run only against the server half of
+  the same library, in a test.
   What would confirm it: On a desktop whose compositor is built against libeis 1.6.0 or later and sets
   `EIS_FLAG_DEVICE_READY`, `dsisee eis probe --out probe.json` with the dialog allowed. The capture has
   to hold, for each `device_added` whose `ei_device_version` is 3, a `device_ready_sent` and after it a
   `device_resumed`, and the report `Devices resumed` above zero. A `device_added` at version 2 says the
   compositor does not ask for the request, and such a run confirms only that nothing else broke
-- `--layout` of `dsido wlr inject` with any layout, and the reading of a libei keyboard's announced
-  keymap (its hash and the name of its symbols)
-- `--wait-focus` of `dsisee input witness`, its request to be activated and its note of the keyboard
-  focus, and `--wait-witness` of the three `inject` commands
+- `--layout` of `dsido wlr inject` on any compositor but Sway 1.9, and the reading of a libei keyboard's
+  announced keymap (its hash and the name of its symbols)
 - `--redact-app-ids` of `dsitell bundle` and `dsitell scrub`, and the replacement of window titles, on a
   capture of a real desktop
-- `--until-file` of `dsisee capture observe`, and `--animation`, `--from` and `--until` of `dsitell
-  timing --series` and `--animation` of `dsitell health` on captures of a real run
-- The idle inhibitor on any desktop but KWin 6.8.2
-- The watch of the session through an idle hint or an output switched off, and `--exclude-locked` of
-  `dsitell timing --series` on a capture of a real run. The first watch, which followed the command's own
+- `--from` and `--until` of `dsitell timing --series` on a capture of a real run
+- The idle inhibitor on any desktop but KWin 6.8.2 and GNOME Shell 48.7
+- The watch of the session through an output switched off. The first watch, which followed the command's own
   session, was also run on an X11 session (systemd 257) on 2026-11-28, beside `dsisee portal probe
   --duration 2`, where nothing changed: It found its session by the process, subscribed, and read it at
   both ends
-- `--window` and `--cursor` of the two `capture` commands, on any compositor with
-  ext-image-copy-capture
+- `--window` and `--cursor` of the two `capture` commands, on any compositor but cosmic-comp 1.0.0
 - `--output` of `dsido screen animate` and of `dsisee input witness`, and `dsisee observe` on a machine
   with more than one output
-
-- The portal clipboard's read of a selection's content as it now waits on its pipe
 - `--wake-services` succeeding in starting a service
 - `dsido output set` through Mutter's DisplayConfig on GNOME 51, and through KWin's
   kde_output_management_v2 on KWin 6.5.6
 - `--session remote-desktop` on the capture commands
 - A service that exports `org.freedesktop.RemoteDesktop1`
 - The output order from `kde_output_order_v1`
-- `--memory-buffers` of the two `capture` commands, and `--modifiers` with any value but the default
-- The reading of a marker from a DMA-BUF of a graphics driver: The one capture with DMA-BUFs read
-  none, and it was taken before the helper that maps a linear one existed. The helper's tests have read a
-  DMA-BUF of the kernel's `udmabuf` driver, which is no screen cast and no graphics driver
+- `--memory-buffers` of the two `capture` commands, and `--modifiers` with `all` or with a list other
+  than `linear`
+- The reading of a marker from a DMA-BUF of any graphics driver but the one in the table above, and
+  from a DMA-BUF whose modifier is not the linear one, which is never read as pixels
 - `--no-dmabuf-map`
-- The cursor measurement of `--cursor-mode metadata`: The counts, the hashing of a cursor's image, and
-  the cursor lines of `dsitell timing`
+- `--cursor-mode metadata` on any desktop but KWin 6.8.2, the cursor lines of `dsitell timing` for a
+  capture taken with it, and `CAP-013`
+
+Not recorded either way. A run in the tables above may have used one of these, and the record of that
+run does not say so, so each is listed neither as run nor as not run:
+
+- Which commands took `--soak` in the long runs. The record names the desktop and the route of each and
+  no command
+- `dsido load cpu`. One of the long runs on Sway 1.9 was made with four processors loaded, and the record
+  does not name what loaded them
+- `dsitell timing --series` and its `--exclude-locked` on a capture of a real run. The record gives
+  figures of the long runs minute by minute, and the stalls of one with its locked span left out, and
+  does not name the command that gave them
+- `--until-file` of `dsisee capture observe`, and `--animation` of `dsitell timing --series` and of
+  `dsitell health`. The paired long run on Sway 1.9 ended with its animation, and the record does not
+  say by which of the two
+- `--wait-focus` of `dsisee input witness`, with its request to be activated and its note of the
+  keyboard focus, and `--wait-witness` of the three `inject` commands with a witness that had the focus.
+  The run on KWin 6.8.2 was made "with the focus wait", which may be either. On aarch64 `--wait-witness`
+  was run with a witness that had no focus, and sent nothing
+- `--modifiers linear`. On KWin 6.7.4 the stream was offered both layouts and the linear one alone, and
+  the record does not name the option
+- Of what was changed for touch after the runs of 2026-11-28: The `settle` and `touch_wait` records,
+  `--settle-ms` of `dsido eis inject`, the wait on the kernel route, the seat in the witness's note, and
+  the end of the injection capture that `dsitell loop` holds an event to. The runs of 2026-11-29 were
+  made after those changes, and their record says what was delivered and when the seat had touch on the
+  libei route, and nothing of these
 
 ## The three tools
 
@@ -490,8 +551,8 @@ interface.
   picks memory here. The pixel formats are the four 8-bit ones, so a 10-bit or HDR cast is not offered.
 - The stream client has been built and its tests run against libpipewire 1.4.2. PipeWire 1.6.12 is the
   current upstream release and has not been tried. The tests cover the parameters sent, the records and
-  each conversion from libpipewire's structures; no stream on a live GNOME or KDE desktop has been read
-  yet.
+  each conversion from libpipewire's structures. A stream has been read on a live desktop, on GNOME
+  Shell 48.7 and on KDE Plasma 6.8.2; the table under "What has been run on a real desktop" says which.
 - A buffer's `pts` is the producer's own time, and nothing says where its clock starts counting. It is
   never subtracted from the instrument's arrival time.
 - A screen that does not change may produce one buffer and no more, since compositors send a buffer when
@@ -624,9 +685,10 @@ runs across several commands, and a step whose own event never came would otherw
 next command's: Unbounded, the steps of a tap whose events never came would be paired with those of a
 drag sent after it, seconds later. The report counts the events that came after the end.
 
-Touch was run on 2026-11-28 on Sway 1.9 and on GNOME Shell 48.7, with the builds of that day; the table
-under "What has been run on a real desktop" says what those runs gave. Nothing of what was changed after
-them has been run.
+Touch was run on 2026-11-28 on Sway 1.9 and on GNOME Shell 48.7, with the builds of that day, and again
+on 2026-11-29 on GNOME Shell 48.7 and on KWin 6.8.2, after the changes those runs led to. The table under
+"What has been run on a real desktop" says what each run gave, and the list under it what of the changes
+the record of the second runs does not speak of.
 
 ### What a capture of an injection holds
 
@@ -753,9 +815,11 @@ dsisee capture probe --route portal --modifiers linear --read-markers --duration
 dsitell glass animate.json linear.json
 ```
 
-The helper has not been run against a buffer of a graphics driver. Whether a driver lets a client map its
-buffers at all, what a sync costs there, and whether the rows are where the stream's stride says, only
-such a run shows.
+The helper has been run against the buffers of one graphics driver, on 2026-11-28 and on 2026-11-29:
+KWin 6.7.4 on a function of an Intel Arc Pro B60, where it mapped 592 of 592 buffers read-only in the
+first run and every marker was decoded, and 72 of 72 linear DMA-BUFs in the second, of which the markers
+of 64 were decoded. Whether another driver lets a client map its buffers at all, what a sync costs there,
+and whether the rows are where the stream's stride says, only a run on that driver shows.
 
 ### The cursor as metadata
 
@@ -785,7 +849,9 @@ dsitell timing move.json cursor.json
 
 Every time is the arrival of a buffer on the instrument's clock: When a consumer of the stream learned of
 the cursor, not when it moved. A cast asked for the cursor as metadata whose buffers carry no cursor block
-raises `CAP-013`. None of this has been run on a desktop.
+raises `CAP-013`. The counts and the hash of the cursor's image were run on KWin 6.8.2 on 2026-11-29; the
+table under "What has been run on a real desktop" says what that run gave. The three lines of `dsitell
+timing` and `CAP-013` have not been run on a desktop.
 
 ### Long runs and load
 
@@ -969,7 +1035,7 @@ another's monitor. What the client does not read is recorded as not read, with t
 position, which reaches a stream as a raw pointer this program is built without the means to follow, and
 the stream's clock read at the moment of a call, which the client library has no binding for.
 
-No stream of this kind has been connected to a PipeWire daemon yet; see
+Both streams have been connected to a PipeWire daemon on a live desktop; see
 [What has been run on a real desktop](#what-has-been-run-on-a-real-desktop).
 
 ## dsitell commands
@@ -1417,8 +1483,10 @@ it is dynamically linked and runs only where that library is installed. Building
 development files (`libpipewire-0.3-dev` on Debian, which brings the SPA headers), `pkg-config`, and
 libclang, because the bindings are generated from the headers at build time. It has been built and its
 tests run against libpipewire 1.4.2. It does not build against libpipewire 0.3.65, which Debian 12 has:
-The bindings name a constant that release does not have. The oldest release it builds against, and the
-oldest it runs with, have not been found.
+The bindings name a constant that release does not have. The oldest release it builds against has not
+been found. A build against 1.4.2 has run with PipeWire 1.0.5, on Sway 1.9, and with 1.6.0, on KDE Plasma
+6.8.2, both on 2026-11-27. Nothing older than 1.0.5 has been tried, so the oldest it runs with has not
+been found either.
 PipeWire 1.6.12 is the current upstream release and has not been tried. The tables of SPA identifiers in
 `src/dissect/capture/spa_pod.rs` were checked against the headers of PipeWire 1.4.2, and a test in the
 `pipewire` build compares the parameters the client sends with what libspa reads them as.

@@ -83,8 +83,9 @@ state is written in the shape of those answers: One monitor on a connector, twen
 which the tests keep two, each mode's supported scales as single-precision numbers sent as doubles
 (`1.5094339847564697` among them, which is why a scale that is asked for stands for the supported one
 within 0.02 of it), `color-mode` and `is-for-lease` among the monitor's properties, one logical monitor,
-and `layout-mode` 1 with `supports-changing-layout-mode` true. `ApplyMonitorsConfig` has not been called
-on a desktop by this code.
+and `layout-mode` 1 with `supports-changing-layout-mode` true. `ApplyMonitorsConfig` was called by `dsido
+output set` on GNOME Shell 48.7, where a change of scale was applied, restored, and restored after an
+interrupt; the README's table of runs holds it. It has not been called on GNOME 51 by this code.
 
 ## KWin: `kde_output_management_v2`
 

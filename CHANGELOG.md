@@ -5,10 +5,33 @@ All notable changes to lamco-dsi-tools are documented here. The format follows
 programs `dsisee`, `dsido`, `dsitell` and `dsido-uinput` are released together, with the helper crate
 `dsi-dmabuf-read`.
 
+## [0.4.1] - 2026-12-04
+
+A corrections release. The programs do what those of 0.4.0 do; only the version they report differs.
+
+### Changed
+
+- **The README's record of what has been run** was behind the runs. Its table gains the runs made from
+  2026-11-28 to 2026-11-29 that it lacked (long runs, keyboard layouts, a window and the cursor captured
+  alone, touch by both routes on GNOME Shell and KWin, the idle inhibitor against a real lock, the cursor
+  as metadata, and markers read from the DMA-BUFs of a graphics driver), the runs of the builds for
+  64-bit ARM, and the runs of release 0.4.0 on GNOME Shell 50.1 and KWin 6.8.2. Twelve statements that
+  something had never been run are removed or narrowed, and a new list, "Not recorded either way", holds
+  what the record of the runs does not settle.
+- **libpipewire:** The README said the `full` set needs libpipewire 0.3.65 or later. It does not build
+  against 0.3.65. It is built against 1.4.2, and a build against 1.4.2 has run with 1.0.5 and 1.6.0.
+- **The `ready` request of libei** is still not run on a desktop: The two desktops release 0.4.0 was
+  run on announced their devices at version 2 of `ei_device`. The README says so.
+- **The website.** The README and the manifest name <https://lamco.ai/products/lamco-dsi-tools/> and its
+  documentation.
+- `docs/reference/display-configuration.md` says Mutter's `ApplyMonitorsConfig` has been called on GNOME
+  Shell 48.7.
+
 ## [0.4.0] - 2026-12-04
 
 The first release. The README lists every command with what it does, and its table under "What has been
-run on a real desktop" says which commands were run, on which desktop and when, and which were never run.
+run on a real desktop" says which commands were run, on which desktop and when, which were never run,
+and which the record of the runs does not settle.
 
 ### Added
 
@@ -82,4 +105,5 @@ run on a real desktop" says which commands were run, on which desktop and when, 
 - A `portable` build, which is what a static program is, records a screen cast's stream as not read
   and ends `dsisee audio stream` and `dsido audio play` as not available. Reading the stream, which
   is the capture route of GNOME and KDE, needs a build with the `pipewire` feature.
-- `--soak` and several options have not been run on a real desktop. The README's table lists them.
+- Several commands and options have not been run on a real desktop. The README lists them under its
+  table of runs.
