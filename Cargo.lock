@@ -316,13 +316,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "75b325c5dbd37f80359721ad39aca5a29fb04c89279657cffdda8736d0c0b9d2"
 
 [[package]]
-name = "dsi-dmabuf-read"
-version = "0.4.1"
-dependencies = [
- "rustix",
-]
-
-[[package]]
 name = "either"
 version = "1.19.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -614,8 +607,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "lamco-dmabuf-read"
+version = "0.4.2"
+dependencies = [
+ "rustix",
+]
+
+[[package]]
 name = "lamco-dsi-tools"
-version = "0.4.1"
+version = "0.4.2"
 dependencies = [
  "anyhow",
  "ashpd",
@@ -625,9 +625,9 @@ dependencies = [
  "clap",
  "clap_complete",
  "clap_mangen",
- "dsi-dmabuf-read",
  "evdev",
  "futures",
+ "lamco-dmabuf-read",
  "pipewire",
  "reis",
  "rustix",

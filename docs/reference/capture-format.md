@@ -781,7 +781,7 @@ is `not_read` too, with the helper's words as the `reason` and the path it was t
 `read_path`; a refused sync is an error at either end, and the rows are not used. `--no-dmabuf-map` turns
 the helper off, which gives what a capture said before there was one, word for word.
 
-The helper is `crates/dsi-dmabuf-read`, the one crate of the repository with `unsafe` code, and is in a
+The helper is `crates/lamco-dmabuf-read`, the one crate of the repository with `unsafe` code, and is in a
 build with the `pipewire` feature only. The main package forbids `unsafe` as before. The helper takes the
 number the data block gives with the size the block reports, examines it, and lends the descriptor to a
 closure of the stream reader for the length of one copy, as a value that can only have rows copied from

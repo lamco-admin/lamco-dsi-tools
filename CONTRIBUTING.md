@@ -40,7 +40,7 @@ issue first and say what you have in mind.
 ## Building
 
 Rust 1.89 or later. The repository is a Cargo workspace of two packages: `lamco-dsi-tools`, and the
-helper crate `crates/dsi-dmabuf-read`. A cargo command run at the top with no `-p` and no
+helper crate `crates/lamco-dmabuf-read`. A cargo command run at the top with no `-p` and no
 `--workspace` builds the first alone.
 
 ```bash
@@ -79,9 +79,9 @@ cargo clippy --locked --features portable --all-targets -- -D warnings
 cargo clippy --locked --no-default-features --all-targets -- -D warnings
 
 # The helper crate.
-cargo build --locked -p dsi-dmabuf-read
-cargo test --locked -p dsi-dmabuf-read -- --nocapture
-cargo clippy --locked -p dsi-dmabuf-read --all-targets -- -D warnings
+cargo build --locked -p lamco-dmabuf-read
+cargo test --locked -p lamco-dmabuf-read -- --nocapture
+cargo clippy --locked -p lamco-dmabuf-read --all-targets -- -D warnings
 
 # With libpipewire's development files installed.
 cargo build --locked --features full --workspace

@@ -170,7 +170,7 @@ jobs:
           done
 
   helper:
-    name: Helper crate (dsi-dmabuf-read)
+    name: Helper crate (lamco-dmabuf-read)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -181,18 +181,18 @@ jobs:
         run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component clippy
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - name: Build
-        run: cargo build --locked -p dsi-dmabuf-read
+        run: cargo build --locked -p lamco-dmabuf-read
       - name: Test
         run: |
           # The test of a real DMA-BUF needs /dev/udmabuf. Where it cannot be
           # opened the test prints NOT RUN and passes, so the line is looked
           # for and said: A green job with it did not run that test.
-          cargo test --locked -p dsi-dmabuf-read -- --nocapture 2>&1 | tee helper-test.log
+          cargo test --locked -p lamco-dmabuf-read -- --nocapture 2>&1 | tee helper-test.log
           if grep -q 'NOT RUN' helper-test.log; then
             echo "::notice::The helper's test of a real DMA-BUF was NOT RUN: /dev/udmabuf could not be opened on this runner."
           fi
       - name: Clippy, warnings as errors
-        run: cargo clippy --locked -p dsi-dmabuf-read --all-targets -- -D warnings
+        run: cargo clippy --locked -p lamco-dmabuf-read --all-targets -- -D warnings
 
   full:
     name: Full set, with libpipewire

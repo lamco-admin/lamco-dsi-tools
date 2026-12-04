@@ -19,7 +19,7 @@ fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).to_path_buf()
 }
 
-const HELPER: &str = "crates/dsi-dmabuf-read";
+const HELPER: &str = "crates/lamco-dmabuf-read";
 
 /// Whether the tree this test is built from is a package of this crate alone:
 /// Its manifest has no workspace table and the helper is not beside it. One of
@@ -204,7 +204,7 @@ fn this_package_forbids_the_keyword_and_holds_none() {
     } else {
         assert!(
             table(&manifest, "[workspace]")
-                .contains(&"members = [\".\", \"crates/dsi-dmabuf-read\"]"),
+                .contains(&"members = [\".\", \"crates/lamco-dmabuf-read\"]"),
             "the workspace has a member this test does not know of"
         );
     }

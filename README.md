@@ -60,6 +60,19 @@ gpg --verify SHA256SUMS.asc SHA256SUMS            # the list is the one that was
 sha256sum --check --ignore-missing SHA256SUMS     # the tarball you have is the one in the list
 ```
 
+### From crates.io
+
+```bash
+cargo install lamco-dsi-tools --features portable
+```
+
+That builds and installs `dsisee`, `dsido`, `dsitell` and `dsido-uinput` from source, and needs Rust 1.89
+or later. `--features portable` is every feature that links no system library; without it only the
+default feature is built, which leaves several commands out. `--features full` adds the PipeWire
+client, and then the build needs libpipewire's development files, `pkg-config` and libclang, as
+[Building](#building) says. The crate is published from this repository at each release's tag. The helper
+crate it depends on with the `pipewire` feature, `lamco-dmabuf-read`, is published beside it.
+
 ### From source
 
 Building needs Rust 1.89 or later and, for every feature set but `full`, nothing else.
@@ -794,7 +807,7 @@ On the portal route the buffers are often DMA-BUFs. One is read in two cases, an
 `read_path` says which. Where the PipeWire client library mapped it, which the library does only when the
 buffer's producer set the `MAPPABLE` flag, it is read in place. Where the library did not, and the
 stream's format is fixed on the linear modifier (`0x0`), it is read through a helper: A small crate of
-this repository, `crates/dsi-dmabuf-read`, that maps the buffer read-only, copies the rows asked for
+this repository, `crates/lamco-dmabuf-read`, that maps the buffer read-only, copies the rows asked for
 between a `DMA_BUF_IOCTL_SYNC` that starts a read and one that ends it, and unmaps. It is the one place
 here with `unsafe` code; the main package forbids it as before, and a test fails if the keyword appears
 anywhere else. The helper is in a build with the `pipewire` feature only. What it copies is searched for
@@ -1440,9 +1453,9 @@ cargo build --release
 
 Requires Rust 1.89 or later (edition 2024). The three programs are written to `target/release/`.
 
-The repository is a Cargo workspace of two packages: This one, and `crates/dsi-dmabuf-read`, the helper
+The repository is a Cargo workspace of two packages: This one, and `crates/lamco-dmabuf-read`, the helper
 that maps a DMA-BUF. A cargo command run at the top with no `-p` and no `--workspace` builds this
-package, which pulls the helper in only with the `pipewire` feature. `cargo test -p dsi-dmabuf-read`
+package, which pulls the helper in only with the `pipewire` feature. `cargo test -p lamco-dmabuf-read`
 runs the helper's own tests, which need no system library.
 
 | Feature | Default | What it adds | What it brings in |
@@ -1453,7 +1466,7 @@ runs the helper's own tests, which need no system library.
 | `kernel` | no | `dsido kernel inject` and the `dsido-uinput` helper | `evdev` |
 | `clipboard` | no | `dsisee clipboard observe`, `dsido clipboard set`, and the data-control dissectors of `observe` and `clipboard routes`. The portal route also needs `eis` | `wayland-protocols`, `wayland-protocols-wlr` |
 | `outputs` | no | `dsido output set`, and the wl_output, wlr-output-management and kde_output_device_v2 dissectors of `dsisee output observe` and `observe` | `wayland-protocols`, `wayland-protocols-wlr`, `wayland-protocols-plasma`, `wayland-scanner` and `bitflags` (the last two generate and carry the types of the two definitions under `protocols/`, KWin's output devices and its output management, and both were in the tree already) |
-| `pipewire` | no | The PipeWire client: It reads a screen cast's stream, for `capture observe`, `capture probe` and `observe` on GNOME and KDE, and it is what `dsisee audio stream` listens with and `dsido audio play` plays with. It turns on `capture` | `pipewire` (which links the system's libpipewire-0.3), and `dsi-dmabuf-read`, the helper crate of this repository, whose one dependency is `rustix` with its `mm` and `fs` features |
+| `pipewire` | no | The PipeWire client: It reads a screen cast's stream, for `capture observe`, `capture probe` and `observe` on GNOME and KDE, and it is what `dsisee audio stream` listens with and `dsido audio play` plays with. It turns on `capture` | `pipewire` (which links the system's libpipewire-0.3), and `lamco-dmabuf-read`, the helper crate of this repository, whose one dependency is `rustix` with its `mm` and `fs` features |
 | `portable` | no | Every feature that needs no system library: `eis`, `capture`, `input`, `kernel`, `clipboard` and `outputs`. The set for a static build that can be copied to any machine | |
 | `full` | no | Everything: `portable` and `pipewire` | |
 
@@ -1611,7 +1624,7 @@ src/
                     session_inhibit (the idle inhibitors of logind and of the session's screen
                     saver service, taken, held and given back)
 crates/
-  dsi-dmabuf-read/  the helper that maps a DMA-BUF read-only and copies rows out of it: The one crate
+  lamco-dmabuf-read/  the helper that maps a DMA-BUF read-only and copies rows out of it: The one crate
                     with unsafe code, a package of its own, in a build with the pipewire feature
 tests/fixtures/     inputs for the unit tests: a pw-dump, a profiler stream, portal descriptors and
                     introspection, a registry, and each compositor's version output

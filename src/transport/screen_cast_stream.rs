@@ -19,7 +19,7 @@
 //! client library mapped it, through the slice the library's safe interface
 //! hands out. A DMA-BUF the library did not map, which is what it leaves one
 //! its producer did not mark mappable, is read through the helper crate
-//! `dsi-dmabuf-read` when the stream's format is fixed on the linear
+//! `lamco-dmabuf-read` when the stream's format is fixed on the linear
 //! modifier: The helper maps it read-only, copies the rows asked for between
 //! two `DMA_BUF_IOCTL_SYNC` calls, and unmaps, and the copy is searched and
 //! dropped. `--no-dmabuf-map` turns that off. Every other block the library
@@ -637,20 +637,20 @@ pub(super) fn failed(doing: &'static str) -> impl Fn(pipewire::Error) -> Fault {
 /// rows are, which may be a refusal and is then the answer for any rows.
 fn copy_through_helper<Holder: ?Sized>(
     holder: &Holder,
-    reported: dsi_dmabuf_read::Reported,
+    reported: lamco_dmabuf_read::Reported,
     at: &Result<RowsAt, String>,
     wanted: Range<u32>,
 ) -> Result<Vec<u8>, String> {
     let refused =
-        |refusal: dsi_dmabuf_read::Refused| pipewire_stream::helper_refused(&refusal.to_string());
+        |refusal: lamco_dmabuf_read::Refused| pipewire_stream::helper_refused(&refusal.to_string());
     let at = at.as_ref().map_err(Clone::clone)?;
-    let plane = dsi_dmabuf_read::Plane {
+    let plane = lamco_dmabuf_read::Plane {
         offset: at.offset,
         size: at.size,
         stride: at.stride,
         height: at.height,
     };
-    dsi_dmabuf_read::with_descriptor_of(holder, reported, |lent| lent.copy_rows(&plane, wanted))
+    lamco_dmabuf_read::with_descriptor_of(holder, reported, |lent| lent.copy_rows(&plane, wanted))
         .map_err(refused)?
         .map_err(refused)
 }
@@ -672,7 +672,7 @@ fn look_through_helper(
     // of, which is what the helper's contract asks, and each lending ends
     // with the copy it is for, inside the `process` event the buffer was
     // dequeued in.
-    let reported = dsi_dmabuf_read::Reported {
+    let reported = lamco_dmabuf_read::Reported {
         raw: data.as_raw().fd,
         max_size: u64::from(data.as_raw().maxsize),
     };
@@ -1846,7 +1846,7 @@ mod tests {
     fn the_helper_is_named_in_a_reading_by_its_own_words_and_its_refusal_is_the_reason() {
         use std::os::fd::AsRawFd;
 
-        assert_eq!(marker_read::HELPER_PATH, dsi_dmabuf_read::READ_PATH);
+        assert_eq!(marker_read::HELPER_PATH, lamco_dmabuf_read::READ_PATH);
 
         let at = Ok(RowsAt {
             offset: 0,
@@ -1857,7 +1857,7 @@ mod tests {
         // A descriptor that is no DMA-BUF, which is what a file is: The
         // helper refuses it, and maps nothing.
         let file = tempfile::tempfile().unwrap();
-        let of_file = dsi_dmabuf_read::Reported {
+        let of_file = lamco_dmabuf_read::Reported {
             raw: i64::from(file.as_raw_fd()),
             max_size: 4096,
         };
@@ -1870,7 +1870,7 @@ mod tests {
         );
         // A block with no descriptor, as the helper says it.
         let holder = ();
-        let none = dsi_dmabuf_read::Reported {
+        let none = lamco_dmabuf_read::Reported {
             raw: -1,
             max_size: 0,
         };

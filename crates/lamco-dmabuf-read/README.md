@@ -1,4 +1,4 @@
-# dsi-dmabuf-read
+# lamco-dmabuf-read
 
 Rows of a DMA-BUF, copied out through a read-only mapping.
 

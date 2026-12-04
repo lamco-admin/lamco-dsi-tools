@@ -23,7 +23,7 @@ The latest release is the one that gets fixes. There are no maintained older rel
 ## What is in scope
 
 Any defect of the programs `dsisee`, `dsido`, `dsitell` and `dsido-uinput`, or of the helper crate
-`dsi-dmabuf-read`, that lets someone do what they could not do without the toolkit, or that makes
+`lamco-dmabuf-read`, that lets someone do what they could not do without the toolkit, or that makes
 public what the toolkit said it would keep back. Two parts deserve the most attention, and both are
 described below as the code stands: The uinput helper, and the redaction.
 
@@ -31,7 +31,7 @@ Also in scope:
 
 - `dsitell` reads capture files that other people wrote. A file that makes it do anything other than
   read the file and report on it is a vulnerability.
-- `dsi-dmabuf-read` is the one place in the repository with `unsafe` code. It maps a DMA-BUF
+- `lamco-dmabuf-read` is the one place in the repository with `unsafe` code. It maps a DMA-BUF
   read-only and copies rows out of it. Its module documentation lists each system call it makes and
   what it leaves unchecked.
 - A capture that holds what the documentation says no capture holds: A pixel of the screen, a sample

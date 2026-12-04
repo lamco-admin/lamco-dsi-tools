@@ -759,7 +759,7 @@ mod tests {
     /// be sealed.
     fn memfd() -> OwnedFd {
         let file = rustix::fs::memfd_create(
-            "dsi-dmabuf-read-test",
+            "lamco-dmabuf-read-test",
             MemfdFlags::CLOEXEC | MemfdFlags::ALLOW_SEALING,
         )
         .unwrap();

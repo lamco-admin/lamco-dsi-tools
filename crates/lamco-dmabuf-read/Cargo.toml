@@ -1,12 +1,8 @@
 [package]
-name = "dsi-dmabuf-read"
-version = "0.4.1"
+name = "lamco-dmabuf-read"
+version = "0.4.2"
 edition = "2024"
 rust-version = "1.89"
-# The founder decided on 2026-12-03 that the crates go to crates.io later, and
-# from the public repository only. This line is the guard until he approves a
-# publication, so it stays until then.
-publish = false
 license = "MIT OR Apache-2.0"
 description = "Maps a DMA-BUF read-only and copies rows of it out. The one crate of lamco-dsi-tools that may use unsafe code."
 authors = ["Lamco Development LLC <office@lamco.io>"]

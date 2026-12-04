@@ -1,9 +1,24 @@
 # Changelog
 
 All notable changes to lamco-dsi-tools are documented here. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/). A version names the toolkit as a whole: The
-programs `dsisee`, `dsido`, `dsitell` and `dsido-uinput` are released together, with the helper crate
-`dsi-dmabuf-read`.
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/). A version names the toolkit: The programs
+`dsisee`, `dsido`, `dsitell` and `dsido-uinput` are released together. The helper crate
+`lamco-dmabuf-read` (`dsi-dmabuf-read` before 0.4.2) has a version of its own, which moves only when the
+crate changes, so the two need not stay equal.
+
+## [0.4.2] - 2026-12-04
+
+### Changed
+
+- **The helper crate is now `lamco-dmabuf-read`.** It was `dsi-dmabuf-read`. The name is the only thing
+  that changed: Its directory, its package and its library carry the new one, and its entry and method are
+  as they were. It is renamed before its first publication on crates.io, where a name is permanent, to
+  carry the prefix the other crates of Lamco Development have and to keep it from reading as a crate for
+  the display panel bus, which the letters DSI name in Linux graphics. The programs do what those of
+  0.4.1 do.
+- **Both crates are published on crates.io,** `lamco-dsi-tools` and `lamco-dmabuf-read`, from the public
+  repository at this release's tag. `cargo install lamco-dsi-tools --features portable` installs the four
+  programs.
 
 ## [0.4.1] - 2026-12-04
 

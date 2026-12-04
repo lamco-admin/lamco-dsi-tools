@@ -1,12 +1,8 @@
 [package]
 name = "lamco-dsi-tools"
-version = "0.4.1"
+version = "0.4.2"
 edition = "2024"
 rust-version = "1.89"
-# The founder decided on 2026-12-03 that the crates go to crates.io later, and
-# from the public repository only. This line is the guard until he approves a
-# publication, so it stays until then.
-publish = false
 license = "MIT OR Apache-2.0"
 description = "A toolkit that measures and diagnoses how programs see and control a Linux desktop: dsisee watches, dsido drives, dsitell analyzes."
 authors = ["Lamco Development LLC <office@lamco.io>"]
@@ -53,7 +49,7 @@ pkg-fmt = "tgz"
 # before. A cargo command run here with no `-p` and no `--workspace` builds
 # this package only.
 [workspace]
-members = [".", "crates/dsi-dmabuf-read"]
+members = [".", "crates/lamco-dmabuf-read"]
 
 [lib]
 name = "lamco_dsi_tools"
@@ -147,7 +143,7 @@ full = ["portable", "pipewire"]
 # With it comes the helper crate that maps a linear DMA-BUF the client library
 # left unmapped, for --read-markers. The helper links nothing; it is here
 # because only the stream reader has a DMA-BUF to give it.
-pipewire = ["capture", "dep:pipewire", "dep:dsi-dmabuf-read"]
+pipewire = ["capture", "dep:pipewire", "dep:lamco-dmabuf-read"]
 
 [dependencies]
 tokio = { version = "1", features = ["full"] }
@@ -235,7 +231,7 @@ pipewire = { version = "0.10", features = ["v0_3_65"], optional = true }
 # functions. Its only dependency is rustix, which is in the tree already.
 # The path is what a build in this repository uses, and the version is what a
 # package of this crate names, since a package holds no path.
-dsi-dmabuf-read = { version = "0.4.1", path = "crates/dsi-dmabuf-read", optional = true }
+lamco-dmabuf-read = { version = "0.4.2", path = "crates/lamco-dmabuf-read", optional = true }
 
 [dev-dependencies]
 # The generators of the man pages under doc/man and the shell completions
