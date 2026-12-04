@@ -1,0 +1,4099 @@
+{
+  "schema_version": "v1",
+  "tool": "dsisee",
+  "tool_version": "0.1.0",
+  "timestamp": "2026-11-19T10:31:05.512004117+00:00",
+  "host": "saturn-desk",
+  "clock": {
+    "machine_id": "0f1e2d3c4b5a69788796a5b4c3d2e1f0",
+    "boot_id": "5b0c9a52-7d1e-4f6a-9c3b-2e8d4a6f1b70"
+  },
+  "window": {
+    "start": {
+      "clock": "instrument_arrival",
+      "value_ns": 61500000000000,
+      "role": "capture_start"
+    },
+    "end": {
+      "clock": "instrument_arrival",
+      "value_ns": 61500037516000,
+      "role": "capture_end"
+    },
+    "spans_two_clocks": false,
+    "uncertainty_ns": null
+  },
+  "instrument": {
+    "process_cpu_ns": 19300000
+  },
+  "environment": {
+    "wayland_display": "wayland-1",
+    "xdg_runtime_dir": "/run/user/1001",
+    "present": [
+      "wayland_socket",
+      "session_bus",
+      "system_bus",
+      "pw_dump"
+    ]
+  },
+  "dissectors": [
+    {
+      "mechanism_id": "compositor-identity",
+      "finding_prefix": "session.compositor",
+      "function": "session",
+      "transport": "host",
+      "observability": "polled",
+      "gates": {
+        "permission_dialog": false,
+        "needs_privilege": false,
+        "side_effects": false
+      },
+      "status": "ran",
+      "record_count": 7,
+      "detail": null,
+      "took": {
+        "start": {
+          "clock": "instrument_arrival",
+          "value_ns": 61500000040000,
+          "role": "dissector_start"
+        },
+        "end": {
+          "clock": "instrument_arrival",
+          "value_ns": 61500018102000,
+          "role": "dissector_end"
+        },
+        "spans_two_clocks": false,
+        "uncertainty_ns": null
+      }
+    },
+    {
+      "mechanism_id": "kernel-input",
+      "finding_prefix": "input.kernel_input",
+      "function": "input",
+      "transport": "host",
+      "observability": "polled",
+      "gates": {
+        "permission_dialog": false,
+        "needs_privilege": false,
+        "side_effects": false
+      },
+      "status": "ran",
+      "record_count": 6,
+      "detail": null,
+      "took": {
+        "start": {
+          "clock": "instrument_arrival",
+          "value_ns": 61500018142000,
+          "role": "dissector_start"
+        },
+        "end": {
+          "clock": "instrument_arrival",
+          "value_ns": 61500018242000,
+          "role": "dissector_end"
+        },
+        "spans_two_clocks": false,
+        "uncertainty_ns": null
+      }
+    },
+    {
+      "mechanism_id": "logind",
+      "finding_prefix": "session.logind",
+      "function": "session",
+      "transport": "dbus",
+      "observability": "polled",
+      "gates": {
+        "permission_dialog": false,
+        "needs_privilege": false,
+        "side_effects": false
+      },
+      "status": "ran",
+      "record_count": 2,
+      "detail": null,
+      "took": {
+        "start": {
+          "clock": "instrument_arrival",
+          "value_ns": 61500018282000,
+          "role": "dissector_start"
+        },
+        "end": {
+          "clock": "instrument_arrival",
+          "value_ns": 61500020512000,
+          "role": "dissector_end"
+        },
+        "spans_two_clocks": false,
+        "uncertainty_ns": null
+      }
+    },
+    {
+      "mechanism_id": "wayland-registry",
+      "finding_prefix": "protocols.wayland_registry",
+      "function": "protocols",
+      "transport": "wayland",
+      "observability": "first-party",
+      "gates": {
+        "permission_dialog": false,
+        "needs_privilege": false,
+        "side_effects": false
+      },
+      "status": "ran",
+      "record_count": 33,
+      "detail": null,
+      "took": {
+        "start": {
+          "clock": "instrument_arrival",
+          "value_ns": 61500020552000,
+          "role": "dissector_start"
+        },
+        "end": {
+          "clock": "instrument_arrival",
+          "value_ns": 61500021182000,
+          "role": "dissector_end"
+        },
+        "spans_two_clocks": false,
+        "uncertainty_ns": null
+      }
+    },
+    {
+      "mechanism_id": "portal",
+      "finding_prefix": "protocols.portal",
+      "function": "protocols",
+      "transport": "dbus",
+      "observability": "polled",
+      "gates": {
+        "permission_dialog": false,
+        "needs_privilege": false,
+        "side_effects": false
+      },
+      "status": "ran",
+      "record_count": 16,
+      "detail": null,
+      "took": {
+        "start": {
+          "clock": "instrument_arrival",
+          "value_ns": 61500021222000,
+          "role": "dissector_start"
+        },
+        "end": {
+          "clock": "instrument_arrival",
+          "value_ns": 61500024768000,
+          "role": "dissector_end"
+        },
+        "spans_two_clocks": false,
+        "uncertainty_ns": null
+      }
+    },
+    {
+      "mechanism_id": "pipewire-graph",
+      "finding_prefix": "capture.pipewire_graph",
+      "function": "capture",
+      "transport": "program",
+      "observability": "polled",
+      "gates": {
+        "permission_dialog": false,
+        "needs_privilege": false,
+        "side_effects": false
+      },
+      "status": "ran",
+      "record_count": 5,
+      "detail": null,
+      "took": {
+        "start": {
+          "clock": "instrument_arrival",
+          "value_ns": 61500024808000,
+          "role": "dissector_start"
+        },
+        "end": {
+          "clock": "instrument_arrival",
+          "value_ns": 61500033338000,
+          "role": "dissector_end"
+        },
+        "spans_two_clocks": false,
+        "uncertainty_ns": null
+      }
+    },
+    {
+      "mechanism_id": "pipewire-profiler",
+      "finding_prefix": "capture.pipewire_profiler",
+      "function": "capture",
+      "transport": "program",
+      "observability": "passive-evented",
+      "gates": {
+        "permission_dialog": false,
+        "needs_privilege": false,
+        "side_effects": false
+      },
+      "status": "not_available",
+      "record_count": 0,
+      "detail": "it needs the pw-profiler program, and this session has none",
+      "took": null
+    },
+    {
+      "mechanism_id": "ext-image-copy",
+      "finding_prefix": "capture.ext_image_copy",
+      "function": "capture",
+      "transport": "wayland",
+      "observability": "first-party",
+      "gates": {
+        "permission_dialog": false,
+        "needs_privilege": false,
+        "side_effects": false
+      },
+      "status": "failed",
+      "record_count": 0,
+      "detail": "creating the shared-memory buffer in /run/user/1001: No space left on device",
+      "took": {
+        "start": {
+          "clock": "instrument_arrival",
+          "value_ns": 61500033378000,
+          "role": "dissector_start"
+        },
+        "end": {
+          "clock": "instrument_arrival",
+          "value_ns": 61500035478000,
+          "role": "dissector_end"
+        },
+        "spans_two_clocks": false,
+        "uncertainty_ns": null
+      }
+    },
+    {
+      "mechanism_id": "wlr-screencopy",
+      "finding_prefix": "capture.wlr_screencopy",
+      "function": "capture",
+      "transport": "wayland",
+      "observability": "first-party",
+      "gates": {
+        "permission_dialog": false,
+        "needs_privilege": false,
+        "side_effects": false
+      },
+      "status": "failed",
+      "record_count": 0,
+      "detail": "creating the file behind the capture buffer: No space left on device (os error 28)",
+      "took": {
+        "start": {
+          "clock": "instrument_arrival",
+          "value_ns": 61500035518000,
+          "role": "dissector_start"
+        },
+        "end": {
+          "clock": "instrument_arrival",
+          "value_ns": 61500037418000,
+          "role": "dissector_end"
+        },
+        "spans_two_clocks": false,
+        "uncertainty_ns": null
+      }
+    },
+    {
+      "mechanism_id": "portal-screencast",
+      "finding_prefix": "capture.portal_screencast",
+      "function": "capture",
+      "transport": "pipewire",
+      "observability": "first-party",
+      "gates": {
+        "permission_dialog": true,
+        "needs_privilege": false,
+        "side_effects": false
+      },
+      "status": "skipped",
+      "record_count": 0,
+      "detail": "it shows a permission dialog; pass --allow-dialogs to run it",
+      "took": null
+    },
+    {
+      "mechanism_id": "eis",
+      "finding_prefix": "input.eis",
+      "function": "input",
+      "transport": "libei",
+      "observability": "first-party",
+      "gates": {
+        "permission_dialog": true,
+        "needs_privilege": false,
+        "side_effects": false
+      },
+      "status": "skipped",
+      "record_count": 0,
+      "detail": "it shows a permission dialog; pass --allow-dialogs to run it",
+      "took": null
+    },
+    {
+      "mechanism_id": "kde-output-device",
+      "finding_prefix": "output.kde_output_device",
+      "function": "outputs",
+      "transport": "wayland",
+      "observability": "polled",
+      "gates": {
+        "permission_dialog": false,
+        "needs_privilege": false,
+        "side_effects": false
+      },
+      "status": "ran",
+      "record_count": 1,
+      "detail": null,
+      "took": {
+        "start": {
+          "clock": "instrument_arrival",
+          "value_ns": 61500037458000,
+          "role": "dissector_start"
+        },
+        "end": {
+          "clock": "instrument_arrival",
+          "value_ns": 61500037491000,
+          "role": "dissector_end"
+        },
+        "spans_two_clocks": false,
+        "uncertainty_ns": null
+      }
+    }
+  ],
+  "records": [
+    {
+      "mechanism_id": "compositor-identity",
+      "finding_prefix": "session.compositor",
+      "member": "environment_variable",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500000044000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500000044000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "name",
+            {
+              "str": "XDG_CURRENT_DESKTOP"
+            }
+          ],
+          [
+            "value",
+            {
+              "str": "sway"
+            }
+          ],
+          [
+            "source",
+            {
+              "str": "environment variable of this process"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "compositor-identity",
+      "finding_prefix": "session.compositor",
+      "member": "environment_variable",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500000048000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500000048000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "name",
+            {
+              "str": "XDG_SESSION_TYPE"
+            }
+          ],
+          [
+            "value",
+            {
+              "str": "wayland"
+            }
+          ],
+          [
+            "source",
+            {
+              "str": "environment variable of this process"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "compositor-identity",
+      "finding_prefix": "session.compositor",
+      "member": "environment_variable",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500000052000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500000052000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "name",
+            {
+              "str": "WAYLAND_DISPLAY"
+            }
+          ],
+          [
+            "value",
+            {
+              "str": "wayland-1"
+            }
+          ],
+          [
+            "source",
+            {
+              "str": "environment variable of this process"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "compositor-identity",
+      "finding_prefix": "session.compositor",
+      "member": "compositor_process",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500000072000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500000072000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "source",
+            {
+              "str": "SO_PEERCRED of the Wayland socket, then /proc/<pid>/comm and /proc/<pid>/exe"
+            }
+          ],
+          [
+            "socket",
+            {
+              "str": "/run/user/1001/wayland-1"
+            }
+          ],
+          [
+            "pid",
+            {
+              "i32": 1650
+            }
+          ],
+          [
+            "uid",
+            {
+              "u32": 1001
+            }
+          ],
+          [
+            "name",
+            {
+              "str": "sway"
+            }
+          ],
+          [
+            "executable",
+            {
+              "str": "/usr/bin/sway"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "compositor-identity",
+      "finding_prefix": "session.compositor",
+      "member": "compositor_version",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500006072000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500006072000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "compositor",
+            {
+              "str": "Sway"
+            }
+          ],
+          [
+            "selected_by",
+            {
+              "str": "the name of the process on the Wayland socket"
+            }
+          ],
+          [
+            "command",
+            {
+              "str": "swaymsg -t get_version"
+            }
+          ],
+          [
+            "answers_for",
+            {
+              "str": "running compositor"
+            }
+          ],
+          [
+            "raw_output",
+            {
+              "str": "sway version 1.10.1\n"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "compositor-identity",
+      "finding_prefix": "session.compositor",
+      "member": "compositor_version",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500012072000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500012072000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "compositor",
+            {
+              "str": "Sway"
+            }
+          ],
+          [
+            "selected_by",
+            {
+              "str": "the name of the process on the Wayland socket"
+            }
+          ],
+          [
+            "command",
+            {
+              "str": "sway --version"
+            }
+          ],
+          [
+            "answers_for",
+            {
+              "str": "installed program"
+            }
+          ],
+          [
+            "raw_output",
+            {
+              "str": "sway version 1.10.1\n"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "compositor-identity",
+      "finding_prefix": "session.compositor",
+      "member": "compositor_version",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500018072000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500018072000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "compositor",
+            {
+              "str": "Sway"
+            }
+          ],
+          [
+            "selected_by",
+            {
+              "str": "the name of the process on the Wayland socket"
+            }
+          ],
+          [
+            "command",
+            {
+              "str": "swaymsg -r -t get_version"
+            }
+          ],
+          [
+            "answers_for",
+            {
+              "str": "running compositor"
+            }
+          ],
+          [
+            "raw_output",
+            {
+              "str": "{\"human_readable\": \"1.10.1\", \"variant\": \"sway\", \"major\": 1, \"minor\": 10, \"patch\": 1, \"loaded_config_file_name\": \"\\/home\\/mlindqvist\\/.config\\/sway\\/config\"}\n"
+            }
+          ],
+          [
+            "version",
+            {
+              "map": [
+                [
+                  "human_readable",
+                  {
+                    "str": "1.10.1"
+                  }
+                ],
+                [
+                  "variant",
+                  {
+                    "str": "sway"
+                  }
+                ],
+                [
+                  "major",
+                  {
+                    "u64": 1
+                  }
+                ],
+                [
+                  "minor",
+                  {
+                    "u64": 10
+                  }
+                ],
+                [
+                  "patch",
+                  {
+                    "u64": 1
+                  }
+                ]
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "kernel-input",
+      "finding_prefix": "input.kernel_input",
+      "member": "uinput_node",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500018182000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500018182000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "path",
+            {
+              "str": "/dev/uinput"
+            }
+          ],
+          [
+            "present",
+            {
+              "bool": true
+            }
+          ],
+          [
+            "mode",
+            {
+              "str": "0660"
+            }
+          ],
+          [
+            "uid",
+            {
+              "u32": 0
+            }
+          ],
+          [
+            "gid",
+            {
+              "u32": 995
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "kernel-input",
+      "finding_prefix": "input.kernel_input",
+      "member": "instrument_user",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500018212000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500018212000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "effective_uid",
+            {
+              "u32": 1001
+            }
+          ],
+          [
+            "effective_gid",
+            {
+              "u32": 1001
+            }
+          ],
+          [
+            "groups",
+            {
+              "list": [
+                {
+                  "u32": 4
+                },
+                {
+                  "u32": 27
+                },
+                {
+                  "u32": 995
+                },
+                {
+                  "u32": 1001
+                }
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "kernel-input",
+      "finding_prefix": "input.kernel_input",
+      "member": "input_device",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500018212000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500018212000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "name",
+            {
+              "str": "Power Button"
+            }
+          ],
+          [
+            "bus",
+            {
+              "str": "0019"
+            }
+          ],
+          [
+            "vendor",
+            {
+              "str": "0001"
+            }
+          ],
+          [
+            "product",
+            {
+              "str": "0001"
+            }
+          ],
+          [
+            "version",
+            {
+              "str": "0100"
+            }
+          ],
+          [
+            "phys",
+            {
+              "str": "LNXPWRBN/button/input0"
+            }
+          ],
+          [
+            "sysfs",
+            {
+              "str": "/devices/LNXSYSTM:00/LNXPWRBN:00/input/input0"
+            }
+          ],
+          [
+            "handlers",
+            {
+              "list": [
+                {
+                  "str": "kbd"
+                },
+                {
+                  "str": "event0"
+                }
+              ]
+            }
+          ],
+          [
+            "virtual",
+            {
+              "bool": false
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "kernel-input",
+      "finding_prefix": "input.kernel_input",
+      "member": "input_device",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500018212000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500018212000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "name",
+            {
+              "str": "AT Translated Set 2 keyboard"
+            }
+          ],
+          [
+            "bus",
+            {
+              "str": "0011"
+            }
+          ],
+          [
+            "vendor",
+            {
+              "str": "0001"
+            }
+          ],
+          [
+            "product",
+            {
+              "str": "0001"
+            }
+          ],
+          [
+            "version",
+            {
+              "str": "0100"
+            }
+          ],
+          [
+            "phys",
+            {
+              "str": "isa0060/serio0/input0"
+            }
+          ],
+          [
+            "sysfs",
+            {
+              "str": "/devices/platform/i8042/serio0/input/input2"
+            }
+          ],
+          [
+            "handlers",
+            {
+              "list": [
+                {
+                  "str": "sysrq"
+                },
+                {
+                  "str": "kbd"
+                },
+                {
+                  "str": "event2"
+                },
+                {
+                  "str": "leds"
+                }
+              ]
+            }
+          ],
+          [
+            "virtual",
+            {
+              "bool": false
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "kernel-input",
+      "finding_prefix": "input.kernel_input",
+      "member": "input_device",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500018212000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500018212000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "name",
+            {
+              "str": "Example Optical Mouse"
+            }
+          ],
+          [
+            "bus",
+            {
+              "str": "0003"
+            }
+          ],
+          [
+            "vendor",
+            {
+              "str": "046d"
+            }
+          ],
+          [
+            "product",
+            {
+              "str": "c077"
+            }
+          ],
+          [
+            "version",
+            {
+              "str": "0100"
+            }
+          ],
+          [
+            "phys",
+            {
+              "str": "usb-0000:00:14.0-2/input0"
+            }
+          ],
+          [
+            "sysfs",
+            {
+              "str": "/devices/pci0000:00/0000:00:14.0/usb1/1-2/1-2:1.0/0003:046D:C077.0001/input/input5"
+            }
+          ],
+          [
+            "handlers",
+            {
+              "list": [
+                {
+                  "str": "mouse0"
+                },
+                {
+                  "str": "event5"
+                }
+              ]
+            }
+          ],
+          [
+            "virtual",
+            {
+              "bool": false
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "kernel-input",
+      "finding_prefix": "input.kernel_input",
+      "member": "input_device",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500018212000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500018212000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "name",
+            {
+              "str": "Example Travel Keyboard"
+            }
+          ],
+          [
+            "bus",
+            {
+              "str": "0005"
+            }
+          ],
+          [
+            "vendor",
+            {
+              "str": "0001"
+            }
+          ],
+          [
+            "product",
+            {
+              "str": "0220"
+            }
+          ],
+          [
+            "version",
+            {
+              "str": "0100"
+            }
+          ],
+          [
+            "phys",
+            {
+              "str": "a4:5e:60:c1:9b:02"
+            }
+          ],
+          [
+            "sysfs",
+            {
+              "str": "/devices/virtual/misc/uhid/0005:004C:0220.0003/input/input19"
+            }
+          ],
+          [
+            "handlers",
+            {
+              "list": [
+                {
+                  "str": "kbd"
+                },
+                {
+                  "str": "event19"
+                }
+              ]
+            }
+          ],
+          [
+            "virtual",
+            {
+              "bool": false
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "logind",
+      "finding_prefix": "session.logind",
+      "member": "session_state",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500019382000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500019382000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "session",
+        "id": 0,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "session_id",
+            {
+              "str": "4"
+            }
+          ],
+          [
+            "uid",
+            {
+              "u32": 1001
+            }
+          ],
+          [
+            "user",
+            {
+              "str": "mlindqvist"
+            }
+          ],
+          [
+            "seat",
+            {
+              "str": "seat0"
+            }
+          ],
+          [
+            "object_path",
+            {
+              "str": "/org/freedesktop/login1/session/_34"
+            }
+          ],
+          [
+            "active",
+            {
+              "bool": true
+            }
+          ],
+          [
+            "state",
+            {
+              "str": "active"
+            }
+          ],
+          [
+            "idle_hint",
+            {
+              "bool": false
+            }
+          ],
+          [
+            "locked_hint",
+            {
+              "bool": false
+            }
+          ],
+          [
+            "type",
+            {
+              "str": "wayland"
+            }
+          ],
+          [
+            "class",
+            {
+              "str": "user"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "logind",
+      "finding_prefix": "session.logind",
+      "member": "session_state",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500020482000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500020482000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "session",
+        "id": 1,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "session_id",
+            {
+              "str": "c2"
+            }
+          ],
+          [
+            "uid",
+            {
+              "u32": 1002
+            }
+          ],
+          [
+            "user",
+            {
+              "str": "otheruser"
+            }
+          ],
+          [
+            "seat",
+            {
+              "str": "seat0"
+            }
+          ],
+          [
+            "object_path",
+            {
+              "str": "/org/freedesktop/login1/session/c2"
+            }
+          ],
+          [
+            "active",
+            {
+              "bool": false
+            }
+          ],
+          [
+            "state",
+            {
+              "str": "online"
+            }
+          ],
+          [
+            "idle_hint",
+            {
+              "bool": false
+            }
+          ],
+          [
+            "locked_hint",
+            {
+              "bool": false
+            }
+          ],
+          [
+            "type",
+            {
+              "str": "wayland"
+            }
+          ],
+          [
+            "class",
+            {
+              "str": "user"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wayland-registry",
+      "finding_prefix": "protocols.wayland_registry",
+      "member": "wl_registry.global",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500021152000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500021152000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "global",
+        "id": 1,
+        "phase": "created"
+      },
+      "payload": {
+        "map": [
+          [
+            "name",
+            {
+              "u32": 1
+            }
+          ],
+          [
+            "interface",
+            {
+              "str": "wl_compositor"
+            }
+          ],
+          [
+            "version",
+            {
+              "u32": 6
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wayland-registry",
+      "finding_prefix": "protocols.wayland_registry",
+      "member": "wl_registry.global",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500021152000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500021152000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "global",
+        "id": 2,
+        "phase": "created"
+      },
+      "payload": {
+        "map": [
+          [
+            "name",
+            {
+              "u32": 2
+            }
+          ],
+          [
+            "interface",
+            {
+              "str": "wl_subcompositor"
+            }
+          ],
+          [
+            "version",
+            {
+              "u32": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wayland-registry",
+      "finding_prefix": "protocols.wayland_registry",
+      "member": "wl_registry.global",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500021152000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500021152000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "global",
+        "id": 3,
+        "phase": "created"
+      },
+      "payload": {
+        "map": [
+          [
+            "name",
+            {
+              "u32": 3
+            }
+          ],
+          [
+            "interface",
+            {
+              "str": "wl_shm"
+            }
+          ],
+          [
+            "version",
+            {
+              "u32": 2
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wayland-registry",
+      "finding_prefix": "protocols.wayland_registry",
+      "member": "wl_registry.global",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500021152000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500021152000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "global",
+        "id": 4,
+        "phase": "created"
+      },
+      "payload": {
+        "map": [
+          [
+            "name",
+            {
+              "u32": 4
+            }
+          ],
+          [
+            "interface",
+            {
+              "str": "wl_data_device_manager"
+            }
+          ],
+          [
+            "version",
+            {
+              "u32": 3
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wayland-registry",
+      "finding_prefix": "protocols.wayland_registry",
+      "member": "wl_registry.global",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500021152000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500021152000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "global",
+        "id": 5,
+        "phase": "created"
+      },
+      "payload": {
+        "map": [
+          [
+            "name",
+            {
+              "u32": 5
+            }
+          ],
+          [
+            "interface",
+            {
+              "str": "wl_seat"
+            }
+          ],
+          [
+            "version",
+            {
+              "u32": 9
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wayland-registry",
+      "finding_prefix": "protocols.wayland_registry",
+      "member": "wl_registry.global",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500021152000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500021152000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "global",
+        "id": 6,
+        "phase": "created"
+      },
+      "payload": {
+        "map": [
+          [
+            "name",
+            {
+              "u32": 6
+            }
+          ],
+          [
+            "interface",
+            {
+              "str": "wl_output"
+            }
+          ],
+          [
+            "version",
+            {
+              "u32": 4
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wayland-registry",
+      "finding_prefix": "protocols.wayland_registry",
+      "member": "wl_registry.global",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500021152000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500021152000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "global",
+        "id": 7,
+        "phase": "created"
+      },
+      "payload": {
+        "map": [
+          [
+            "name",
+            {
+              "u32": 7
+            }
+          ],
+          [
+            "interface",
+            {
+              "str": "xdg_wm_base"
+            }
+          ],
+          [
+            "version",
+            {
+              "u32": 6
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wayland-registry",
+      "finding_prefix": "protocols.wayland_registry",
+      "member": "wl_registry.global",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500021152000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500021152000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "global",
+        "id": 8,
+        "phase": "created"
+      },
+      "payload": {
+        "map": [
+          [
+            "name",
+            {
+              "u32": 8
+            }
+          ],
+          [
+            "interface",
+            {
+              "str": "zwp_linux_dmabuf_v1"
+            }
+          ],
+          [
+            "version",
+            {
+              "u32": 4
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wayland-registry",
+      "finding_prefix": "protocols.wayland_registry",
+      "member": "wl_registry.global",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500021152000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500021152000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "global",
+        "id": 9,
+        "phase": "created"
+      },
+      "payload": {
+        "map": [
+          [
+            "name",
+            {
+              "u32": 9
+            }
+          ],
+          [
+            "interface",
+            {
+              "str": "wp_viewporter"
+            }
+          ],
+          [
+            "version",
+            {
+              "u32": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wayland-registry",
+      "finding_prefix": "protocols.wayland_registry",
+      "member": "wl_registry.global",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500021152000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500021152000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "global",
+        "id": 10,
+        "phase": "created"
+      },
+      "payload": {
+        "map": [
+          [
+            "name",
+            {
+              "u32": 10
+            }
+          ],
+          [
+            "interface",
+            {
+              "str": "wp_presentation"
+            }
+          ],
+          [
+            "version",
+            {
+              "u32": 2
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wayland-registry",
+      "finding_prefix": "protocols.wayland_registry",
+      "member": "wl_registry.global",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500021152000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500021152000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "global",
+        "id": 11,
+        "phase": "created"
+      },
+      "payload": {
+        "map": [
+          [
+            "name",
+            {
+              "u32": 11
+            }
+          ],
+          [
+            "interface",
+            {
+              "str": "zxdg_output_manager_v1"
+            }
+          ],
+          [
+            "version",
+            {
+              "u32": 3
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wayland-registry",
+      "finding_prefix": "protocols.wayland_registry",
+      "member": "wl_registry.global",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500021152000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500021152000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "global",
+        "id": 12,
+        "phase": "created"
+      },
+      "payload": {
+        "map": [
+          [
+            "name",
+            {
+              "u32": 12
+            }
+          ],
+          [
+            "interface",
+            {
+              "str": "wp_fractional_scale_manager_v1"
+            }
+          ],
+          [
+            "version",
+            {
+              "u32": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wayland-registry",
+      "finding_prefix": "protocols.wayland_registry",
+      "member": "wl_registry.global",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500021152000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500021152000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "global",
+        "id": 13,
+        "phase": "created"
+      },
+      "payload": {
+        "map": [
+          [
+            "name",
+            {
+              "u32": 13
+            }
+          ],
+          [
+            "interface",
+            {
+              "str": "zwp_relative_pointer_manager_v1"
+            }
+          ],
+          [
+            "version",
+            {
+              "u32": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wayland-registry",
+      "finding_prefix": "protocols.wayland_registry",
+      "member": "wl_registry.global",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500021152000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500021152000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "global",
+        "id": 14,
+        "phase": "created"
+      },
+      "payload": {
+        "map": [
+          [
+            "name",
+            {
+              "u32": 14
+            }
+          ],
+          [
+            "interface",
+            {
+              "str": "zwp_pointer_constraints_v1"
+            }
+          ],
+          [
+            "version",
+            {
+              "u32": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wayland-registry",
+      "finding_prefix": "protocols.wayland_registry",
+      "member": "wl_registry.global",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500021152000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500021152000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "global",
+        "id": 15,
+        "phase": "created"
+      },
+      "payload": {
+        "map": [
+          [
+            "name",
+            {
+              "u32": 15
+            }
+          ],
+          [
+            "interface",
+            {
+              "str": "zwp_primary_selection_device_manager_v1"
+            }
+          ],
+          [
+            "version",
+            {
+              "u32": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wayland-registry",
+      "finding_prefix": "protocols.wayland_registry",
+      "member": "wl_registry.global",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500021152000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500021152000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "global",
+        "id": 16,
+        "phase": "created"
+      },
+      "payload": {
+        "map": [
+          [
+            "name",
+            {
+              "u32": 16
+            }
+          ],
+          [
+            "interface",
+            {
+              "str": "xdg_activation_v1"
+            }
+          ],
+          [
+            "version",
+            {
+              "u32": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wayland-registry",
+      "finding_prefix": "protocols.wayland_registry",
+      "member": "wl_registry.global",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500021152000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500021152000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "global",
+        "id": 17,
+        "phase": "created"
+      },
+      "payload": {
+        "map": [
+          [
+            "name",
+            {
+              "u32": 17
+            }
+          ],
+          [
+            "interface",
+            {
+              "str": "wp_single_pixel_buffer_manager_v1"
+            }
+          ],
+          [
+            "version",
+            {
+              "u32": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wayland-registry",
+      "finding_prefix": "protocols.wayland_registry",
+      "member": "wl_registry.global",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500021152000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500021152000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "global",
+        "id": 18,
+        "phase": "created"
+      },
+      "payload": {
+        "map": [
+          [
+            "name",
+            {
+              "u32": 18
+            }
+          ],
+          [
+            "interface",
+            {
+              "str": "zwp_idle_inhibit_manager_v1"
+            }
+          ],
+          [
+            "version",
+            {
+              "u32": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wayland-registry",
+      "finding_prefix": "protocols.wayland_registry",
+      "member": "wl_registry.global",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500021152000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500021152000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "global",
+        "id": 19,
+        "phase": "created"
+      },
+      "payload": {
+        "map": [
+          [
+            "name",
+            {
+              "u32": 19
+            }
+          ],
+          [
+            "interface",
+            {
+              "str": "wp_cursor_shape_manager_v1"
+            }
+          ],
+          [
+            "version",
+            {
+              "u32": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wayland-registry",
+      "finding_prefix": "protocols.wayland_registry",
+      "member": "wl_registry.global",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500021152000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500021152000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "global",
+        "id": 20,
+        "phase": "created"
+      },
+      "payload": {
+        "map": [
+          [
+            "name",
+            {
+              "u32": 20
+            }
+          ],
+          [
+            "interface",
+            {
+              "str": "zwlr_layer_shell_v1"
+            }
+          ],
+          [
+            "version",
+            {
+              "u32": 4
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wayland-registry",
+      "finding_prefix": "protocols.wayland_registry",
+      "member": "wl_registry.global",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500021152000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500021152000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "global",
+        "id": 21,
+        "phase": "created"
+      },
+      "payload": {
+        "map": [
+          [
+            "name",
+            {
+              "u32": 21
+            }
+          ],
+          [
+            "interface",
+            {
+              "str": "zwlr_output_manager_v1"
+            }
+          ],
+          [
+            "version",
+            {
+              "u32": 4
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wayland-registry",
+      "finding_prefix": "protocols.wayland_registry",
+      "member": "wl_registry.global",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500021152000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500021152000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "global",
+        "id": 22,
+        "phase": "created"
+      },
+      "payload": {
+        "map": [
+          [
+            "name",
+            {
+              "u32": 22
+            }
+          ],
+          [
+            "interface",
+            {
+              "str": "zwlr_screencopy_manager_v1"
+            }
+          ],
+          [
+            "version",
+            {
+              "u32": 3
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wayland-registry",
+      "finding_prefix": "protocols.wayland_registry",
+      "member": "wl_registry.global",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500021152000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500021152000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "global",
+        "id": 23,
+        "phase": "created"
+      },
+      "payload": {
+        "map": [
+          [
+            "name",
+            {
+              "u32": 23
+            }
+          ],
+          [
+            "interface",
+            {
+              "str": "zwlr_export_dmabuf_manager_v1"
+            }
+          ],
+          [
+            "version",
+            {
+              "u32": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wayland-registry",
+      "finding_prefix": "protocols.wayland_registry",
+      "member": "wl_registry.global",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500021152000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500021152000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "global",
+        "id": 24,
+        "phase": "created"
+      },
+      "payload": {
+        "map": [
+          [
+            "name",
+            {
+              "u32": 24
+            }
+          ],
+          [
+            "interface",
+            {
+              "str": "zwlr_data_control_manager_v1"
+            }
+          ],
+          [
+            "version",
+            {
+              "u32": 2
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wayland-registry",
+      "finding_prefix": "protocols.wayland_registry",
+      "member": "wl_registry.global",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500021152000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500021152000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "global",
+        "id": 25,
+        "phase": "created"
+      },
+      "payload": {
+        "map": [
+          [
+            "name",
+            {
+              "u32": 25
+            }
+          ],
+          [
+            "interface",
+            {
+              "str": "ext_data_control_manager_v1"
+            }
+          ],
+          [
+            "version",
+            {
+              "u32": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wayland-registry",
+      "finding_prefix": "protocols.wayland_registry",
+      "member": "wl_registry.global",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500021152000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500021152000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "global",
+        "id": 26,
+        "phase": "created"
+      },
+      "payload": {
+        "map": [
+          [
+            "name",
+            {
+              "u32": 26
+            }
+          ],
+          [
+            "interface",
+            {
+              "str": "zwp_virtual_keyboard_manager_v1"
+            }
+          ],
+          [
+            "version",
+            {
+              "u32": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wayland-registry",
+      "finding_prefix": "protocols.wayland_registry",
+      "member": "wl_registry.global",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500021152000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500021152000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "global",
+        "id": 27,
+        "phase": "created"
+      },
+      "payload": {
+        "map": [
+          [
+            "name",
+            {
+              "u32": 27
+            }
+          ],
+          [
+            "interface",
+            {
+              "str": "zwlr_virtual_pointer_manager_v1"
+            }
+          ],
+          [
+            "version",
+            {
+              "u32": 2
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wayland-registry",
+      "finding_prefix": "protocols.wayland_registry",
+      "member": "wl_registry.global",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500021152000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500021152000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "global",
+        "id": 28,
+        "phase": "created"
+      },
+      "payload": {
+        "map": [
+          [
+            "name",
+            {
+              "u32": 28
+            }
+          ],
+          [
+            "interface",
+            {
+              "str": "zwlr_foreign_toplevel_manager_v1"
+            }
+          ],
+          [
+            "version",
+            {
+              "u32": 3
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wayland-registry",
+      "finding_prefix": "protocols.wayland_registry",
+      "member": "wl_registry.global",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500021152000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500021152000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "global",
+        "id": 29,
+        "phase": "created"
+      },
+      "payload": {
+        "map": [
+          [
+            "name",
+            {
+              "u32": 29
+            }
+          ],
+          [
+            "interface",
+            {
+              "str": "ext_foreign_toplevel_list_v1"
+            }
+          ],
+          [
+            "version",
+            {
+              "u32": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wayland-registry",
+      "finding_prefix": "protocols.wayland_registry",
+      "member": "wl_registry.global",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500021152000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500021152000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "global",
+        "id": 30,
+        "phase": "created"
+      },
+      "payload": {
+        "map": [
+          [
+            "name",
+            {
+              "u32": 30
+            }
+          ],
+          [
+            "interface",
+            {
+              "str": "ext_idle_notifier_v1"
+            }
+          ],
+          [
+            "version",
+            {
+              "u32": 2
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wayland-registry",
+      "finding_prefix": "protocols.wayland_registry",
+      "member": "wl_registry.global",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500021152000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500021152000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "global",
+        "id": 31,
+        "phase": "created"
+      },
+      "payload": {
+        "map": [
+          [
+            "name",
+            {
+              "u32": 31
+            }
+          ],
+          [
+            "interface",
+            {
+              "str": "ext_session_lock_manager_v1"
+            }
+          ],
+          [
+            "version",
+            {
+              "u32": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wayland-registry",
+      "finding_prefix": "protocols.wayland_registry",
+      "member": "wl_registry.global",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500021152000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500021152000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "global",
+        "id": 32,
+        "phase": "created"
+      },
+      "payload": {
+        "map": [
+          [
+            "name",
+            {
+              "u32": 32
+            }
+          ],
+          [
+            "interface",
+            {
+              "str": "ext_transient_seat_manager_v1"
+            }
+          ],
+          [
+            "version",
+            {
+              "u32": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wayland-registry",
+      "finding_prefix": "protocols.wayland_registry",
+      "member": "wl_registry.global",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500021152000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500021152000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "global",
+        "id": 33,
+        "phase": "created"
+      },
+      "payload": {
+        "map": [
+          [
+            "name",
+            {
+              "u32": 33
+            }
+          ],
+          [
+            "interface",
+            {
+              "str": "wp_security_context_manager_v1"
+            }
+          ],
+          [
+            "version",
+            {
+              "u32": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal",
+      "finding_prefix": "protocols.portal",
+      "member": "frontend",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500022122000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500022122000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "bus_name",
+            {
+              "str": "org.freedesktop.portal.Desktop"
+            }
+          ],
+          [
+            "has_owner",
+            {
+              "bool": true
+            }
+          ],
+          [
+            "owner",
+            {
+              "str": ":1.42"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal",
+      "finding_prefix": "protocols.portal",
+      "member": "interface",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500022124000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500022124000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "interface",
+            {
+              "str": "org.freedesktop.DBus.Properties"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal",
+      "finding_prefix": "protocols.portal",
+      "member": "interface",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500022126000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500022126000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "interface",
+            {
+              "str": "org.freedesktop.DBus.Introspectable"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal",
+      "finding_prefix": "protocols.portal",
+      "member": "interface",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500022128000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500022128000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "interface",
+            {
+              "str": "org.freedesktop.DBus.Peer"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal",
+      "finding_prefix": "protocols.portal",
+      "member": "interface",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500022368000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500022368000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "interface",
+            {
+              "str": "org.freedesktop.portal.ScreenCast"
+            }
+          ],
+          [
+            "version",
+            {
+              "u32": 4
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal",
+      "finding_prefix": "protocols.portal",
+      "member": "interface",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500022608000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500022608000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "interface",
+            {
+              "str": "org.freedesktop.portal.Settings"
+            }
+          ],
+          [
+            "version",
+            {
+              "u32": 2
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal",
+      "finding_prefix": "protocols.portal",
+      "member": "interface",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500022848000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500022848000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "interface",
+            {
+              "str": "org.freedesktop.portal.FileChooser"
+            }
+          ],
+          [
+            "version",
+            {
+              "u32": 4
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal",
+      "finding_prefix": "protocols.portal",
+      "member": "interface",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500023088000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500023088000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "interface",
+            {
+              "str": "org.freedesktop.portal.Notification"
+            }
+          ],
+          [
+            "version",
+            {
+              "u32": 2
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal",
+      "finding_prefix": "protocols.portal",
+      "member": "interface",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500023328000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500023328000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "interface",
+            {
+              "str": "org.freedesktop.portal.OpenURI"
+            }
+          ],
+          [
+            "version",
+            {
+              "u32": 5
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal",
+      "finding_prefix": "protocols.portal",
+      "member": "interface",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500023568000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500023568000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "interface",
+            {
+              "str": "org.freedesktop.portal.Inhibit"
+            }
+          ],
+          [
+            "version",
+            {
+              "u32": 3
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal",
+      "finding_prefix": "protocols.portal",
+      "member": "interface",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500023808000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500023808000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "interface",
+            {
+              "str": "org.freedesktop.portal.Screenshot"
+            }
+          ],
+          [
+            "version",
+            {
+              "u32": 2
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal",
+      "finding_prefix": "protocols.portal",
+      "member": "interface",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500024048000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500024048000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "interface",
+            {
+              "str": "org.freedesktop.portal.Print"
+            }
+          ],
+          [
+            "version",
+            {
+              "u32": 3
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal",
+      "finding_prefix": "protocols.portal",
+      "member": "interface",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500024288000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500024288000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "interface",
+            {
+              "str": "org.freedesktop.portal.Account"
+            }
+          ],
+          [
+            "version",
+            {
+              "u32": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal",
+      "finding_prefix": "protocols.portal",
+      "member": "backend",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500024468000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500024468000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "source",
+            {
+              "str": "bus_name"
+            }
+          ],
+          [
+            "bus_name",
+            {
+              "str": "org.freedesktop.impl.portal.desktop.wlr"
+            }
+          ],
+          [
+            "owner",
+            {
+              "str": ":1.107"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal",
+      "finding_prefix": "protocols.portal",
+      "member": "backend",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500024648000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500024648000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "source",
+            {
+              "str": "bus_name"
+            }
+          ],
+          [
+            "bus_name",
+            {
+              "str": "org.freedesktop.impl.portal.desktop.gtk"
+            }
+          ],
+          [
+            "owner",
+            {
+              "str": ":1.42"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal",
+      "finding_prefix": "protocols.portal",
+      "member": "backend",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500024738000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500024738000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "source",
+            {
+              "str": "portal_file"
+            }
+          ],
+          [
+            "path",
+            {
+              "str": "/home/mlindqvist/.local/share/xdg-desktop-portal/portals/custom.portal"
+            }
+          ],
+          [
+            "DBusName",
+            {
+              "str": "org.freedesktop.impl.portal.desktop.wlr"
+            }
+          ],
+          [
+            "Interfaces",
+            {
+              "list": [
+                {
+                  "str": "org.freedesktop.impl.portal.ScreenCast"
+                }
+              ]
+            }
+          ],
+          [
+            "UseIn",
+            {
+              "list": [
+                {
+                  "str": "sway"
+                }
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "pipewire-graph",
+      "finding_prefix": "capture.pipewire_graph",
+      "member": "core_version",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500033308000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500033308000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "version",
+            {
+              "str": "1.2.7"
+            }
+          ],
+          [
+            "source",
+            {
+              "str": "info.version of the core object in pw-dump"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "pipewire-graph",
+      "finding_prefix": "capture.pipewire_graph",
+      "member": "PipeWire:Interface:Core",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500033308000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500033308000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "object",
+        "id": 0,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "id",
+            {
+              "u64": 0
+            }
+          ],
+          [
+            "type",
+            {
+              "str": "PipeWire:Interface:Core"
+            }
+          ],
+          [
+            "version",
+            {
+              "u64": 4
+            }
+          ],
+          [
+            "permissions",
+            {
+              "list": [
+                {
+                  "str": "r"
+                },
+                {
+                  "str": "x"
+                },
+                {
+                  "str": "m"
+                }
+              ]
+            }
+          ],
+          [
+            "info",
+            {
+              "map": [
+                [
+                  "cookie",
+                  {
+                    "u64": 2871340915
+                  }
+                ],
+                [
+                  "user-name",
+                  {
+                    "str": "mlindqvist"
+                  }
+                ],
+                [
+                  "host-name",
+                  {
+                    "str": "saturn-desk"
+                  }
+                ],
+                [
+                  "version",
+                  {
+                    "str": "1.2.7"
+                  }
+                ],
+                [
+                  "name",
+                  {
+                    "str": "pipewire-0"
+                  }
+                ],
+                [
+                  "change-mask",
+                  {
+                    "list": [
+                      {
+                        "str": "props"
+                      }
+                    ]
+                  }
+                ],
+                [
+                  "props",
+                  {
+                    "map": [
+                      [
+                        "application.name",
+                        {
+                          "str": "pipewire"
+                        }
+                      ],
+                      [
+                        "core.daemon",
+                        {
+                          "bool": true
+                        }
+                      ],
+                      [
+                        "core.name",
+                        {
+                          "str": "pipewire-0"
+                        }
+                      ],
+                      [
+                        "default.clock.quantum",
+                        {
+                          "u64": 1024
+                        }
+                      ],
+                      [
+                        "default.clock.rate",
+                        {
+                          "u64": 48000
+                        }
+                      ],
+                      [
+                        "object.id",
+                        {
+                          "u64": 0
+                        }
+                      ],
+                      [
+                        "object.serial",
+                        {
+                          "u64": 0
+                        }
+                      ]
+                    ]
+                  }
+                ]
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "pipewire-graph",
+      "finding_prefix": "capture.pipewire_graph",
+      "member": "PipeWire:Interface:Client",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500033308000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500033308000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "object",
+        "id": 34,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "id",
+            {
+              "u64": 34
+            }
+          ],
+          [
+            "type",
+            {
+              "str": "PipeWire:Interface:Client"
+            }
+          ],
+          [
+            "version",
+            {
+              "u64": 3
+            }
+          ],
+          [
+            "permissions",
+            {
+              "list": [
+                {
+                  "str": "r"
+                },
+                {
+                  "str": "w"
+                },
+                {
+                  "str": "x"
+                },
+                {
+                  "str": "m"
+                }
+              ]
+            }
+          ],
+          [
+            "info",
+            {
+              "map": [
+                [
+                  "change-mask",
+                  {
+                    "list": [
+                      {
+                        "str": "props"
+                      }
+                    ]
+                  }
+                ],
+                [
+                  "props",
+                  {
+                    "map": [
+                      [
+                        "application.name",
+                        {
+                          "str": "saturn-deskbar"
+                        }
+                      ],
+                      [
+                        "application.process.binary",
+                        {
+                          "str": "deskbar"
+                        }
+                      ],
+                      [
+                        "application.language",
+                        {
+                          "str": "sv_SE.UTF-8"
+                        }
+                      ],
+                      [
+                        "core.name",
+                        {
+                          "str": "pipewire-mlindqvist-2291"
+                        }
+                      ],
+                      [
+                        "application.process.user",
+                        {
+                          "str": "mlindqvist"
+                        }
+                      ],
+                      [
+                        "application.process.host",
+                        {
+                          "str": "saturn-desk"
+                        }
+                      ],
+                      [
+                        "application.process.machine-id",
+                        {
+                          "str": "0f1e2d3c4b5a69788796a5b4c3d2e1f0"
+                        }
+                      ],
+                      [
+                        "application.process.session-id",
+                        {
+                          "str": "4"
+                        }
+                      ],
+                      [
+                        "application.process.id",
+                        {
+                          "u64": 2291
+                        }
+                      ],
+                      [
+                        "pipewire.sec.uid",
+                        {
+                          "u64": 1001
+                        }
+                      ],
+                      [
+                        "pipewire.sec.gid",
+                        {
+                          "u64": 1001
+                        }
+                      ],
+                      [
+                        "pipewire.sec.pid",
+                        {
+                          "u64": 2291
+                        }
+                      ],
+                      [
+                        "config.name",
+                        {
+                          "str": "/home/mlindqvist/.config/pipewire/client.conf"
+                        }
+                      ],
+                      [
+                        "config.overrides",
+                        {
+                          "map": [
+                            [
+                              "/home/mlindqvist/.config/pipewire/filter.conf",
+                              {
+                                "str": "loaded"
+                              }
+                            ]
+                          ]
+                        }
+                      ],
+                      [
+                        "library.version",
+                        {
+                          "str": "1.4.2.1"
+                        }
+                      ],
+                      [
+                        "module.author",
+                        {
+                          "str": "Ada Example <Ada.Example@mail.example.org>"
+                        }
+                      ],
+                      [
+                        "machine.uuid",
+                        {
+                          "str": "0F1E2D3C-4B5A-6978-8796-A5B4C3D2E1F0"
+                        }
+                      ],
+                      [
+                        "systemd.unit",
+                        {
+                          "str": "user@1001.service"
+                        }
+                      ],
+                      [
+                        "systemd.slice",
+                        {
+                          "str": "user-1001.slice"
+                        }
+                      ],
+                      [
+                        "systemd.scope",
+                        {
+                          "str": "session-4.scope"
+                        }
+                      ],
+                      [
+                        "last.error",
+                        {
+                          "str": "the connection :1.107 did not answer (UID=1001 GID=1001)"
+                        }
+                      ],
+                      [
+                        "object.id",
+                        {
+                          "u64": 34
+                        }
+                      ],
+                      [
+                        "object.serial",
+                        {
+                          "u64": 61
+                        }
+                      ]
+                    ]
+                  }
+                ]
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "pipewire-graph",
+      "finding_prefix": "capture.pipewire_graph",
+      "member": "PipeWire:Interface:Node",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500033308000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500033308000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "object",
+        "id": 52,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "id",
+            {
+              "u64": 52
+            }
+          ],
+          [
+            "type",
+            {
+              "str": "PipeWire:Interface:Node"
+            }
+          ],
+          [
+            "version",
+            {
+              "u64": 3
+            }
+          ],
+          [
+            "permissions",
+            {
+              "list": [
+                {
+                  "str": "r"
+                },
+                {
+                  "str": "w"
+                },
+                {
+                  "str": "x"
+                },
+                {
+                  "str": "m"
+                }
+              ]
+            }
+          ],
+          [
+            "info",
+            {
+              "map": [
+                [
+                  "max-input-ports",
+                  {
+                    "u64": 64
+                  }
+                ],
+                [
+                  "max-output-ports",
+                  {
+                    "u64": 0
+                  }
+                ],
+                [
+                  "change-mask",
+                  {
+                    "list": [
+                      {
+                        "str": "input-ports"
+                      },
+                      {
+                        "str": "output-ports"
+                      },
+                      {
+                        "str": "state"
+                      },
+                      {
+                        "str": "props"
+                      }
+                    ]
+                  }
+                ],
+                [
+                  "n-input-ports",
+                  {
+                    "u64": 2
+                  }
+                ],
+                [
+                  "n-output-ports",
+                  {
+                    "u64": 0
+                  }
+                ],
+                [
+                  "state",
+                  {
+                    "str": "suspended"
+                  }
+                ],
+                [
+                  "error",
+                  "null"
+                ],
+                [
+                  "props",
+                  {
+                    "map": [
+                      [
+                        "node.name",
+                        {
+                          "str": "bluez_output.A4_5E_60_C1_9B_02.1"
+                        }
+                      ],
+                      [
+                        "media.class",
+                        {
+                          "str": "Audio/Sink"
+                        }
+                      ],
+                      [
+                        "object.id",
+                        {
+                          "u64": 52
+                        }
+                      ],
+                      [
+                        "object.serial",
+                        {
+                          "u64": 92
+                        }
+                      ],
+                      [
+                        "api.bluez5.address",
+                        {
+                          "str": "A4:5E:60:C1:9B:02"
+                        }
+                      ],
+                      [
+                        "node.description",
+                        {
+                          "str": "Mlindqvist on SATURN-DESK"
+                        }
+                      ]
+                    ]
+                  }
+                ]
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "pipewire-graph",
+      "finding_prefix": "capture.pipewire_graph",
+      "member": "PipeWire:Interface:Node",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500033308000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500033308000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "object",
+        "id": 57,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "id",
+            {
+              "u64": 57
+            }
+          ],
+          [
+            "type",
+            {
+              "str": "PipeWire:Interface:Node"
+            }
+          ],
+          [
+            "version",
+            {
+              "u64": 3
+            }
+          ],
+          [
+            "permissions",
+            {
+              "list": [
+                {
+                  "str": "r"
+                },
+                {
+                  "str": "w"
+                },
+                {
+                  "str": "x"
+                },
+                {
+                  "str": "m"
+                }
+              ]
+            }
+          ],
+          [
+            "info",
+            {
+              "map": [
+                [
+                  "max-input-ports",
+                  {
+                    "u64": 64
+                  }
+                ],
+                [
+                  "max-output-ports",
+                  {
+                    "u64": 0
+                  }
+                ],
+                [
+                  "change-mask",
+                  {
+                    "list": [
+                      {
+                        "str": "input-ports"
+                      },
+                      {
+                        "str": "output-ports"
+                      },
+                      {
+                        "str": "state"
+                      },
+                      {
+                        "str": "props"
+                      }
+                    ]
+                  }
+                ],
+                [
+                  "n-input-ports",
+                  {
+                    "u64": 2
+                  }
+                ],
+                [
+                  "n-output-ports",
+                  {
+                    "u64": 0
+                  }
+                ],
+                [
+                  "state",
+                  {
+                    "str": "running"
+                  }
+                ],
+                [
+                  "error",
+                  "null"
+                ],
+                [
+                  "props",
+                  {
+                    "map": [
+                      [
+                        "node.name",
+                        {
+                          "str": "deskbar-playback"
+                        }
+                      ],
+                      [
+                        "media.class",
+                        {
+                          "str": "Stream/Output/Audio"
+                        }
+                      ],
+                      [
+                        "object.id",
+                        {
+                          "u64": 57
+                        }
+                      ],
+                      [
+                        "object.serial",
+                        {
+                          "u64": 97
+                        }
+                      ],
+                      [
+                        "media.name",
+                        {
+                          "str": "Evening Mix - Example Quartet"
+                        }
+                      ],
+                      [
+                        "rtp.destination.ip",
+                        {
+                          "str": "192.0.2.20"
+                        }
+                      ],
+                      [
+                        "rtp.source.ip",
+                        {
+                          "str": "fe80::a65e:60ff:fec1:9b02"
+                        }
+                      ]
+                    ]
+                  }
+                ]
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "kde-output-device",
+      "finding_prefix": "output.kde_output_device",
+      "member": "device.uuid",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 61500037461000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 61500037461000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "output",
+        "id": 71,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "device",
+            {
+              "u32": 71
+            }
+          ],
+          [
+            "uuid",
+            {
+              "str": "7c1d9e42-5b3a-4f08-9a6d-c2e4f6081b35"
+            }
+          ]
+        ]
+      }
+    }
+  ]
+}

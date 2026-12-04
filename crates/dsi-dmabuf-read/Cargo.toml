@@ -1,0 +1,42 @@
+[package]
+name = "dsi-dmabuf-read"
+version = "0.4.0"
+edition = "2024"
+rust-version = "1.89"
+# The founder decided on 2026-12-03 that the crates go to crates.io later, and
+# from the public repository only. This line is the guard until he approves a
+# publication, so it stays until then.
+publish = false
+license = "MIT OR Apache-2.0"
+description = "Maps a DMA-BUF read-only and copies rows of it out. The one crate of lamco-dsi-tools that may use unsafe code."
+authors = ["Lamco Development LLC <office@lamco.io>"]
+repository = "https://github.com/lamco-admin/lamco-dsi-tools"
+readme = "README.md"
+keywords = ["dmabuf", "dma-buf", "mmap", "linux"]
+categories = ["os::linux-apis"]
+# What a package of this crate may hold, and nothing else. The two license
+# texts are copies of the repository's, since a package holds nothing from
+# above its own directory.
+include = ["/src/**", "/README.md", "/LICENSE-MIT", "/LICENSE-APACHE"]
+
+[dependencies]
+# mmap and munmap (`mm`), fstat and fstatfs (`fs`), and ioctl, which has no
+# feature of its own. Already in the tree: The main package depends on the
+# same release for its clock and its poll.
+rustix = { version = "1", features = ["mm", "fs"] }
+
+[lints.rust]
+# This crate exists to hold the unsafe code the main package forbids, so the
+# lint that forbids it there is not set here. What is set is that every unsafe
+# operation is in a block of its own kind with its argument beside it.
+unsafe_op_in_unsafe_fn = "deny"
+elided_lifetimes_in_paths = "warn"
+unreachable_pub = "warn"
+missing_docs = "warn"
+
+[lints.clippy]
+pedantic = { priority = -1, level = "deny" }
+allow_attributes = "deny"
+undocumented_unsafe_blocks = "deny"
+multiple_unsafe_ops_per_block = "deny"
+unnecessary_safety_comment = "deny"

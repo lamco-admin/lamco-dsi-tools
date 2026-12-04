@@ -1,0 +1,153 @@
+{
+  "schema_version": "v1",
+  "tool": "dsido",
+  "tool_version": "0.1.0",
+  "timestamp": "2026-11-28T18:02:19.330127745+00:00",
+  "host": "example-sway",
+  "clock": {
+    "machine_id": "6d1f0a9c3e5b47d2a8c4e7f1b2d3a495",
+    "boot_id": "0c7a1e52-93b4-4d6f-8a21-5e9b7c3d1f04",
+    "instrument_clock_id": 1
+  },
+  "window": {
+    "start": {
+      "clock": "instrument_arrival",
+      "value_ns": 9609000000000,
+      "role": "capture_start"
+    },
+    "end": {
+      "clock": "instrument_arrival",
+      "value_ns": 9609000395000,
+      "role": "capture_end"
+    },
+    "spans_two_clocks": false,
+    "uncertainty_ns": null
+  },
+  "instrument": {
+    "process_cpu_ns": 2100000
+  },
+  "environment": {
+    "wayland_display": "wayland-1",
+    "xdg_runtime_dir": "/run/user/1000",
+    "present": [
+      "wayland_socket",
+      "session_bus",
+      "system_bus",
+      "pw_dump",
+      "pw_profiler"
+    ]
+  },
+  "dissectors": [
+    {
+      "mechanism_id": "inject-wlr",
+      "finding_prefix": "input.inject_wlr",
+      "function": "input",
+      "transport": "wayland",
+      "observability": "first-party",
+      "gates": {
+        "permission_dialog": false,
+        "needs_privilege": false,
+        "side_effects": true
+      },
+      "status": "not_available",
+      "record_count": 1,
+      "detail": "the wlroots route has no touch protocol: Its two protocols create a virtual keyboard (virtual-keyboard-unstable-v1) and a virtual pointer (wlr-virtual-pointer-unstable-v1), and neither has a request that sends a touch. Nothing was opened and nothing was sent. A touch goes through `dsido eis inject` or `dsido kernel inject`",
+      "took": {
+        "start": {
+          "clock": "instrument_arrival",
+          "value_ns": 9609000040000,
+          "role": "dissector_start"
+        },
+        "end": {
+          "clock": "instrument_arrival",
+          "value_ns": 9609000370000,
+          "role": "dissector_end"
+        },
+        "spans_two_clocks": false,
+        "uncertainty_ns": null
+      }
+    }
+  ],
+  "records": [
+    {
+      "mechanism_id": "inject-wlr",
+      "finding_prefix": "input.inject_wlr",
+      "member": "action",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 9609000040000,
+          "role": "requested"
+        }
+      ],
+      "instrument_arrival_ns": 9609000340000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "action",
+            {
+              "str": "touch"
+            }
+          ],
+          [
+            "gesture",
+            {
+              "str": "tap"
+            }
+          ],
+          [
+            "touch_id",
+            {
+              "u32": 0
+            }
+          ],
+          [
+            "x",
+            {
+              "u32": 640
+            }
+          ],
+          [
+            "y",
+            {
+              "u32": 400
+            }
+          ],
+          [
+            "extent",
+            {
+              "map": [
+                [
+                  "width",
+                  {
+                    "u32": 1920
+                  }
+                ],
+                [
+                  "height",
+                  {
+                    "u32": 1080
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "steps_planned",
+            {
+              "u64": 2
+            }
+          ]
+        ]
+      }
+    }
+  ]
+}

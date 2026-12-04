@@ -1,0 +1,378 @@
+{
+  "schema_version": "v1",
+  "tool": "dsido",
+  "tool_version": "0.1.0",
+  "timestamp": "2026-11-27T10:02:21.118340551+00:00",
+  "host": "example-sway",
+  "clock": {
+    "machine_id": "6d1f0a9c3e5b47d2a8c4e7f1b2d3a495",
+    "boot_id": "0c7a1e52-93b4-4d6f-8a21-5e9b7c3d1f04"
+  },
+  "window": {
+    "start": {
+      "clock": "instrument_arrival",
+      "value_ns": 5000000000000,
+      "role": "capture_start"
+    },
+    "end": {
+      "clock": "instrument_arrival",
+      "value_ns": 5010000275000,
+      "role": "capture_end"
+    },
+    "spans_two_clocks": false,
+    "uncertainty_ns": null
+  },
+  "instrument": {
+    "process_cpu_ns": 6100000
+  },
+  "environment": {
+    "wayland_display": "wayland-1",
+    "xdg_runtime_dir": "/run/user/1000",
+    "present": [
+      "wayland_socket",
+      "session_bus",
+      "system_bus",
+      "pw_dump",
+      "pw_profiler"
+    ]
+  },
+  "dissectors": [
+    {
+      "mechanism_id": "set-wlr-data-control",
+      "finding_prefix": "clipboard.set_wlr_data_control",
+      "function": "clipboard",
+      "transport": "wayland",
+      "observability": "first-party",
+      "gates": {
+        "permission_dialog": false,
+        "needs_privilege": false,
+        "side_effects": true
+      },
+      "status": "ran",
+      "record_count": 7,
+      "detail": null,
+      "took": {
+        "start": {
+          "clock": "instrument_arrival",
+          "value_ns": 5000000040000,
+          "role": "dissector_start"
+        },
+        "end": {
+          "clock": "instrument_arrival",
+          "value_ns": 5010000250000,
+          "role": "dissector_end"
+        },
+        "spans_two_clocks": false,
+        "uncertainty_ns": null
+      }
+    }
+  ],
+  "records": [
+    {
+      "mechanism_id": "set-wlr-data-control",
+      "finding_prefix": "clipboard.set_wlr_data_control",
+      "member": "global_bound",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 5000000060000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 5000000060000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "interface",
+            {
+              "str": "zwlr_data_control_manager_v1"
+            }
+          ],
+          [
+            "version",
+            {
+              "u32": 2
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "set-wlr-data-control",
+      "finding_prefix": "clipboard.set_wlr_data_control",
+      "member": "get_data_device",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 5000000060000,
+          "role": "requested"
+        }
+      ],
+      "instrument_arrival_ns": 5000000080000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "seat_global",
+            {
+              "u32": 13
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "set-wlr-data-control",
+      "finding_prefix": "clipboard.set_wlr_data_control",
+      "member": "selection",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 5000000880000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 5000000880000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "seat_global",
+            {
+              "u32": 13
+            }
+          ],
+          [
+            "offer",
+            {
+              "null": null
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "set-wlr-data-control",
+      "finding_prefix": "clipboard.set_wlr_data_control",
+      "member": "action",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 5000000880000,
+          "role": "requested"
+        }
+      ],
+      "instrument_arrival_ns": 5000000900000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "action",
+            {
+              "str": "set_selection"
+            }
+          ],
+          [
+            "selection",
+            {
+              "str": "selection"
+            }
+          ],
+          [
+            "seat_global",
+            {
+              "u32": 13
+            }
+          ],
+          [
+            "mime_types",
+            {
+              "list": [
+                {
+                  "str": "text/plain;charset=utf-8"
+                },
+                {
+                  "str": "text/plain"
+                },
+                {
+                  "str": "UTF8_STRING"
+                },
+                {
+                  "str": "STRING"
+                },
+                {
+                  "str": "TEXT"
+                }
+              ]
+            }
+          ],
+          [
+            "bytes",
+            {
+              "u64": 33
+            }
+          ],
+          [
+            "sha256",
+            {
+              "str": "5c1b9f0c3a7e4d86b2f1a09c7d3e5b48a6c0f2e19d7b3a5c8e4f6012b9d7a3c1"
+            }
+          ],
+          [
+            "hold_ms",
+            {
+              "u64": 10000
+            }
+          ],
+          [
+            "replaces_mime_types",
+            {
+              "null": null
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "set-wlr-data-control",
+      "finding_prefix": "clipboard.set_wlr_data_control",
+      "member": "set_selection",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 5000000930000,
+          "role": "requested"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 5000000975000,
+          "role": "sent"
+        }
+      ],
+      "instrument_arrival_ns": 5000000975000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "seat_global",
+            {
+              "u32": 13
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "set-wlr-data-control",
+      "finding_prefix": "clipboard.set_wlr_data_control",
+      "member": "send",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 5002070377000,
+          "role": "observed"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 5002070517000,
+          "role": "written"
+        }
+      ],
+      "instrument_arrival_ns": 5002070377000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "mime_type",
+            {
+              "str": "text/plain;charset=utf-8"
+            }
+          ],
+          [
+            "fd",
+            {
+              "opaque_res": {
+                "kind": "consumable",
+                "meta": []
+              }
+            }
+          ],
+          [
+            "bytes_written",
+            {
+              "u64": 33
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "set-wlr-data-control",
+      "finding_prefix": "clipboard.set_wlr_data_control",
+      "member": "selection_released",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 5010000200000,
+          "role": "requested"
+        }
+      ],
+      "instrument_arrival_ns": 5010000220000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "how",
+            {
+              "str": "hold_elapsed"
+            }
+          ],
+          [
+            "sends",
+            {
+              "u64": 1
+            }
+          ]
+        ]
+      }
+    }
+  ]
+}

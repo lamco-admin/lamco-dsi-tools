@@ -1,0 +1,2 @@
+Compositor version: 25.08 (unknown commit)
+CLI version:        25.08 (unknown commit)

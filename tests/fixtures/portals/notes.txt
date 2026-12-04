@@ -1,0 +1,1 @@
+Not a descriptor; the reader takes only files ending in .portal.

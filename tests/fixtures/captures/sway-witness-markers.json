@@ -1,0 +1,1367 @@
+{
+  "schema_version": "v1",
+  "tool": "dsisee",
+  "tool_version": "0.1.0",
+  "timestamp": "2026-11-27T14:37:10.402771658+00:00",
+  "host": "example-sway",
+  "clock": {
+    "machine_id": "6d1f0a9c3e5b47d2a8c4e7f1b2d3a495",
+    "boot_id": "0c7a1e52-93b4-4d6f-8a21-5e9b7c3d1f04"
+  },
+  "window": {
+    "start": {
+      "clock": "instrument_arrival",
+      "value_ns": 8000000000000,
+      "role": "capture_start"
+    },
+    "end": {
+      "clock": "instrument_arrival",
+      "value_ns": 8019989495000,
+      "role": "capture_end"
+    },
+    "spans_two_clocks": false,
+    "uncertainty_ns": null
+  },
+  "instrument": {
+    "process_cpu_ns": 13600000,
+    "pixel_reading": {
+      "on": false,
+      "buffers_searched": 0,
+      "buffers_not_read": 0,
+      "bytes_copied": 0,
+      "read_ns": 0
+    }
+  },
+  "environment": {
+    "wayland_display": "wayland-1",
+    "xdg_runtime_dir": "/run/user/1000",
+    "present": [
+      "wayland_socket",
+      "session_bus",
+      "system_bus",
+      "pw_dump",
+      "pw_profiler"
+    ]
+  },
+  "dissectors": [
+    {
+      "mechanism_id": "input-witness",
+      "finding_prefix": "input.witness",
+      "function": "input",
+      "transport": "wayland",
+      "observability": "first-party",
+      "gates": {
+        "permission_dialog": false,
+        "needs_privilege": false,
+        "side_effects": false
+      },
+      "status": "ran",
+      "record_count": 28,
+      "detail": null,
+      "took": {
+        "start": {
+          "clock": "instrument_arrival",
+          "value_ns": 8000000040000,
+          "role": "dissector_start"
+        },
+        "end": {
+          "clock": "instrument_arrival",
+          "value_ns": 8019989470000,
+          "role": "dissector_end"
+        },
+        "spans_two_clocks": false,
+        "uncertainty_ns": null
+      }
+    }
+  ],
+  "records": [
+    {
+      "mechanism_id": "input-witness",
+      "finding_prefix": "input.witness",
+      "member": "window_requested",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8000001540000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8000001540000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "title",
+            {
+              "str": "dsisee input witness"
+            }
+          ],
+          [
+            "app_id",
+            {
+              "str": "dsisee-input-witness"
+            }
+          ],
+          [
+            "fullscreen",
+            {
+              "bool": false
+            }
+          ],
+          [
+            "presentation_feedback",
+            {
+              "bool": true
+            }
+          ],
+          [
+            "markers",
+            {
+              "map": [
+                [
+                  "emitter",
+                  {
+                    "str": "witness"
+                  }
+                ],
+                [
+                  "pattern",
+                  {
+                    "str": "marker"
+                  }
+                ],
+                [
+                  "cell_px",
+                  {
+                    "u32": 24
+                  }
+                ]
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "input-witness",
+      "finding_prefix": "input.witness",
+      "member": "presentation_clock",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8000001630000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8000001630000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "clock_id",
+            {
+              "u32": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "input-witness",
+      "finding_prefix": "input.witness",
+      "member": "seat_capabilities",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8000001690000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8000001690000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "capabilities",
+            {
+              "map": [
+                [
+                  "raw",
+                  {
+                    "u32": 3
+                  }
+                ],
+                [
+                  "names",
+                  {
+                    "list": [
+                      {
+                        "str": "pointer"
+                      },
+                      {
+                        "str": "keyboard"
+                      }
+                    ]
+                  }
+                ]
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "input-witness",
+      "finding_prefix": "input.witness",
+      "member": "configured",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8000004990000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8000004990000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "first",
+            {
+              "bool": true
+            }
+          ],
+          [
+            "width",
+            {
+              "u32": 640
+            }
+          ],
+          [
+            "height",
+            {
+              "u32": 360
+            }
+          ],
+          [
+            "states",
+            {
+              "list": [
+                {
+                  "str": "activated"
+                }
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "input-witness",
+      "finding_prefix": "input.witness",
+      "member": "commit",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8000005300000,
+          "role": "requested"
+        }
+      ],
+      "instrument_arrival_ns": 8000005300000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 0
+            }
+          ],
+          [
+            "after_event",
+            {
+              "null": null
+            }
+          ],
+          [
+            "marker",
+            {
+              "u64": 0
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "input-witness",
+      "finding_prefix": "input.witness",
+      "member": "surface_enter",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8000006000000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8000006000000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "output_global",
+            {
+              "u32": 42
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "input-witness",
+      "finding_prefix": "input.witness",
+      "member": "frame_callback",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "compositor_monotonic",
+          "value_ns": 8000014000000,
+          "role": "time"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8000014400000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8000014400000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 0
+            }
+          ],
+          [
+            "time_ms",
+            {
+              "u32": 8000014
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "input-witness",
+      "finding_prefix": "input.witness",
+      "member": "presented",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "kernel_monotonic",
+          "value_ns": 8000015900000,
+          "role": "presented"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8000016600000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8000016600000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 0
+            }
+          ],
+          [
+            "clock_id",
+            {
+              "u32": 1
+            }
+          ],
+          [
+            "refresh_ns",
+            {
+              "u32": 16666666
+            }
+          ],
+          [
+            "sequence",
+            {
+              "u64": 431000
+            }
+          ],
+          [
+            "flags",
+            {
+              "u32": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "input-witness",
+      "finding_prefix": "input.witness",
+      "member": "keyboard_enter",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8000018400000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8000018400000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "serial",
+            {
+              "u32": 1907
+            }
+          ],
+          [
+            "keys_down",
+            {
+              "u64": 0
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "input-witness",
+      "finding_prefix": "input.witness",
+      "member": "keymap",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8000018420000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8000018420000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "format",
+            {
+              "u32": 1
+            }
+          ],
+          [
+            "size",
+            {
+              "u32": 64212
+            }
+          ],
+          [
+            "fd",
+            {
+              "opaque_res": {
+                "kind": "snapshotable",
+                "meta": []
+              }
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "input-witness",
+      "finding_prefix": "input.witness",
+      "member": "modifiers",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8000018430000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8000018430000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "serial",
+            {
+              "u32": 1908
+            }
+          ],
+          [
+            "depressed",
+            {
+              "u32": 0
+            }
+          ],
+          [
+            "latched",
+            {
+              "u32": 0
+            }
+          ],
+          [
+            "locked",
+            {
+              "u32": 0
+            }
+          ],
+          [
+            "group",
+            {
+              "u32": 0
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "input-witness",
+      "finding_prefix": "input.witness",
+      "member": "key",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "compositor_monotonic",
+          "value_ns": 8003041000000,
+          "role": "time"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003041800000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8003041800000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "event",
+            {
+              "u64": 0
+            }
+          ],
+          [
+            "serial",
+            {
+              "u32": 1910
+            }
+          ],
+          [
+            "key",
+            {
+              "u32": 35
+            }
+          ],
+          [
+            "state",
+            {
+              "str": "pressed"
+            }
+          ],
+          [
+            "time_ms",
+            {
+              "u32": 8003041
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "input-witness",
+      "finding_prefix": "input.witness",
+      "member": "commit",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003042050000,
+          "role": "requested"
+        }
+      ],
+      "instrument_arrival_ns": 8003042050000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 1
+            }
+          ],
+          [
+            "after_event",
+            {
+              "u64": 0
+            }
+          ],
+          [
+            "marker",
+            {
+              "u64": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "input-witness",
+      "finding_prefix": "input.witness",
+      "member": "frame_callback",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "compositor_monotonic",
+          "value_ns": 8003051000000,
+          "role": "time"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003051150000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8003051150000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 1
+            }
+          ],
+          [
+            "time_ms",
+            {
+              "u32": 8003051
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "input-witness",
+      "finding_prefix": "input.witness",
+      "member": "presented",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "kernel_monotonic",
+          "value_ns": 8003052650000,
+          "role": "presented"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003053350000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8003053350000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 1
+            }
+          ],
+          [
+            "clock_id",
+            {
+              "u32": 1
+            }
+          ],
+          [
+            "refresh_ns",
+            {
+              "u32": 16666666
+            }
+          ],
+          [
+            "sequence",
+            {
+              "u64": 431001
+            }
+          ],
+          [
+            "flags",
+            {
+              "u32": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "input-witness",
+      "finding_prefix": "input.witness",
+      "member": "key",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "compositor_monotonic",
+          "value_ns": 8003053000000,
+          "role": "time"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003053830000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8003053830000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "event",
+            {
+              "u64": 1
+            }
+          ],
+          [
+            "serial",
+            {
+              "u32": 1911
+            }
+          ],
+          [
+            "key",
+            {
+              "u32": 35
+            }
+          ],
+          [
+            "state",
+            {
+              "str": "released"
+            }
+          ],
+          [
+            "time_ms",
+            {
+              "u32": 8003053
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "input-witness",
+      "finding_prefix": "input.witness",
+      "member": "commit",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003054080000,
+          "role": "requested"
+        }
+      ],
+      "instrument_arrival_ns": 8003054080000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 2
+            }
+          ],
+          [
+            "after_event",
+            {
+              "u64": 1
+            }
+          ],
+          [
+            "marker",
+            {
+              "u64": 2
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "input-witness",
+      "finding_prefix": "input.witness",
+      "member": "frame_callback",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "compositor_monotonic",
+          "value_ns": 8003063000000,
+          "role": "time"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003063180000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8003063180000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 2
+            }
+          ],
+          [
+            "time_ms",
+            {
+              "u32": 8003063
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "input-witness",
+      "finding_prefix": "input.witness",
+      "member": "presented",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "kernel_monotonic",
+          "value_ns": 8003064680000,
+          "role": "presented"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003065380000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8003065380000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 2
+            }
+          ],
+          [
+            "clock_id",
+            {
+              "u32": 1
+            }
+          ],
+          [
+            "refresh_ns",
+            {
+              "u32": 16666666
+            }
+          ],
+          [
+            "sequence",
+            {
+              "u64": 431002
+            }
+          ],
+          [
+            "flags",
+            {
+              "u32": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "input-witness",
+      "finding_prefix": "input.witness",
+      "member": "key",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "compositor_monotonic",
+          "value_ns": 8003065000000,
+          "role": "time"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003065860000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8003065860000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "event",
+            {
+              "u64": 2
+            }
+          ],
+          [
+            "serial",
+            {
+              "u32": 1912
+            }
+          ],
+          [
+            "key",
+            {
+              "u32": 23
+            }
+          ],
+          [
+            "state",
+            {
+              "str": "pressed"
+            }
+          ],
+          [
+            "time_ms",
+            {
+              "u32": 8003065
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "input-witness",
+      "finding_prefix": "input.witness",
+      "member": "commit",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003066110000,
+          "role": "requested"
+        }
+      ],
+      "instrument_arrival_ns": 8003066110000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 3
+            }
+          ],
+          [
+            "after_event",
+            {
+              "u64": 2
+            }
+          ],
+          [
+            "marker",
+            {
+              "u64": 3
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "input-witness",
+      "finding_prefix": "input.witness",
+      "member": "frame_callback",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "compositor_monotonic",
+          "value_ns": 8003075000000,
+          "role": "time"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003075210000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8003075210000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 3
+            }
+          ],
+          [
+            "time_ms",
+            {
+              "u32": 8003075
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "input-witness",
+      "finding_prefix": "input.witness",
+      "member": "presented",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "kernel_monotonic",
+          "value_ns": 8003076710000,
+          "role": "presented"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003077410000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8003077410000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 3
+            }
+          ],
+          [
+            "clock_id",
+            {
+              "u32": 1
+            }
+          ],
+          [
+            "refresh_ns",
+            {
+              "u32": 16666666
+            }
+          ],
+          [
+            "sequence",
+            {
+              "u64": 431003
+            }
+          ],
+          [
+            "flags",
+            {
+              "u32": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "input-witness",
+      "finding_prefix": "input.witness",
+      "member": "key",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "compositor_monotonic",
+          "value_ns": 8003077000000,
+          "role": "time"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003077890000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8003077890000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "event",
+            {
+              "u64": 3
+            }
+          ],
+          [
+            "serial",
+            {
+              "u32": 1913
+            }
+          ],
+          [
+            "key",
+            {
+              "u32": 23
+            }
+          ],
+          [
+            "state",
+            {
+              "str": "released"
+            }
+          ],
+          [
+            "time_ms",
+            {
+              "u32": 8003077
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "input-witness",
+      "finding_prefix": "input.witness",
+      "member": "commit",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003078140000,
+          "role": "requested"
+        }
+      ],
+      "instrument_arrival_ns": 8003078140000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 4
+            }
+          ],
+          [
+            "after_event",
+            {
+              "u64": 3
+            }
+          ],
+          [
+            "marker",
+            {
+              "u64": 4
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "input-witness",
+      "finding_prefix": "input.witness",
+      "member": "frame_callback",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "compositor_monotonic",
+          "value_ns": 8003087000000,
+          "role": "time"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003087240000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8003087240000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 4
+            }
+          ],
+          [
+            "time_ms",
+            {
+              "u32": 8003087
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "input-witness",
+      "finding_prefix": "input.witness",
+      "member": "presented",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "kernel_monotonic",
+          "value_ns": 8003088740000,
+          "role": "presented"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003089440000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8003089440000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 4
+            }
+          ],
+          [
+            "clock_id",
+            {
+              "u32": 1
+            }
+          ],
+          [
+            "refresh_ns",
+            {
+              "u32": 16666666
+            }
+          ],
+          [
+            "sequence",
+            {
+              "u64": 431004
+            }
+          ],
+          [
+            "flags",
+            {
+              "u32": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "input-witness",
+      "finding_prefix": "input.witness",
+      "member": "witness_ended",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8019989440000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8019989440000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "how",
+            {
+              "str": "duration_elapsed"
+            }
+          ],
+          [
+            "input_events",
+            {
+              "u64": 4
+            }
+          ]
+        ]
+      }
+    }
+  ]
+}

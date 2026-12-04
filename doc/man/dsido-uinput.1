@@ -1,0 +1,120 @@
+.\" Written by hand from what src/uinput_helper.rs and
+.\" src/drive/kernel_protocol.rs do. The program has no command definition
+.\" to generate a page from. Change it together with either file.
+.TH dsido-uinput 1 "" "lamco-dsi-tools" "User Commands"
+.SH NAME
+dsido\-uinput \- the uinput helper of dsido
+.SH SYNOPSIS
+\fBdsido\-uinput\fR
+.br
+\fBdsido\-uinput\fR \fB\-\-help\fR | \fB\-h\fR
+.br
+\fBdsido\-uinput\fR \fB\-\-version\fR | \fB\-V\fR
+.SH DESCRIPTION
+\fBdsido\-uinput\fR creates one uinput device, writes input events to it and
+removes it. It is the helper that \fBdsido kernel inject\fR and
+\fBdsido kernel replay\fR start, and it is not meant to be started by hand.
+It is the only program of lamco\-dsi\-tools that opens \fI/dev/uinput\fR, and
+so the only one that may need more rights than the logged\-in user has.
+.PP
+It takes no arguments. It reads one request, a single line of JSON, from
+standard input. The request holds steps of the vocabulary every route of
+\fBdsido\fR shares (keys, buttons, relative and absolute motion, scrolling,
+touch points and pauses), the extent positions are given in, and how long to
+wait before the first step and after the last. No path, no command and no
+name is taken from a request.
+.PP
+For each thing it does the helper writes one report, a line of JSON, to
+standard output: Who it runs as and what the uinput node's owner and mode
+are, the device it created, the end of the settle before the first step,
+each step as it was written, and the removal of the device. A request may
+ask the helper to wait after the settle until the line \fBgo\fR arrives on
+standard input before it writes the first step.
+.PP
+An action that touches gets a touchscreen as the kernel's multitouch
+protocol B describes one, and nothing of a keyboard or a pointer. Every
+other action gets a device with only what its steps need.
+.PP
+Events written to a uinput device reach every program that reads input
+devices, whatever session the helper was started from.
+.SH OPTIONS
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print a summary and exit.
+.TP
+\fB\-V\fR, \fB\-\-version\fR
+Print the version and exit.
+.PP
+Any other argument is refused with exit code 2.
+.SH PRIVILEGE
+The helper needs one right, to open \fI/dev/uinput\fR for writing, and the
+kernel decides it. The helper reports who it runs as and what the node's
+owner and mode are, and then tries the open. A refusal is reported as a
+refusal, with those facts and with what would grant the right.
+.PP
+The helper changes no permission, loads no kernel module and asks for no
+password. Whoever starts it decides what it runs as: \fBdsido kernel
+inject\fR starts it as the user, or through the program named with
+\fB\-\-elevate\-with\fR.
+.PP
+It refuses to run with an effective user or group other than its real one,
+which is what a set\-user\-ID or set\-group\-ID installation gives. Do not
+install it that way.
+.SH LIMITS
+A request is checked against these bounds before the device is opened, and
+one that goes past any of them is refused with exit code 2.
+.TP
+Protocol
+The request names \fBdsido\-uinput\-v4\fR. A request of an earlier protocol
+is refused by name: Start the helper that was built with the \fBdsido\fR
+that sends the request.
+.TP
+Request
+At most 1048576 bytes, read as one line.
+.TP
+Steps
+At most 4096.
+.TP
+Pause
+At most 1000 ms for each pause.
+.TP
+Settle
+At most 5000 ms before the first step, and at most 5000 ms after the last.
+.TP
+Key and button codes
+At most 0x2ff.
+.TP
+Relative motion and scrolling
+At most 10000 for each step.
+.TP
+Extent
+At most 65535 in each direction.
+.TP
+Touch points
+Numbered 0 to 9.
+.SH EXIT STATUS
+The exit code says the same as the last report.
+.TP
+.B 0
+Done.
+.TP
+.B 1
+Failed.
+.TP
+.B 2
+Not a request the helper takes, or an argument.
+.TP
+.B 3
+Refused: The helper may not open the node as the user it runs as, or it was
+started set\-user\-ID or set\-group\-ID.
+.TP
+.B 4
+No uinput here: \fI/dev/uinput\fR does not exist.
+.SH FILES
+.TP
+.I /dev/uinput
+The node the helper opens for writing.
+.SH SEE ALSO
+\fBdsido\fR(1), \fBdsido\-kernel\-inject\fR(1), \fBdsido\-kernel\-replay\fR(1)
+.SH AUTHORS
+Lamco Development LLC

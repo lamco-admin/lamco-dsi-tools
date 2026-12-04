@@ -1,0 +1,49 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH dsido-audio-play 1  "lamco-dsi-tools 0.4.0" "User Commands"
+.SH NAME
+dsido\-audio\-play \- Play a short marked sound into a sink and record each buffer written
+.SH SYNOPSIS
+\fBdsido audio play\fR [\fB\-\-node\fR] [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-\-json\fR] [\fB\-\-level\fR] [\fB\-\-repeat\fR] [\fB\-\-timeout\fR] [\fB\-\-interval\-ms\fR] [\fB\-\-junit\fR] [\fB\-\-lead\-ms\fR] [\fB\-\-out\fR] [\fB\-\-tail\-ms\fR] [\fB\-\-latency\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+Play a short marked sound into a sink and record each buffer written
+.SH OPTIONS
+.TP
+\fB\-\-node\fR \fI<NODE>\fR
+The sink to play into, by node id or node name (default: The default sink)
+.TP
+\fB\-v\fR, \fB\-\-verbose\fR
+Enable verbose output
+.TP
+\fB\-\-json\fR
+Output JSON instead of human\-readable text
+.TP
+\fB\-\-level\fR \fI<DBFS>\fR [default: \-40]
+The marker\*(Aqs level, in dB relative to full scale (0 is full scale)
+.TP
+\fB\-\-repeat\fR \fI<COUNT>\fR [default: 1]
+How many markers to play
+.TP
+\fB\-\-timeout\fR \fI<TIMEOUT>\fR [default: 30]
+Limit on the command\*(Aqs working time in seconds, not counting a wait for a permission dialog or a \-\-duration window (0 = no limit)
+.TP
+\fB\-\-interval\-ms\fR \fI<MILLISECONDS>\fR [default: 1000]
+From the start of one marker to the start of the next, in milliseconds
+.TP
+\fB\-\-junit\fR \fI<JUNIT>\fR
+Write a JUnit XML test report after execution
+.TP
+\fB\-\-lead\-ms\fR \fI<MILLISECONDS>\fR [default: 500]
+Silence before the first marker, in milliseconds
+.TP
+\fB\-\-out\fR \fI<FILE>\fR
+Also write the command\*(Aqs capture, as JSON, to this file
+.TP
+\fB\-\-tail\-ms\fR \fI<MILLISECONDS>\fR [default: 500]
+Silence after the last marker, in milliseconds
+.TP
+\fB\-\-latency\fR \fI<FRAMES>\fR
+The buffer size to ask the graph for, in frames (default: The graph\*(Aqs own)
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help

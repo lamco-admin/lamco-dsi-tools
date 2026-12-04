@@ -1,0 +1,42 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH dsido-session-inhibit 1  "lamco-dsi-tools 0.4.0" "User Commands"
+.SH NAME
+dsido\-session\-inhibit \- Take the idle inhibitors of logind and the session, hold them, and record each step
+.SH SYNOPSIS
+\fBdsido session inhibit\fR [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-\-what\fR] [\fB\-d\fR|\fB\-\-duration\fR] [\fB\-\-json\fR] [\fB\-\-timeout\fR] [\fB\-\-junit\fR] [\fB\-\-out\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+Take the idle inhibitors of logind and the session, hold them, and record each step
+.SH OPTIONS
+.TP
+\fB\-v\fR, \fB\-\-verbose\fR
+Enable verbose output
+.TP
+\fB\-\-what\fR \fI<WHAT>\fR [default: idle]
+What to hold off
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+idle: The session being treated as idle: Its lock, its blanking
+.RE
+.TP
+\fB\-d\fR, \fB\-\-duration\fR \fI<DURATION>\fR [default: 10m]
+How long the inhibitor is held (as 90s, 30m or 2h)
+.TP
+\fB\-\-json\fR
+Output JSON instead of human\-readable text
+.TP
+\fB\-\-timeout\fR \fI<TIMEOUT>\fR [default: 30]
+Limit on the command\*(Aqs working time in seconds, not counting a wait for a permission dialog or a \-\-duration window (0 = no limit)
+.TP
+\fB\-\-junit\fR \fI<JUNIT>\fR
+Write a JUnit XML test report after execution
+.TP
+\fB\-\-out\fR \fI<FILE>\fR
+Also write the command\*(Aqs capture, as JSON, to this file
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)

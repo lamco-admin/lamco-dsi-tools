@@ -1,0 +1,257 @@
+#compdef dsitell
+
+autoload -U is-at-least
+
+_dsitell() {
+    typeset -A opt_args
+    typeset -a _arguments_options
+    local ret=1
+
+    if is-at-least 5.2; then
+        _arguments_options=(-s -S -C)
+    else
+        _arguments_options=(-s -C)
+    fi
+
+    local context curcontext="$curcontext" state line
+    _arguments "${_arguments_options[@]}" : \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+'-V[Print version]' \
+'--version[Print version]' \
+":: :_dsitell_commands" \
+"*::: :->dsitell" \
+&& ret=0
+    case $state in
+    (dsitell)
+        words=($line[1] "${words[@]}")
+        (( CURRENT += 1 ))
+        curcontext="${curcontext%:*:*}:dsitell-command-$line[1]:"
+        case $line[1] in
+            (health)
+_arguments "${_arguments_options[@]}" : \
+'--junit=[Write a JUnit XML report with one test case per function]:FILE:_files' \
+'--animation=[The capture of the \`dsido screen animate\` that ran beside these captures\: The findings of the run then count only the lengths inside the time it was presenting]:CAPTURE:_files' \
+'--fail-on-absent[Also exit 1, and fail the JUnit case, for a function that is absent]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+'*::captures -- Capture files written by dsisee ("-" or none for standard input):_files' \
+&& ret=0
+;;
+(timing)
+_arguments "${_arguments_options[@]}" : \
+'--series=[Follow one figure over time\: Its distribution over the whole capture, the lengths over each threshold, the longest ones with when they happened, and a row for each bucket of time. Takes one capture]:FIGURE:_default' \
+'--bucket=[With --series\: The length of a bucket (as 10s, 1m or 500ms)]:DURATION:_default' \
+'*--over=[With --series\: Count the lengths longer than this (as 50ms); may be given several times. Without it the threshold is ten times the median]:DURATION:_default' \
+'--from=[With --series\: Count only the lengths that began this long after the start of the capture or later (as 5s or 2m)]:OFFSET:_default' \
+'--until=[With --series\: Count only the lengths that ended this long after the start of the capture or earlier (as 570s or 9m)]:OFFSET:_default' \
+'--animation=[With --series\: The capture of the \`dsido screen animate\` that ran beside this capture; only the lengths inside the time it was presenting are counted]:CAPTURE:_files' \
+'--markdown[With --series\: Print the report as Markdown]' \
+'--exclude-locked[With --series\: Leave out the lengths that reached into a time in which the capture'\''s own watch says the session was locked, idle, not active or had an output switched off]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+'*::captures -- Capture files written by dsisee ("-" or none for standard input):_files' \
+&& ret=0
+;;
+(loop)
+_arguments "${_arguments_options[@]}" : \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+':injection -- The capture a `dsido ... inject --out` wrote:_files' \
+':witness -- The capture `dsisee input witness --out` wrote:_files' \
+&& ret=0
+;;
+(glass)
+_arguments "${_arguments_options[@]}" : \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+'*::captures -- Two captures (`dsido screen animate`, then a capture taken with --read-markers) or three (`dsido <route> inject`, `dsisee input witness --markers`, then the capture):_files' \
+&& ret=0
+;;
+(clipboard)
+_arguments "${_arguments_options[@]}" : \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+':set -- The capture `dsido clipboard set --out` wrote:_files' \
+':watch -- The capture `dsisee clipboard observe --read --out` wrote:_files' \
+&& ret=0
+;;
+(audio)
+_arguments "${_arguments_options[@]}" : \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+':play -- The capture `dsido audio play --out` wrote:_files' \
+':stream -- The capture `dsisee audio stream --out` wrote:_files' \
+&& ret=0
+;;
+(compare)
+_arguments "${_arguments_options[@]}" : \
+'*--fail-on=[Exit 1 on a regression of these classes\: findings, health, coverage, interfaces, timing, all]:CLASS:(findings health coverage interfaces timing all)' \
+'--timing-threshold=[How many percent longer a median has to be to count as a timing regression]:PERCENT:_default' \
+'--timing-min-count=[How many values both medians have to rest on to count as a timing regression]:COUNT:_default' \
+'--junit=[Write a JUnit XML report with one test case per class of regression]:FILE:_files' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+':baseline -- The capture the other is measured against:_files' \
+':candidate -- The capture that is compared with the baseline:_files' \
+&& ret=0
+;;
+(matrix)
+_arguments "${_arguments_options[@]}" : \
+'--markdown[Print Markdown tables in place of text]' \
+'--all-timings[Also list the figures about the instrument'\''s own run]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+'*::captures -- Capture files, one column each, in this order:_files' \
+&& ret=0
+;;
+(replay)
+_arguments "${_arguments_options[@]}" : \
+'--out=[Write the capture with this build'\''s reading beside its records (one capture only)]:FILE:_files' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+'*::captures -- Capture files ("-" or none for standard input):_files' \
+&& ret=0
+;;
+(bundle)
+_arguments "${_arguments_options[@]}" : \
+'--out=[The file the bundle is written to]:FILE:_files' \
+'--redact-app-ids[Also replace the application identifiers of the windows a capture taken with --window lists]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+':capture -- The capture file to redact ("-" for standard input):_files' \
+&& ret=0
+;;
+(scrub)
+_arguments "${_arguments_options[@]}" : \
+'--out=[The directory the redacted copies and the manifest are written to]:DIRECTORY:_files' \
+'--redact-app-ids[Also replace the application identifiers of the windows a capture taken with --window lists]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+':directory -- The directory that holds the captures:_files' \
+&& ret=0
+;;
+(findings)
+_arguments "${_arguments_options[@]}" : \
+'--markdown[Print the catalog as the reference document]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+'::id -- A finding identifier, for example PORTAL-001:_default' \
+&& ret=0
+;;
+(help)
+_arguments "${_arguments_options[@]}" : \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+'*::command -- A command ("health"):_default' \
+&& ret=0
+;;
+        esac
+    ;;
+esac
+}
+
+(( $+functions[_dsitell_commands] )) ||
+_dsitell_commands() {
+    local commands; commands=(
+'health:The health summary of a capture, by function, with findings' \
+'timing:Every duration a capture supports, in one form' \
+'loop:Pair an injection capture with a witness capture\: The closed loop' \
+'glass:Pair marked frames with the captured buffers that show them\: Input to pixels' \
+'clipboard:Pair a clipboard set capture with a watcher'\''s\: The clipboard loop' \
+'audio:Pair an audio play capture with a monitor stream'\''s\: The audio loop' \
+'compare:Compare two captures\: A baseline and a candidate' \
+'matrix:Set several captures side by side, one column each' \
+'replay:Read a capture again with this build'\''s lenses' \
+'bundle:Write a redacted copy of a capture, with its health summary' \
+'scrub:Write a redacted copy of a directory of captures, with a manifest' \
+'findings:List the catalog of findings, or explain one' \
+'help:Show command help\: all commands or one command' \
+    )
+    _describe -t commands 'dsitell commands' commands "$@"
+}
+(( $+functions[_dsitell__subcmd__audio_commands] )) ||
+_dsitell__subcmd__audio_commands() {
+    local commands; commands=()
+    _describe -t commands 'dsitell audio commands' commands "$@"
+}
+(( $+functions[_dsitell__subcmd__bundle_commands] )) ||
+_dsitell__subcmd__bundle_commands() {
+    local commands; commands=()
+    _describe -t commands 'dsitell bundle commands' commands "$@"
+}
+(( $+functions[_dsitell__subcmd__clipboard_commands] )) ||
+_dsitell__subcmd__clipboard_commands() {
+    local commands; commands=()
+    _describe -t commands 'dsitell clipboard commands' commands "$@"
+}
+(( $+functions[_dsitell__subcmd__compare_commands] )) ||
+_dsitell__subcmd__compare_commands() {
+    local commands; commands=()
+    _describe -t commands 'dsitell compare commands' commands "$@"
+}
+(( $+functions[_dsitell__subcmd__findings_commands] )) ||
+_dsitell__subcmd__findings_commands() {
+    local commands; commands=()
+    _describe -t commands 'dsitell findings commands' commands "$@"
+}
+(( $+functions[_dsitell__subcmd__glass_commands] )) ||
+_dsitell__subcmd__glass_commands() {
+    local commands; commands=()
+    _describe -t commands 'dsitell glass commands' commands "$@"
+}
+(( $+functions[_dsitell__subcmd__health_commands] )) ||
+_dsitell__subcmd__health_commands() {
+    local commands; commands=()
+    _describe -t commands 'dsitell health commands' commands "$@"
+}
+(( $+functions[_dsitell__subcmd__help_commands] )) ||
+_dsitell__subcmd__help_commands() {
+    local commands; commands=()
+    _describe -t commands 'dsitell help commands' commands "$@"
+}
+(( $+functions[_dsitell__subcmd__loop_commands] )) ||
+_dsitell__subcmd__loop_commands() {
+    local commands; commands=()
+    _describe -t commands 'dsitell loop commands' commands "$@"
+}
+(( $+functions[_dsitell__subcmd__matrix_commands] )) ||
+_dsitell__subcmd__matrix_commands() {
+    local commands; commands=()
+    _describe -t commands 'dsitell matrix commands' commands "$@"
+}
+(( $+functions[_dsitell__subcmd__replay_commands] )) ||
+_dsitell__subcmd__replay_commands() {
+    local commands; commands=()
+    _describe -t commands 'dsitell replay commands' commands "$@"
+}
+(( $+functions[_dsitell__subcmd__scrub_commands] )) ||
+_dsitell__subcmd__scrub_commands() {
+    local commands; commands=()
+    _describe -t commands 'dsitell scrub commands' commands "$@"
+}
+(( $+functions[_dsitell__subcmd__timing_commands] )) ||
+_dsitell__subcmd__timing_commands() {
+    local commands; commands=()
+    _describe -t commands 'dsitell timing commands' commands "$@"
+}
+
+if [ "$funcstack[1]" = "_dsitell" ]; then
+    _dsitell "$@"
+else
+    compdef _dsitell dsitell
+fi

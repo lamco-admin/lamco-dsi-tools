@@ -1,0 +1,229 @@
+name: CI
+
+# The checks a change has to pass, as CONTRIBUTING.md lists them: The format,
+# every feature set's build, the tests and lints of the portable set and of no
+# feature, the static build for two architectures, the helper crate, and the
+# full set where libpipewire's development files are.
+#
+# Nothing here needs a secret or a desktop, so the same file serves the
+# development tree and its public mirror.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  # The Rust release every job builds, tests and lints with. It is pinned
+  # because the lints are errors here (clippy's pedantic group is denied, and
+  # every warning with -D warnings) and each clippy release adds lints: With
+  # an unpinned toolchain a change could fail for a lint that did not exist
+  # when it was written, and main could turn red with no commit. The code is
+  # held to two releases while it is written, 1.93.0 and 1.100.0, and the
+  # newer one raises lints the older does not, so the newer one is the pin.
+  # Raising it is a change like any other: Fix what the new clippy and the
+  # new rustfmt find in the same commit. The `full` job's image is tagged
+  # with the same release and checks that the two agree.
+  #
+  # The oldest release that builds the code is `rust-version` in Cargo.toml.
+  # No job here builds with it.
+  RUSTUP_TOOLCHAIN: "1.100.0"
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  format:
+    name: Format
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Rust
+        run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component rustfmt
+      - name: cargo fmt, both packages
+        run: cargo fmt --all --check
+
+  features:
+    name: Every feature set builds
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Rust
+        run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Build the default set, no feature, the portable set, and each feature alone
+        run: |
+          # A command whose feature is off is absent from the build, so each
+          # set compiles different code and has to build by itself.
+          sets=(
+            ""
+            "--no-default-features"
+            "--features portable"
+            "--no-default-features --features eis"
+            "--no-default-features --features capture"
+            "--no-default-features --features input"
+            "--no-default-features --features kernel"
+            "--no-default-features --features clipboard"
+            "--no-default-features --features outputs"
+          )
+          failed=()
+          for set in "${sets[@]}"; do
+            echo "::group::cargo build --locked $set"
+            # shellcheck disable=SC2086 # the set is several arguments
+            if ! cargo build --locked $set; then
+              failed+=("[cargo build --locked $set]")
+            fi
+            echo "::endgroup::"
+          done
+          if [ "${#failed[@]}" -gt 0 ]; then
+            echo "::error::Did not build: ${failed[*]}"
+            exit 1
+          fi
+
+  test:
+    name: Test and lint (${{ matrix.name }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: portable
+            set: --features portable
+          - name: no features
+            set: --no-default-features
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Rust
+        run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: ${{ matrix.name }}
+      - name: Test
+        run: cargo test --locked ${{ matrix.set }}
+      - name: Clippy, warnings as errors
+        run: cargo clippy --locked ${{ matrix.set }} --all-targets -- -D warnings
+
+  static:
+    name: Static build (${{ matrix.target }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - x86_64-unknown-linux-musl
+          - aarch64-unknown-linux-musl
+    env:
+      # The aarch64 build is linked on an x86_64 runner by the linker the Rust
+      # toolchain ships. The portable set compiles no C for the target, so no
+      # cross compiler is needed.
+      CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER: rust-lld
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Rust and the target
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+          rustup target add --toolchain "$RUSTUP_TOOLCHAIN" "${{ matrix.target }}"
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: ${{ matrix.target }}
+      - name: Build the portable set
+        run: cargo build --locked --release --features portable --target "${{ matrix.target }}"
+      - name: Each program is statically linked
+        run: |
+          for program in dsisee dsido dsitell dsido-uinput; do
+            described=$(file "target/${{ matrix.target }}/release/$program")
+            echo "$described"
+            if ! grep -Eq 'static(ally|-pie) linked' <<<"$described"; then
+              echo "::error::$program is not statically linked"
+              exit 1
+            fi
+          done
+      - name: Each program starts
+        # Only the build for the runner's own architecture can be run here.
+        # --version prints and exits: It reaches no bus, compositor or device.
+        if: matrix.target == 'x86_64-unknown-linux-musl'
+        run: |
+          for program in dsisee dsido dsitell dsido-uinput; do
+            "target/${{ matrix.target }}/release/$program" --version
+          done
+
+  helper:
+    name: Helper crate (dsi-dmabuf-read)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Rust
+        run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Build
+        run: cargo build --locked -p dsi-dmabuf-read
+      - name: Test
+        run: |
+          # The test of a real DMA-BUF needs /dev/udmabuf. Where it cannot be
+          # opened the test prints NOT RUN and passes, so the line is looked
+          # for and said: A green job with it did not run that test.
+          cargo test --locked -p dsi-dmabuf-read -- --nocapture 2>&1 | tee helper-test.log
+          if grep -q 'NOT RUN' helper-test.log; then
+            echo "::notice::The helper's test of a real DMA-BUF was NOT RUN: /dev/udmabuf could not be opened on this runner."
+          fi
+      - name: Clippy, warnings as errors
+        run: cargo clippy --locked -p dsi-dmabuf-read --all-targets -- -D warnings
+
+  full:
+    name: Full set, with libpipewire
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    # Debian 13, whose libpipewire-0.3-dev is 1.4.2: The release the full set
+    # has been built and tested against. It does not build against 0.3.65. The
+    # image is the Rust project's own, at the release pinned above, by digest.
+    container:
+      image: rust:1.100.0-trixie@sha256:e84068000361bf3d4a5ba2b7647f62893528b1eb9f847d7a23b493f5ce8ea254
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install libpipewire's development files, pkg-config and libclang
+        run: |
+          # The pipewire crate links libpipewire-0.3 and generates its
+          # declarations from the headers with bindgen, which needs libclang.
+          apt-get update
+          apt-get install -y --no-install-recommends libpipewire-0.3-dev pkg-config libclang-dev
+          pkg-config --atleast-version=1.4.2 libpipewire-0.3
+          echo "libpipewire-0.3 $(pkg-config --modversion libpipewire-0.3)"
+      - name: The image's Rust is the pinned release
+        run: |
+          rustc --version
+          rustc --version | grep -qF "rustc $RUSTUP_TOOLCHAIN "
+          rustup component add clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Build, both packages
+        run: cargo build --locked --features full --workspace
+      - name: Test, both packages
+        run: cargo test --locked --features full --workspace
+      - name: Clippy, both packages, warnings as errors
+        run: cargo clippy --locked --features full --workspace --all-targets -- -D warnings

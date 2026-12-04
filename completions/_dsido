@@ -1,0 +1,759 @@
+#compdef dsido
+
+autoload -U is-at-least
+
+_dsido() {
+    typeset -A opt_args
+    typeset -a _arguments_options
+    local ret=1
+
+    if is-at-least 5.2; then
+        _arguments_options=(-s -S -C)
+    else
+        _arguments_options=(-s -C)
+    fi
+
+    local context curcontext="$curcontext" state line
+    _arguments "${_arguments_options[@]}" : \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+'-V[Print version]' \
+'--version[Print version]' \
+":: :_dsido_commands" \
+"*::: :->dsido" \
+&& ret=0
+    case $state in
+    (dsido)
+        words=($line[1] "${words[@]}")
+        (( CURRENT += 1 ))
+        curcontext="${curcontext%:*:*}:dsido-command-$line[1]:"
+        case $line[1] in
+            (eis)
+_arguments "${_arguments_options[@]}" : \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+":: :_dsido__subcmd__eis_commands" \
+"*::: :->eis" \
+&& ret=0
+
+    case $state in
+    (eis)
+        words=($line[1] "${words[@]}")
+        (( CURRENT += 1 ))
+        curcontext="${curcontext%:*:*}:dsido-eis-command-$line[1]:"
+        case $line[1] in
+            (inject)
+_arguments "${_arguments_options[@]}" : \
+'--at=[click, move, touch\: An absolute position, as x,y inside --extent. touch drag\: Where the finger goes down]:x,y:_default' \
+'--to=[touch drag\: Where the finger comes up, as x,y inside --extent]:x,y:_default' \
+'--steps=[touch drag\: How many motions the way from --at to --to is sent as (default\: 10)]:n:_default' \
+'--step-ms=[touch drag\: How long after each motion the next is sent, in milliseconds (default\: 10)]:ms:_default' \
+'--by=[move\: A relative motion, as dx,dy. scroll\: Wheel notches, as dx,dy (positive is right and down)]:dx,dy:_default' \
+'--button=[click\: The button]:BUTTON:(left right middle)' \
+'--extent=[The area absolute positions are in, as width,height]:w,h:_default' \
+'--wait-witness=[Send nothing until a \`dsisee input witness\` window says it has the keyboard focus, for this long at most (as 20s), and nothing at all when none has it by then]:DURATION:_default' \
+'--settle-ms=[For a touch, unless --wait-witness is given\: How long the touchscreen device is given after it starts emulating before the first touch step, in milliseconds (at most 5000)]:SETTLE_MS:_default' \
+'--dialog-timeout=[Longest wait for the permission dialog to be answered, in seconds (0 = no limit)]:DIALOG_TIMEOUT:_default' \
+'--persist=[Portal session\: Ask the portal to keep the permission, which has it issue a restore token (needs --restore-token)]:MODE:((none\:"Not at all\: The session is opened the way a first-time caller opens it"
+transient\:"For as long as the program that asked is running"
+permanent\:"Until a person revokes it"))' \
+'--restore-token=[Portal session\: The file a restore token is read from and sent when it holds one, and a token the portal issues is written to (mode 0600)]:FILE:_files' \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help (see more with '\''--help'\'')]' \
+'--help[Print help (see more with '\''--help'\'')]' \
+':action -- What to inject\: One of key, text, click, move and scroll:((key\:"One key, pressed and released"
+text\:"Text, as the keys that produce it on a US layout"
+click\:"A button, pressed and released"
+move\:"A pointer motion, to a position or by an amount"
+scroll\:"Turns of the wheel"
+touch\:"One finger on a touchscreen\: A tap, or a drag from one position to another"))' \
+'::value -- key\: The key'\''s name (enter, tab, f5, a, ...). text\: The text to type. touch\: tap or drag:_default' \
+&& ret=0
+;;
+(replay)
+_arguments "${_arguments_options[@]}" : \
+'--settle-ms=[For a touch, unless --wait-witness is given\: How long the touchscreen device is given after it starts emulating before the first touch step, in milliseconds (at most 5000)]:SETTLE_MS:_default' \
+'--dialog-timeout=[Longest wait for the permission dialog to be answered, in seconds (0 = no limit)]:DIALOG_TIMEOUT:_default' \
+'--persist=[Portal session\: Ask the portal to keep the permission, which has it issue a restore token (needs --restore-token)]:MODE:((none\:"Not at all\: The session is opened the way a first-time caller opens it"
+transient\:"For as long as the program that asked is running"
+permanent\:"Until a person revokes it"))' \
+'--restore-token=[Portal session\: The file a restore token is read from and sent when it holds one, and a token the portal issues is written to (mode 0600)]:FILE:_files' \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help (see more with '\''--help'\'')]' \
+'--help[Print help (see more with '\''--help'\'')]' \
+':capture -- The capture `dsido <route> inject --out` wrote, whose action is sent again:_files' \
+&& ret=0
+;;
+        esac
+    ;;
+esac
+;;
+(wlr)
+_arguments "${_arguments_options[@]}" : \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+":: :_dsido__subcmd__wlr_commands" \
+"*::: :->wlr" \
+&& ret=0
+
+    case $state in
+    (wlr)
+        words=($line[1] "${words[@]}")
+        (( CURRENT += 1 ))
+        curcontext="${curcontext%:*:*}:dsido-wlr-command-$line[1]:"
+        case $line[1] in
+            (inject)
+_arguments "${_arguments_options[@]}" : \
+'--at=[click, move, touch\: An absolute position, as x,y inside --extent. touch drag\: Where the finger goes down]:x,y:_default' \
+'--to=[touch drag\: Where the finger comes up, as x,y inside --extent]:x,y:_default' \
+'--steps=[touch drag\: How many motions the way from --at to --to is sent as (default\: 10)]:n:_default' \
+'--step-ms=[touch drag\: How long after each motion the next is sent, in milliseconds (default\: 10)]:ms:_default' \
+'--by=[move\: A relative motion, as dx,dy. scroll\: Wheel notches, as dx,dy (positive is right and down)]:dx,dy:_default' \
+'--button=[click\: The button]:BUTTON:(left right middle)' \
+'--extent=[The area absolute positions are in, as width,height]:w,h:_default' \
+'--wait-witness=[Send nothing until a \`dsisee input witness\` window says it has the keyboard focus, for this long at most (as 20s), and nothing at all when none has it by then]:DURATION:_default' \
+'--layout=[The keyboard layout to upload and to type a text on, as an XKB layout or layout,variant (us, gb, de, fr; default\: us)]:LAYOUT[,VARIANT]:_default' \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help (see more with '\''--help'\'')]' \
+'--help[Print help (see more with '\''--help'\'')]' \
+':action -- What to inject\: One of key, text, click, move and scroll:((key\:"One key, pressed and released"
+text\:"Text, as the keys that produce it on a US layout"
+click\:"A button, pressed and released"
+move\:"A pointer motion, to a position or by an amount"
+scroll\:"Turns of the wheel"
+touch\:"One finger on a touchscreen\: A tap, or a drag from one position to another"))' \
+'::value -- key\: The key'\''s name (enter, tab, f5, a, ...). text\: The text to type. touch\: tap or drag:_default' \
+&& ret=0
+;;
+(replay)
+_arguments "${_arguments_options[@]}" : \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+':capture -- The capture `dsido <route> inject --out` wrote, whose action is sent again:_files' \
+&& ret=0
+;;
+        esac
+    ;;
+esac
+;;
+(kernel)
+_arguments "${_arguments_options[@]}" : \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+":: :_dsido__subcmd__kernel_commands" \
+"*::: :->kernel" \
+&& ret=0
+
+    case $state in
+    (kernel)
+        words=($line[1] "${words[@]}")
+        (( CURRENT += 1 ))
+        curcontext="${curcontext%:*:*}:dsido-kernel-command-$line[1]:"
+        case $line[1] in
+            (inject)
+_arguments "${_arguments_options[@]}" : \
+'--at=[click, move, touch\: An absolute position, as x,y inside --extent. touch drag\: Where the finger goes down]:x,y:_default' \
+'--to=[touch drag\: Where the finger comes up, as x,y inside --extent]:x,y:_default' \
+'--steps=[touch drag\: How many motions the way from --at to --to is sent as (default\: 10)]:n:_default' \
+'--step-ms=[touch drag\: How long after each motion the next is sent, in milliseconds (default\: 10)]:ms:_default' \
+'--by=[move\: A relative motion, as dx,dy. scroll\: Wheel notches, as dx,dy (positive is right and down)]:dx,dy:_default' \
+'--button=[click\: The button]:BUTTON:(left right middle)' \
+'--extent=[The area absolute positions are in, as width,height]:w,h:_default' \
+'--wait-witness=[Send nothing until a \`dsisee input witness\` window says it has the keyboard focus, for this long at most (as 20s), and nothing at all when none has it by then]:DURATION:_default' \
+'--helper=[The helper program (default\: dsido-uinput in the directory dsido is in)]:path:_files' \
+'--elevate-with=[A program to start the helper with, which is how the helper gets rights the user lacks (for example sudo)]:program:_default' \
+'--settle-ms=[How long the new device is given before the first step, in milliseconds]:SETTLE_MS:_default' \
+'--settle-after-ms=[How long the device is kept after the last step before it is removed, in milliseconds]:SETTLE_AFTER_MS:_default' \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help (see more with '\''--help'\'')]' \
+'--help[Print help (see more with '\''--help'\'')]' \
+':action -- What to inject\: One of key, text, click, move and scroll:((key\:"One key, pressed and released"
+text\:"Text, as the keys that produce it on a US layout"
+click\:"A button, pressed and released"
+move\:"A pointer motion, to a position or by an amount"
+scroll\:"Turns of the wheel"
+touch\:"One finger on a touchscreen\: A tap, or a drag from one position to another"))' \
+'::value -- key\: The key'\''s name (enter, tab, f5, a, ...). text\: The text to type. touch\: tap or drag:_default' \
+&& ret=0
+;;
+(replay)
+_arguments "${_arguments_options[@]}" : \
+'--helper=[The helper program (default\: dsido-uinput in the directory dsido is in)]:path:_files' \
+'--elevate-with=[A program to start the helper with, which is how the helper gets rights the user lacks (for example sudo)]:program:_default' \
+'--settle-ms=[How long the new device is given before the first step, in milliseconds]:SETTLE_MS:_default' \
+'--settle-after-ms=[How long the device is kept after the last step before it is removed, in milliseconds]:SETTLE_AFTER_MS:_default' \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+':capture -- The capture `dsido <route> inject --out` wrote, whose action is sent again:_files' \
+&& ret=0
+;;
+        esac
+    ;;
+esac
+;;
+(input-capture)
+_arguments "${_arguments_options[@]}" : \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+":: :_dsido__subcmd__input-capture_commands" \
+"*::: :->input-capture" \
+&& ret=0
+
+    case $state in
+    (input-capture)
+        words=($line[1] "${words[@]}")
+        (( CURRENT += 1 ))
+        curcontext="${curcontext%:*:*}:dsido-input-capture-command-$line[1]:"
+        case $line[1] in
+            (enable)
+_arguments "${_arguments_options[@]}" : \
+'-d+[How long to keep the session and record its signals, in seconds]:DURATION:_default' \
+'--duration=[How long to keep the session and record its signals, in seconds]:DURATION:_default' \
+'*--capabilities=[The kinds of input to ask for, separated by commas]:CAPABILITIES:(keyboard pointer touchscreen)' \
+'--dialog-timeout=[Longest wait for the permission dialog to be answered, in seconds (0 = no limit)]:DIALOG_TIMEOUT:_default' \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+&& ret=0
+;;
+        esac
+    ;;
+esac
+;;
+(clipboard)
+_arguments "${_arguments_options[@]}" : \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+":: :_dsido__subcmd__clipboard_commands" \
+"*::: :->clipboard" \
+&& ret=0
+
+    case $state in
+    (clipboard)
+        words=($line[1] "${words[@]}")
+        (( CURRENT += 1 ))
+        curcontext="${curcontext%:*:*}:dsido-clipboard-command-$line[1]:"
+        case $line[1] in
+            (set)
+_arguments "${_arguments_options[@]}" : \
+'--size=[Make the content this many bytes long, by repeating it]:BYTES:_default' \
+'*--mime=[A mime type to offer the content as; may be given more than once (default\: the text types)]:TYPE:_default' \
+'--hold=[How long to hold the selection, in seconds]:SECONDS:_default' \
+'--keep-content=[Also store the first bytes of the content in the capture (default\: none)]:BYTES:_default' \
+'--route=[The clipboard route to use]:ROUTE:((auto\:"The route that is there\: A data-control protocol the compositor advertises, or the portal with --allow-dialogs"
+ext-data-control\:"ext-data-control-v1"
+wlr-data-control\:"wlr-data-control-unstable-v1"
+portal\:"The portal'\''s Clipboard interface, which shows a permission dialog"))' \
+'--dialog-timeout=[Longest wait for the permission dialog to be answered, in seconds (0 = no limit)]:DIALOG_TIMEOUT:_default' \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'--primary[Set the primary selection, which a middle click pastes, and not the clipboard]' \
+'--allow-dialogs[Let --route auto take the portal route, which shows a permission dialog]' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help (see more with '\''--help'\'')]' \
+'--help[Print help (see more with '\''--help'\'')]' \
+'::text -- The text to put on the clipboard (default\: a marker this command makes up):_default' \
+&& ret=0
+;;
+        esac
+    ;;
+esac
+;;
+(output)
+_arguments "${_arguments_options[@]}" : \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+":: :_dsido__subcmd__output_commands" \
+"*::: :->output" \
+&& ret=0
+
+    case $state in
+    (output)
+        words=($line[1] "${words[@]}")
+        (( CURRENT += 1 ))
+        curcontext="${curcontext%:*:*}:dsido-output-command-$line[1]:"
+        case $line[1] in
+            (set)
+_arguments "${_arguments_options[@]}" : \
+'-o+[The output to change, by the name its head, monitor or device has (default\: the first enabled output)]:NAME:_default' \
+'--output=[The output to change, by the name its head, monitor or device has (default\: the first enabled output)]:NAME:_default' \
+'--mode=[The mode to set, as \`WIDTHxHEIGHT\` or \`WIDTHxHEIGHT@HZ\`; it has to be one the output offers]:MODE:_default' \
+'--scale=[The scale to set]:FACTOR:_default' \
+'--transform=[The transform to set\: normal, 90, 180, 270, flipped, \`flipped_90\`, \`flipped_180\` or \`flipped_270\`]:TRANSFORM:_default' \
+'--hold=[How long to hold the change before the prior state is applied again, in seconds]:SECONDS:_default' \
+'--route=[The interface to change the output through]:ROUTE:((auto\:"The interface this session has\: wlr-output-management, \`KWin\`'\''s output management, or Mutter'\''s \`DisplayConfig\`"
+wlr\:"wlr-output-management, of wlroots compositors"
+mutter\:"\`org.gnome.Mutter.DisplayConfig\` on the session bus, of GNOME"
+kde\:"\`kde_output_management_v2\`, of \`KWin\`"))' \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'--test-only[Ask the desktop whether it would take the change, and apply nothing]' \
+'--persistent[GNOME route\: Apply and restore with Mutter'\''s method \`persistent\`, which writes the user'\''s monitor configuration, in the place of \`temporary\`]' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help (see more with '\''--help'\'')]' \
+'--help[Print help (see more with '\''--help'\'')]' \
+&& ret=0
+;;
+        esac
+    ;;
+esac
+;;
+(screen)
+_arguments "${_arguments_options[@]}" : \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+":: :_dsido__subcmd__screen_commands" \
+"*::: :->screen" \
+&& ret=0
+
+    case $state in
+    (screen)
+        words=($line[1] "${words[@]}")
+        (( CURRENT += 1 ))
+        curcontext="${curcontext%:*:*}:dsido-screen-command-$line[1]:"
+        case $line[1] in
+            (animate)
+_arguments "${_arguments_options[@]}" : \
+'-d+[How long the window stays open and presents, in seconds]:DURATION:_default' \
+'--duration=[How long the window stays open and presents, in seconds]:DURATION:_default' \
+'--rate=[Frames to present in a second, 1 to 240]:HZ:_default' \
+'--pattern=[What changes from one frame to the next beside the marker]:PATTERN:((marker\:"Only the marker changes, so a commit damages 216 by 216 pixels"
+flash\:"The whole window changes between two dark shades, so a commit damages all of it"))' \
+'-o+[Make the window fill this output, by the name \`wl_output\` gives it]:NAME:_default' \
+'--output=[Make the window fill this output, by the name \`wl_output\` gives it]:NAME:_default' \
+'--soak=[Record for this long (as 90s, 30m or 2h) in the place of --duration, and write the capture to --out as a stream while the run goes]:DURATION:_default' \
+'--soak-cap=[With --soak\: End the run when its file reaches this size (as 500M or 4G; 0 for no cap)]:SIZE:_default' \
+'--soak-progress=[With --soak\: Say on standard error how far the run is, this often (0 for never)]:DURATION:_default' \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'--fullscreen[Ask the compositor to make the window fill an output]' \
+'--inhibit-idle[Hold the idle inhibitors of logind and the session while the window presents, so a long run is not locked away]' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help (see more with '\''--help'\'')]' \
+'--help[Print help (see more with '\''--help'\'')]' \
+&& ret=0
+;;
+        esac
+    ;;
+esac
+;;
+(audio)
+_arguments "${_arguments_options[@]}" : \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+":: :_dsido__subcmd__audio_commands" \
+"*::: :->audio" \
+&& ret=0
+
+    case $state in
+    (audio)
+        words=($line[1] "${words[@]}")
+        (( CURRENT += 1 ))
+        curcontext="${curcontext%:*:*}:dsido-audio-command-$line[1]:"
+        case $line[1] in
+            (play)
+_arguments "${_arguments_options[@]}" : \
+'--node=[The sink to play into, by node id or node name (default\: The default sink)]:NODE:_default' \
+'--level=[The marker'\''s level, in dB relative to full scale (0 is full scale)]:DBFS:_default' \
+'--repeat=[How many markers to play]:COUNT:_default' \
+'--interval-ms=[From the start of one marker to the start of the next, in milliseconds]:MILLISECONDS:_default' \
+'--lead-ms=[Silence before the first marker, in milliseconds]:MILLISECONDS:_default' \
+'--tail-ms=[Silence after the last marker, in milliseconds]:MILLISECONDS:_default' \
+'--latency=[The buffer size to ask the graph for, in frames (default\: The graph'\''s own)]:FRAMES:_default' \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+&& ret=0
+;;
+        esac
+    ;;
+esac
+;;
+(load)
+_arguments "${_arguments_options[@]}" : \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+":: :_dsido__subcmd__load_commands" \
+"*::: :->load" \
+&& ret=0
+
+    case $state in
+    (load)
+        words=($line[1] "${words[@]}")
+        (( CURRENT += 1 ))
+        curcontext="${curcontext%:*:*}:dsido-load-command-$line[1]:"
+        case $line[1] in
+            (cpu)
+_arguments "${_arguments_options[@]}" : \
+'--workers=[How many threads to keep busy]:N:_default' \
+'-d+[How long the load lasts (as 30s, 5m or 1h)]:DURATION:_default' \
+'--duration=[How long the load lasts (as 30s, 5m or 1h)]:DURATION:_default' \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+&& ret=0
+;;
+(memory)
+_arguments "${_arguments_options[@]}" : \
+'--mb=[How much memory to allocate and write to, in megabytes of 1024 by 1024 bytes]:M:_default' \
+'-d+[How long the memory is held (as 30s, 5m or 1h)]:DURATION:_default' \
+'--duration=[How long the memory is held (as 30s, 5m or 1h)]:DURATION:_default' \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+&& ret=0
+;;
+        esac
+    ;;
+esac
+;;
+(session)
+_arguments "${_arguments_options[@]}" : \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+":: :_dsido__subcmd__session_commands" \
+"*::: :->session" \
+&& ret=0
+
+    case $state in
+    (session)
+        words=($line[1] "${words[@]}")
+        (( CURRENT += 1 ))
+        curcontext="${curcontext%:*:*}:dsido-session-command-$line[1]:"
+        case $line[1] in
+            (inhibit)
+_arguments "${_arguments_options[@]}" : \
+'--what=[What to hold off]:WHAT:((idle\:"The session being treated as idle\: Its lock, its blanking"))' \
+'-d+[How long the inhibitor is held (as 90s, 30m or 2h)]:DURATION:_default' \
+'--duration=[How long the inhibitor is held (as 90s, 30m or 2h)]:DURATION:_default' \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help (see more with '\''--help'\'')]' \
+'--help[Print help (see more with '\''--help'\'')]' \
+&& ret=0
+;;
+        esac
+    ;;
+esac
+;;
+(help)
+_arguments "${_arguments_options[@]}" : \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+'*::command -- A command ("eis inject") or a group ("eis"):_default' \
+&& ret=0
+;;
+        esac
+    ;;
+esac
+}
+
+(( $+functions[_dsido_commands] )) ||
+_dsido_commands() {
+    local commands; commands=(
+'eis:Input through libei and the RemoteDesktop portal' \
+'wlr:Input through the wlroots virtual keyboard and pointer' \
+'kernel:Input through a kernel uinput device, by way of the dsido-uinput helper' \
+'input-capture:The InputCapture portal, enabled\: Barriers that take the pointer' \
+'clipboard:The clipboard\: Put marked content on it and record who asks for it' \
+'output:Outputs\: Change a mode, scale or transform, and put it back' \
+'screen:The screen\: Present marked frames at a rate, for capture to have change to see' \
+'audio:Audio\: Play a marked sound into a sink, to time it to its monitor' \
+'load:Load\: Keep processors busy or hold memory, recorded, to measure under' \
+'session:The session\: Hold an idle inhibitor, so a long run is not locked away' \
+'help:Show command help\: all commands, one group, or one command' \
+    )
+    _describe -t commands 'dsido commands' commands "$@"
+}
+(( $+functions[_dsido__subcmd__audio_commands] )) ||
+_dsido__subcmd__audio_commands() {
+    local commands; commands=(
+'play:Play a short marked sound into a sink and record each buffer written' \
+    )
+    _describe -t commands 'dsido audio commands' commands "$@"
+}
+(( $+functions[_dsido__subcmd__audio__subcmd__play_commands] )) ||
+_dsido__subcmd__audio__subcmd__play_commands() {
+    local commands; commands=()
+    _describe -t commands 'dsido audio play commands' commands "$@"
+}
+(( $+functions[_dsido__subcmd__clipboard_commands] )) ||
+_dsido__subcmd__clipboard_commands() {
+    local commands; commands=(
+'set:Make marked content the selection, hold it, and record each read of it' \
+    )
+    _describe -t commands 'dsido clipboard commands' commands "$@"
+}
+(( $+functions[_dsido__subcmd__clipboard__subcmd__set_commands] )) ||
+_dsido__subcmd__clipboard__subcmd__set_commands() {
+    local commands; commands=()
+    _describe -t commands 'dsido clipboard set commands' commands "$@"
+}
+(( $+functions[_dsido__subcmd__eis_commands] )) ||
+_dsido__subcmd__eis_commands() {
+    local commands; commands=(
+'inject:Inject a key, text, a click, a pointer motion or a scroll' \
+'replay:Send the action an injection capture recorded again' \
+    )
+    _describe -t commands 'dsido eis commands' commands "$@"
+}
+(( $+functions[_dsido__subcmd__eis__subcmd__inject_commands] )) ||
+_dsido__subcmd__eis__subcmd__inject_commands() {
+    local commands; commands=()
+    _describe -t commands 'dsido eis inject commands' commands "$@"
+}
+(( $+functions[_dsido__subcmd__eis__subcmd__replay_commands] )) ||
+_dsido__subcmd__eis__subcmd__replay_commands() {
+    local commands; commands=()
+    _describe -t commands 'dsido eis replay commands' commands "$@"
+}
+(( $+functions[_dsido__subcmd__help_commands] )) ||
+_dsido__subcmd__help_commands() {
+    local commands; commands=()
+    _describe -t commands 'dsido help commands' commands "$@"
+}
+(( $+functions[_dsido__subcmd__input-capture_commands] )) ||
+_dsido__subcmd__input-capture_commands() {
+    local commands; commands=(
+'enable:Open an InputCapture session, enable it, and record each activation' \
+    )
+    _describe -t commands 'dsido input-capture commands' commands "$@"
+}
+(( $+functions[_dsido__subcmd__input-capture__subcmd__enable_commands] )) ||
+_dsido__subcmd__input-capture__subcmd__enable_commands() {
+    local commands; commands=()
+    _describe -t commands 'dsido input-capture enable commands' commands "$@"
+}
+(( $+functions[_dsido__subcmd__kernel_commands] )) ||
+_dsido__subcmd__kernel_commands() {
+    local commands; commands=(
+'inject:Inject a key, text, a click, a pointer motion or a scroll' \
+'replay:Send the action an injection capture recorded again' \
+    )
+    _describe -t commands 'dsido kernel commands' commands "$@"
+}
+(( $+functions[_dsido__subcmd__kernel__subcmd__inject_commands] )) ||
+_dsido__subcmd__kernel__subcmd__inject_commands() {
+    local commands; commands=()
+    _describe -t commands 'dsido kernel inject commands' commands "$@"
+}
+(( $+functions[_dsido__subcmd__kernel__subcmd__replay_commands] )) ||
+_dsido__subcmd__kernel__subcmd__replay_commands() {
+    local commands; commands=()
+    _describe -t commands 'dsido kernel replay commands' commands "$@"
+}
+(( $+functions[_dsido__subcmd__load_commands] )) ||
+_dsido__subcmd__load_commands() {
+    local commands; commands=(
+'cpu:Keep a number of threads busy for a time, and record what they got done' \
+'memory:Allocate memory, write to all of it, and hold it for a time' \
+    )
+    _describe -t commands 'dsido load commands' commands "$@"
+}
+(( $+functions[_dsido__subcmd__load__subcmd__cpu_commands] )) ||
+_dsido__subcmd__load__subcmd__cpu_commands() {
+    local commands; commands=()
+    _describe -t commands 'dsido load cpu commands' commands "$@"
+}
+(( $+functions[_dsido__subcmd__load__subcmd__memory_commands] )) ||
+_dsido__subcmd__load__subcmd__memory_commands() {
+    local commands; commands=()
+    _describe -t commands 'dsido load memory commands' commands "$@"
+}
+(( $+functions[_dsido__subcmd__output_commands] )) ||
+_dsido__subcmd__output_commands() {
+    local commands; commands=(
+'set:Test a change of an output, apply it, hold it, and restore the state' \
+    )
+    _describe -t commands 'dsido output commands' commands "$@"
+}
+(( $+functions[_dsido__subcmd__output__subcmd__set_commands] )) ||
+_dsido__subcmd__output__subcmd__set_commands() {
+    local commands; commands=()
+    _describe -t commands 'dsido output set commands' commands "$@"
+}
+(( $+functions[_dsido__subcmd__screen_commands] )) ||
+_dsido__subcmd__screen_commands() {
+    local commands; commands=(
+'animate:Open a window that presents a marked frame at a requested rate' \
+    )
+    _describe -t commands 'dsido screen commands' commands "$@"
+}
+(( $+functions[_dsido__subcmd__screen__subcmd__animate_commands] )) ||
+_dsido__subcmd__screen__subcmd__animate_commands() {
+    local commands; commands=()
+    _describe -t commands 'dsido screen animate commands' commands "$@"
+}
+(( $+functions[_dsido__subcmd__session_commands] )) ||
+_dsido__subcmd__session_commands() {
+    local commands; commands=(
+'inhibit:Take the idle inhibitors of logind and the session, hold them, and record each step' \
+    )
+    _describe -t commands 'dsido session commands' commands "$@"
+}
+(( $+functions[_dsido__subcmd__session__subcmd__inhibit_commands] )) ||
+_dsido__subcmd__session__subcmd__inhibit_commands() {
+    local commands; commands=()
+    _describe -t commands 'dsido session inhibit commands' commands "$@"
+}
+(( $+functions[_dsido__subcmd__wlr_commands] )) ||
+_dsido__subcmd__wlr_commands() {
+    local commands; commands=(
+'inject:Inject a key, text, a click, a pointer motion or a scroll' \
+'replay:Send the action an injection capture recorded again' \
+    )
+    _describe -t commands 'dsido wlr commands' commands "$@"
+}
+(( $+functions[_dsido__subcmd__wlr__subcmd__inject_commands] )) ||
+_dsido__subcmd__wlr__subcmd__inject_commands() {
+    local commands; commands=()
+    _describe -t commands 'dsido wlr inject commands' commands "$@"
+}
+(( $+functions[_dsido__subcmd__wlr__subcmd__replay_commands] )) ||
+_dsido__subcmd__wlr__subcmd__replay_commands() {
+    local commands; commands=()
+    _describe -t commands 'dsido wlr replay commands' commands "$@"
+}
+
+if [ "$funcstack[1]" = "_dsido" ]; then
+    _dsido "$@"
+else
+    compdef _dsido dsido
+fi

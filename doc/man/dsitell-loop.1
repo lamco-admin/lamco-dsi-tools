@@ -1,0 +1,22 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH dsitell-loop 1  "lamco-dsi-tools 0.4.0" "User Commands"
+.SH NAME
+dsitell\-loop \- Pair an injection capture with a witness capture: The closed loop
+.SH SYNOPSIS
+\fBdsitell loop\fR [\fB\-\-json\fR] [\fB\-h\fR|\fB\-\-help\fR] <\fIINJECTION\fR> <\fIWITNESS\fR> 
+.SH DESCRIPTION
+Pair an injection capture with a witness capture: The closed loop
+.SH OPTIONS
+.TP
+\fB\-\-json\fR
+Output JSON instead of human\-readable text
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help
+.TP
+<\fIINJECTION\fR>
+The capture a `dsido ... inject \-\-out` wrote
+.TP
+<\fIWITNESS\fR>
+The capture `dsisee input witness \-\-out` wrote

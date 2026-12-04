@@ -1,0 +1,2012 @@
+{
+  "schema_version": "v1",
+  "tool": "dsido",
+  "tool_version": "0.1.0",
+  "timestamp": "2026-11-28T09:17:02.118264305+00:00",
+  "host": "example-gnome-6",
+  "clock": {
+    "machine_id": "5b9d1f3a7c2e4a680b4d6f8a0c2e4b61",
+    "boot_id": "8c0e2a4b-6d1f-4b3a-9e5c-7a9b1d3f5e70"
+  },
+  "window": {
+    "start": {
+      "clock": "instrument_arrival",
+      "value_ns": 8600000000000,
+      "role": "capture_start"
+    },
+    "end": {
+      "clock": "instrument_arrival",
+      "value_ns": 8605089655000,
+      "role": "capture_end"
+    },
+    "spans_two_clocks": false,
+    "uncertainty_ns": null
+  },
+  "instrument": {
+    "process_cpu_ns": 6800000
+  },
+  "environment": {
+    "wayland_display": "wayland-0",
+    "xdg_runtime_dir": "/run/user/1000",
+    "present": [
+      "wayland_socket",
+      "session_bus",
+      "system_bus",
+      "pw_dump",
+      "pw_profiler"
+    ]
+  },
+  "dissectors": [
+    {
+      "mechanism_id": "set-mutter-display-config",
+      "finding_prefix": "output.set_mutter_display_config",
+      "function": "outputs",
+      "transport": "dbus",
+      "observability": "first-party",
+      "gates": {
+        "permission_dialog": false,
+        "needs_privilege": false,
+        "side_effects": true
+      },
+      "status": "ran",
+      "record_count": 20,
+      "detail": null,
+      "took": {
+        "start": {
+          "clock": "instrument_arrival",
+          "value_ns": 8600000040000,
+          "role": "dissector_start"
+        },
+        "end": {
+          "clock": "instrument_arrival",
+          "value_ns": 8605089630000,
+          "role": "dissector_end"
+        },
+        "spans_two_clocks": false,
+        "uncertainty_ns": null
+      }
+    }
+  ],
+  "records": [
+    {
+      "mechanism_id": "set-mutter-display-config",
+      "finding_prefix": "output.set_mutter_display_config",
+      "member": "service",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8600000740000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8600000740000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "bus_name",
+            {
+              "str": "org.gnome.Mutter.DisplayConfig"
+            }
+          ],
+          [
+            "has_owner",
+            {
+              "bool": true
+            }
+          ],
+          [
+            "owner",
+            {
+              "str": ":1.28"
+            }
+          ],
+          [
+            "interface",
+            {
+              "str": "org.gnome.Mutter.DisplayConfig"
+            }
+          ],
+          [
+            "method",
+            {
+              "str": "GetCurrentState"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "set-mutter-display-config",
+      "finding_prefix": "output.set_mutter_display_config",
+      "member": "interface_described",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8600002040000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8600002040000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "interface",
+            {
+              "str": "org.gnome.Mutter.DisplayConfig"
+            }
+          ],
+          [
+            "get_current_state_out",
+            {
+              "map": [
+                [
+                  "declared",
+                  {
+                    "str": "ua((ssss)a(siiddada{sv})a{sv})a(iiduba(ssss)a{sv})a{sv}"
+                  }
+                ],
+                [
+                  "expected",
+                  {
+                    "str": "ua((ssss)a(siiddada{sv})a{sv})a(iiduba(ssss)a{sv})a{sv}"
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "apply_monitors_config_in",
+            {
+              "map": [
+                [
+                  "declared",
+                  {
+                    "str": "uua(iiduba(ssa{sv}))a{sv}"
+                  }
+                ],
+                [
+                  "expected",
+                  {
+                    "str": "uua(iiduba(ssa{sv}))a{sv}"
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "monitors_changed_signal",
+            {
+              "bool": true
+            }
+          ],
+          [
+            "as_expected",
+            {
+              "bool": true
+            }
+          ],
+          [
+            "expected_from",
+            {
+              "str": "data/dbus-interfaces/org.gnome.Mutter.DisplayConfig.xml of GNOME's mutter, commit 55982815dc228fe3a885b5cecc8b3a27bea82b79 (2026-11-12), fetched 2026-11-28"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "set-mutter-display-config",
+      "finding_prefix": "output.set_mutter_display_config",
+      "member": "apply_allowed",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8600002640000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8600002640000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "property",
+            {
+              "str": "ApplyMonitorsConfigAllowed"
+            }
+          ],
+          [
+            "value",
+            {
+              "bool": true
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "set-mutter-display-config",
+      "finding_prefix": "output.set_mutter_display_config",
+      "member": "reply",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8600003690000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8600003690000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "interface",
+            {
+              "str": "org.gnome.Mutter.DisplayConfig"
+            }
+          ],
+          [
+            "method",
+            {
+              "str": "GetCurrentState"
+            }
+          ],
+          [
+            "signature",
+            {
+              "str": "(ua((ssss)a(siiddada{sv})a{sv})a(iiduba(ssss)a{sv})a{sv})"
+            }
+          ],
+          [
+            "read",
+            {
+              "bool": true
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "set-mutter-display-config",
+      "finding_prefix": "output.set_mutter_display_config",
+      "member": "current_state",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8600002640000,
+          "role": "requested"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8600003690000,
+          "role": "answered"
+        }
+      ],
+      "instrument_arrival_ns": 8600003690000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "serial",
+            {
+              "u32": 4
+            }
+          ],
+          [
+            "monitors",
+            {
+              "list": [
+                {
+                  "list": [
+                    {
+                      "list": [
+                        {
+                          "str": "Virtual-1"
+                        },
+                        {
+                          "str": "RHT"
+                        },
+                        {
+                          "str": "QEMU Monitor"
+                        },
+                        {
+                          "str": "0x00000000"
+                        }
+                      ]
+                    },
+                    {
+                      "list": [
+                        {
+                          "list": [
+                            {
+                              "str": "1920x1080@60.000"
+                            },
+                            {
+                              "i32": 1920
+                            },
+                            {
+                              "i32": 1080
+                            },
+                            {
+                              "f64": 60.0
+                            },
+                            {
+                              "f64": 1.0
+                            },
+                            {
+                              "list": [
+                                {
+                                  "f64": 1.0
+                                },
+                                {
+                                  "f64": 1.25
+                                },
+                                {
+                                  "f64": 1.5
+                                },
+                                {
+                                  "f64": 2.0
+                                }
+                              ]
+                            },
+                            {
+                              "map": []
+                            }
+                          ]
+                        },
+                        {
+                          "list": [
+                            {
+                              "str": "1280x800@74.994"
+                            },
+                            {
+                              "i32": 1280
+                            },
+                            {
+                              "i32": 800
+                            },
+                            {
+                              "f64": 74.99385070800781
+                            },
+                            {
+                              "f64": 1.0
+                            },
+                            {
+                              "list": [
+                                {
+                                  "f64": 1.0
+                                },
+                                {
+                                  "f64": 1.25
+                                },
+                                {
+                                  "f64": 1.5
+                                }
+                              ]
+                            },
+                            {
+                              "map": [
+                                [
+                                  "is-current",
+                                  {
+                                    "bool": true
+                                  }
+                                ],
+                                [
+                                  "is-preferred",
+                                  {
+                                    "bool": true
+                                  }
+                                ]
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "map": [
+                        [
+                          "color-mode",
+                          {
+                            "u32": 0
+                          }
+                        ],
+                        [
+                          "display-name",
+                          {
+                            "str": "Example Displays 15\""
+                          }
+                        ],
+                        [
+                          "is-builtin",
+                          {
+                            "bool": false
+                          }
+                        ],
+                        [
+                          "is-for-lease",
+                          {
+                            "bool": false
+                          }
+                        ],
+                        [
+                          "supported-color-modes",
+                          {
+                            "list": [
+                              {
+                                "u32": 0
+                              }
+                            ]
+                          }
+                        ]
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          [
+            "logical_monitors",
+            {
+              "list": [
+                {
+                  "list": [
+                    {
+                      "i32": 0
+                    },
+                    {
+                      "i32": 0
+                    },
+                    {
+                      "f64": 1.0
+                    },
+                    {
+                      "u32": 0
+                    },
+                    {
+                      "bool": true
+                    },
+                    {
+                      "list": [
+                        {
+                          "list": [
+                            {
+                              "str": "Virtual-1"
+                            },
+                            {
+                              "str": "RHT"
+                            },
+                            {
+                              "str": "QEMU Monitor"
+                            },
+                            {
+                              "str": "0x00000000"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "map": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          [
+            "properties",
+            {
+              "map": [
+                [
+                  "layout-mode",
+                  {
+                    "u32": 1
+                  }
+                ],
+                [
+                  "supports-changing-layout-mode",
+                  {
+                    "bool": true
+                  }
+                ]
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "set-mutter-display-config",
+      "finding_prefix": "output.set_mutter_display_config",
+      "member": "action",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8600003720000,
+          "role": "requested"
+        }
+      ],
+      "instrument_arrival_ns": 8600003740000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "action",
+            {
+              "str": "set_output"
+            }
+          ],
+          [
+            "output",
+            {
+              "str": "Virtual-1"
+            }
+          ],
+          [
+            "monitor",
+            {
+              "u64": 0
+            }
+          ],
+          [
+            "set",
+            {
+              "map": [
+                [
+                  "scale",
+                  {
+                    "f64": 1.5
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "test_only",
+            {
+              "bool": false
+            }
+          ],
+          [
+            "apply_method",
+            {
+              "map": [
+                [
+                  "raw",
+                  {
+                    "u32": 1
+                  }
+                ],
+                [
+                  "name",
+                  {
+                    "str": "temporary"
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "hold_ms",
+            {
+              "u64": 5000
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "set-mutter-display-config",
+      "finding_prefix": "output.set_mutter_display_config",
+      "member": "state_before",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8600003760000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8600003760000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "monitor",
+            {
+              "u64": 0
+            }
+          ],
+          [
+            "name",
+            {
+              "str": "Virtual-1"
+            }
+          ],
+          [
+            "enabled",
+            {
+              "bool": true
+            }
+          ],
+          [
+            "mode",
+            {
+              "map": [
+                [
+                  "mode",
+                  {
+                    "u64": 1
+                  }
+                ],
+                [
+                  "width",
+                  {
+                    "i32": 1280
+                  }
+                ],
+                [
+                  "height",
+                  {
+                    "i32": 800
+                  }
+                ],
+                [
+                  "refresh",
+                  {
+                    "i32": 74994
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "scale",
+            {
+              "f64": 1.0
+            }
+          ],
+          [
+            "transform",
+            {
+              "map": [
+                [
+                  "raw",
+                  {
+                    "u32": 0
+                  }
+                ],
+                [
+                  "name",
+                  {
+                    "str": "normal"
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "position",
+            {
+              "map": [
+                [
+                  "x",
+                  {
+                    "i32": 0
+                  }
+                ],
+                [
+                  "y",
+                  {
+                    "i32": 0
+                  }
+                ]
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "set-mutter-display-config",
+      "finding_prefix": "output.set_mutter_display_config",
+      "member": "test",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8600003780000,
+          "role": "requested"
+        }
+      ],
+      "instrument_arrival_ns": 8600003780000,
+      "batch_ref": null,
+      "correlation": {
+        "positional": 0
+      },
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "configuration",
+            {
+              "u64": 0
+            }
+          ],
+          [
+            "purpose",
+            {
+              "str": "test"
+            }
+          ],
+          [
+            "serial",
+            {
+              "u32": 4
+            }
+          ],
+          [
+            "method",
+            {
+              "map": [
+                [
+                  "raw",
+                  {
+                    "u32": 0
+                  }
+                ],
+                [
+                  "name",
+                  {
+                    "str": "verify"
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "logical_monitors",
+            {
+              "list": [
+                {
+                  "map": [
+                    [
+                      "x",
+                      {
+                        "i32": 0
+                      }
+                    ],
+                    [
+                      "y",
+                      {
+                        "i32": 0
+                      }
+                    ],
+                    [
+                      "scale",
+                      {
+                        "f64": 1.5
+                      }
+                    ],
+                    [
+                      "transform",
+                      {
+                        "u32": 0
+                      }
+                    ],
+                    [
+                      "primary",
+                      {
+                        "bool": true
+                      }
+                    ],
+                    [
+                      "monitors",
+                      {
+                        "list": [
+                          {
+                            "map": [
+                              [
+                                "connector",
+                                {
+                                  "str": "Virtual-1"
+                                }
+                              ],
+                              [
+                                "mode",
+                                {
+                                  "str": "1280x800@74.994"
+                                }
+                              ]
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "set-mutter-display-config",
+      "finding_prefix": "output.set_mutter_display_config",
+      "member": "configuration.returned",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8600006080000,
+          "role": "observed"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8600003780000,
+          "role": "requested"
+        }
+      ],
+      "instrument_arrival_ns": 8600006080000,
+      "batch_ref": null,
+      "correlation": {
+        "positional": 0
+      },
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "configuration",
+            {
+              "u64": 0
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "set-mutter-display-config",
+      "finding_prefix": "output.set_mutter_display_config",
+      "member": "apply",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8600006100000,
+          "role": "requested"
+        }
+      ],
+      "instrument_arrival_ns": 8600006100000,
+      "batch_ref": null,
+      "correlation": {
+        "positional": 1
+      },
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "configuration",
+            {
+              "u64": 1
+            }
+          ],
+          [
+            "purpose",
+            {
+              "str": "apply"
+            }
+          ],
+          [
+            "serial",
+            {
+              "u32": 4
+            }
+          ],
+          [
+            "method",
+            {
+              "map": [
+                [
+                  "raw",
+                  {
+                    "u32": 1
+                  }
+                ],
+                [
+                  "name",
+                  {
+                    "str": "temporary"
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "logical_monitors",
+            {
+              "list": [
+                {
+                  "map": [
+                    [
+                      "x",
+                      {
+                        "i32": 0
+                      }
+                    ],
+                    [
+                      "y",
+                      {
+                        "i32": 0
+                      }
+                    ],
+                    [
+                      "scale",
+                      {
+                        "f64": 1.5
+                      }
+                    ],
+                    [
+                      "transform",
+                      {
+                        "u32": 0
+                      }
+                    ],
+                    [
+                      "primary",
+                      {
+                        "bool": true
+                      }
+                    ],
+                    [
+                      "monitors",
+                      {
+                        "list": [
+                          {
+                            "map": [
+                              [
+                                "connector",
+                                {
+                                  "str": "Virtual-1"
+                                }
+                              ],
+                              [
+                                "mode",
+                                {
+                                  "str": "1280x800@74.994"
+                                }
+                              ]
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "set-mutter-display-config",
+      "finding_prefix": "output.set_mutter_display_config",
+      "member": "monitors_changed",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8600044300000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8600044300000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "signal",
+            {
+              "str": "MonitorsChanged"
+            }
+          ],
+          [
+            "body_signature",
+            {
+              "str": ""
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "set-mutter-display-config",
+      "finding_prefix": "output.set_mutter_display_config",
+      "member": "configuration.returned",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8600047900000,
+          "role": "observed"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8600006100000,
+          "role": "requested"
+        }
+      ],
+      "instrument_arrival_ns": 8600047900000,
+      "batch_ref": null,
+      "correlation": {
+        "positional": 1
+      },
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "configuration",
+            {
+              "u64": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "set-mutter-display-config",
+      "finding_prefix": "output.set_mutter_display_config",
+      "member": "reply",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8605048950000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8605048950000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "interface",
+            {
+              "str": "org.gnome.Mutter.DisplayConfig"
+            }
+          ],
+          [
+            "method",
+            {
+              "str": "GetCurrentState"
+            }
+          ],
+          [
+            "signature",
+            {
+              "str": "(ua((ssss)a(siiddada{sv})a{sv})a(iiduba(ssss)a{sv})a{sv})"
+            }
+          ],
+          [
+            "read",
+            {
+              "bool": true
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "set-mutter-display-config",
+      "finding_prefix": "output.set_mutter_display_config",
+      "member": "current_state",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8605047900000,
+          "role": "requested"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8605048950000,
+          "role": "answered"
+        }
+      ],
+      "instrument_arrival_ns": 8605048950000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "serial",
+            {
+              "u32": 5
+            }
+          ],
+          [
+            "monitors",
+            {
+              "list": [
+                {
+                  "list": [
+                    {
+                      "list": [
+                        {
+                          "str": "Virtual-1"
+                        },
+                        {
+                          "str": "RHT"
+                        },
+                        {
+                          "str": "QEMU Monitor"
+                        },
+                        {
+                          "str": "0x00000000"
+                        }
+                      ]
+                    },
+                    {
+                      "list": [
+                        {
+                          "list": [
+                            {
+                              "str": "1920x1080@60.000"
+                            },
+                            {
+                              "i32": 1920
+                            },
+                            {
+                              "i32": 1080
+                            },
+                            {
+                              "f64": 60.0
+                            },
+                            {
+                              "f64": 1.0
+                            },
+                            {
+                              "list": [
+                                {
+                                  "f64": 1.0
+                                },
+                                {
+                                  "f64": 1.25
+                                },
+                                {
+                                  "f64": 1.5
+                                },
+                                {
+                                  "f64": 2.0
+                                }
+                              ]
+                            },
+                            {
+                              "map": []
+                            }
+                          ]
+                        },
+                        {
+                          "list": [
+                            {
+                              "str": "1280x800@74.994"
+                            },
+                            {
+                              "i32": 1280
+                            },
+                            {
+                              "i32": 800
+                            },
+                            {
+                              "f64": 74.99385070800781
+                            },
+                            {
+                              "f64": 1.0
+                            },
+                            {
+                              "list": [
+                                {
+                                  "f64": 1.0
+                                },
+                                {
+                                  "f64": 1.25
+                                },
+                                {
+                                  "f64": 1.5
+                                }
+                              ]
+                            },
+                            {
+                              "map": [
+                                [
+                                  "is-current",
+                                  {
+                                    "bool": true
+                                  }
+                                ],
+                                [
+                                  "is-preferred",
+                                  {
+                                    "bool": true
+                                  }
+                                ]
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "map": [
+                        [
+                          "color-mode",
+                          {
+                            "u32": 0
+                          }
+                        ],
+                        [
+                          "display-name",
+                          {
+                            "str": "Example Displays 15\""
+                          }
+                        ],
+                        [
+                          "is-builtin",
+                          {
+                            "bool": false
+                          }
+                        ],
+                        [
+                          "is-for-lease",
+                          {
+                            "bool": false
+                          }
+                        ],
+                        [
+                          "supported-color-modes",
+                          {
+                            "list": [
+                              {
+                                "u32": 0
+                              }
+                            ]
+                          }
+                        ]
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          [
+            "logical_monitors",
+            {
+              "list": [
+                {
+                  "list": [
+                    {
+                      "i32": 0
+                    },
+                    {
+                      "i32": 0
+                    },
+                    {
+                      "f64": 1.5
+                    },
+                    {
+                      "u32": 0
+                    },
+                    {
+                      "bool": true
+                    },
+                    {
+                      "list": [
+                        {
+                          "list": [
+                            {
+                              "str": "Virtual-1"
+                            },
+                            {
+                              "str": "RHT"
+                            },
+                            {
+                              "str": "QEMU Monitor"
+                            },
+                            {
+                              "str": "0x00000000"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "map": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          [
+            "properties",
+            {
+              "map": [
+                [
+                  "layout-mode",
+                  {
+                    "u32": 1
+                  }
+                ],
+                [
+                  "supports-changing-layout-mode",
+                  {
+                    "bool": true
+                  }
+                ]
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "set-mutter-display-config",
+      "finding_prefix": "output.set_mutter_display_config",
+      "member": "apply",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8605049000000,
+          "role": "requested"
+        }
+      ],
+      "instrument_arrival_ns": 8605049000000,
+      "batch_ref": null,
+      "correlation": {
+        "positional": 2
+      },
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "configuration",
+            {
+              "u64": 2
+            }
+          ],
+          [
+            "purpose",
+            {
+              "str": "restore"
+            }
+          ],
+          [
+            "serial",
+            {
+              "u32": 5
+            }
+          ],
+          [
+            "method",
+            {
+              "map": [
+                [
+                  "raw",
+                  {
+                    "u32": 1
+                  }
+                ],
+                [
+                  "name",
+                  {
+                    "str": "temporary"
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "logical_monitors",
+            {
+              "list": [
+                {
+                  "map": [
+                    [
+                      "x",
+                      {
+                        "i32": 0
+                      }
+                    ],
+                    [
+                      "y",
+                      {
+                        "i32": 0
+                      }
+                    ],
+                    [
+                      "scale",
+                      {
+                        "f64": 1.0
+                      }
+                    ],
+                    [
+                      "transform",
+                      {
+                        "u32": 0
+                      }
+                    ],
+                    [
+                      "primary",
+                      {
+                        "bool": true
+                      }
+                    ],
+                    [
+                      "monitors",
+                      {
+                        "list": [
+                          {
+                            "map": [
+                              [
+                                "connector",
+                                {
+                                  "str": "Virtual-1"
+                                }
+                              ],
+                              [
+                                "mode",
+                                {
+                                  "str": "1280x800@74.994"
+                                }
+                              ]
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "set-mutter-display-config",
+      "finding_prefix": "output.set_mutter_display_config",
+      "member": "monitors_changed",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8605085900000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8605085900000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "signal",
+            {
+              "str": "MonitorsChanged"
+            }
+          ],
+          [
+            "body_signature",
+            {
+              "str": ""
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "set-mutter-display-config",
+      "finding_prefix": "output.set_mutter_display_config",
+      "member": "configuration.returned",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8605088500000,
+          "role": "observed"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8605049000000,
+          "role": "requested"
+        }
+      ],
+      "instrument_arrival_ns": 8605088500000,
+      "batch_ref": null,
+      "correlation": {
+        "positional": 2
+      },
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "configuration",
+            {
+              "u64": 2
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "set-mutter-display-config",
+      "finding_prefix": "output.set_mutter_display_config",
+      "member": "reply",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8605089550000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8605089550000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "interface",
+            {
+              "str": "org.gnome.Mutter.DisplayConfig"
+            }
+          ],
+          [
+            "method",
+            {
+              "str": "GetCurrentState"
+            }
+          ],
+          [
+            "signature",
+            {
+              "str": "(ua((ssss)a(siiddada{sv})a{sv})a(iiduba(ssss)a{sv})a{sv})"
+            }
+          ],
+          [
+            "read",
+            {
+              "bool": true
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "set-mutter-display-config",
+      "finding_prefix": "output.set_mutter_display_config",
+      "member": "current_state",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8605088500000,
+          "role": "requested"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8605089550000,
+          "role": "answered"
+        }
+      ],
+      "instrument_arrival_ns": 8605089550000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "serial",
+            {
+              "u32": 6
+            }
+          ],
+          [
+            "monitors",
+            {
+              "list": [
+                {
+                  "list": [
+                    {
+                      "list": [
+                        {
+                          "str": "Virtual-1"
+                        },
+                        {
+                          "str": "RHT"
+                        },
+                        {
+                          "str": "QEMU Monitor"
+                        },
+                        {
+                          "str": "0x00000000"
+                        }
+                      ]
+                    },
+                    {
+                      "list": [
+                        {
+                          "list": [
+                            {
+                              "str": "1920x1080@60.000"
+                            },
+                            {
+                              "i32": 1920
+                            },
+                            {
+                              "i32": 1080
+                            },
+                            {
+                              "f64": 60.0
+                            },
+                            {
+                              "f64": 1.0
+                            },
+                            {
+                              "list": [
+                                {
+                                  "f64": 1.0
+                                },
+                                {
+                                  "f64": 1.25
+                                },
+                                {
+                                  "f64": 1.5
+                                },
+                                {
+                                  "f64": 2.0
+                                }
+                              ]
+                            },
+                            {
+                              "map": []
+                            }
+                          ]
+                        },
+                        {
+                          "list": [
+                            {
+                              "str": "1280x800@74.994"
+                            },
+                            {
+                              "i32": 1280
+                            },
+                            {
+                              "i32": 800
+                            },
+                            {
+                              "f64": 74.99385070800781
+                            },
+                            {
+                              "f64": 1.0
+                            },
+                            {
+                              "list": [
+                                {
+                                  "f64": 1.0
+                                },
+                                {
+                                  "f64": 1.25
+                                },
+                                {
+                                  "f64": 1.5
+                                }
+                              ]
+                            },
+                            {
+                              "map": [
+                                [
+                                  "is-current",
+                                  {
+                                    "bool": true
+                                  }
+                                ],
+                                [
+                                  "is-preferred",
+                                  {
+                                    "bool": true
+                                  }
+                                ]
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "map": [
+                        [
+                          "color-mode",
+                          {
+                            "u32": 0
+                          }
+                        ],
+                        [
+                          "display-name",
+                          {
+                            "str": "Example Displays 15\""
+                          }
+                        ],
+                        [
+                          "is-builtin",
+                          {
+                            "bool": false
+                          }
+                        ],
+                        [
+                          "is-for-lease",
+                          {
+                            "bool": false
+                          }
+                        ],
+                        [
+                          "supported-color-modes",
+                          {
+                            "list": [
+                              {
+                                "u32": 0
+                              }
+                            ]
+                          }
+                        ]
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          [
+            "logical_monitors",
+            {
+              "list": [
+                {
+                  "list": [
+                    {
+                      "i32": 0
+                    },
+                    {
+                      "i32": 0
+                    },
+                    {
+                      "f64": 1.0
+                    },
+                    {
+                      "u32": 0
+                    },
+                    {
+                      "bool": true
+                    },
+                    {
+                      "list": [
+                        {
+                          "list": [
+                            {
+                              "str": "Virtual-1"
+                            },
+                            {
+                              "str": "RHT"
+                            },
+                            {
+                              "str": "QEMU Monitor"
+                            },
+                            {
+                              "str": "0x00000000"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "map": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          [
+            "properties",
+            {
+              "map": [
+                [
+                  "layout-mode",
+                  {
+                    "u32": 1
+                  }
+                ],
+                [
+                  "supports-changing-layout-mode",
+                  {
+                    "bool": true
+                  }
+                ]
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "set-mutter-display-config",
+      "finding_prefix": "output.set_mutter_display_config",
+      "member": "state_after",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8605089600000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8605089600000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "monitor",
+            {
+              "u64": 0
+            }
+          ],
+          [
+            "name",
+            {
+              "str": "Virtual-1"
+            }
+          ],
+          [
+            "enabled",
+            {
+              "bool": true
+            }
+          ],
+          [
+            "mode",
+            {
+              "map": [
+                [
+                  "mode",
+                  {
+                    "u64": 1
+                  }
+                ],
+                [
+                  "width",
+                  {
+                    "i32": 1280
+                  }
+                ],
+                [
+                  "height",
+                  {
+                    "i32": 800
+                  }
+                ],
+                [
+                  "refresh",
+                  {
+                    "i32": 74994
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "scale",
+            {
+              "f64": 1.0
+            }
+          ],
+          [
+            "transform",
+            {
+              "map": [
+                [
+                  "raw",
+                  {
+                    "u32": 0
+                  }
+                ],
+                [
+                  "name",
+                  {
+                    "str": "normal"
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "position",
+            {
+              "map": [
+                [
+                  "x",
+                  {
+                    "i32": 0
+                  }
+                ],
+                [
+                  "y",
+                  {
+                    "i32": 0
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "restored",
+            {
+              "bool": true
+            }
+          ]
+        ]
+      }
+    }
+  ]
+}

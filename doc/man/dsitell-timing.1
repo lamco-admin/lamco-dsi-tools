@@ -1,0 +1,43 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH dsitell-timing 1  "lamco-dsi-tools 0.4.0" "User Commands"
+.SH NAME
+dsitell\-timing \- Every duration a capture supports, in one form
+.SH SYNOPSIS
+\fBdsitell timing\fR [\fB\-\-json\fR] [\fB\-\-series\fR] [\fB\-\-bucket\fR] [\fB\-\-over\fR] [\fB\-\-markdown\fR] [\fB\-\-from\fR] [\fB\-\-until\fR] [\fB\-\-animation\fR] [\fB\-\-exclude\-locked\fR] [\fB\-h\fR|\fB\-\-help\fR] [\fICAPTURES\fR] 
+.SH DESCRIPTION
+Every duration a capture supports, in one form
+.SH OPTIONS
+.TP
+\fB\-\-json\fR
+Output JSON instead of human\-readable text
+.TP
+\fB\-\-series\fR \fI<FIGURE>\fR
+Follow one figure over time: Its distribution over the whole capture, the lengths over each threshold, the longest ones with when they happened, and a row for each bucket of time. Takes one capture
+.TP
+\fB\-\-bucket\fR \fI<DURATION>\fR [default: 10s]
+With \-\-series: The length of a bucket (as 10s, 1m or 500ms)
+.TP
+\fB\-\-over\fR \fI<DURATION>\fR
+With \-\-series: Count the lengths longer than this (as 50ms); may be given several times. Without it the threshold is ten times the median
+.TP
+\fB\-\-markdown\fR
+With \-\-series: Print the report as Markdown
+.TP
+\fB\-\-from\fR \fI<OFFSET>\fR
+With \-\-series: Count only the lengths that began this long after the start of the capture or later (as 5s or 2m)
+.TP
+\fB\-\-until\fR \fI<OFFSET>\fR
+With \-\-series: Count only the lengths that ended this long after the start of the capture or earlier (as 570s or 9m)
+.TP
+\fB\-\-animation\fR \fI<CAPTURE>\fR
+With \-\-series: The capture of the `dsido screen animate` that ran beside this capture; only the lengths inside the time it was presenting are counted
+.TP
+\fB\-\-exclude\-locked\fR
+With \-\-series: Leave out the lengths that reached into a time in which the capture\*(Aqs own watch says the session was locked, idle, not active or had an output switched off
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help
+.TP
+[\fICAPTURES\fR]
+Capture files written by dsisee ("\-" or none for standard input)

@@ -1,0 +1,22 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH dsitell-audio 1  "lamco-dsi-tools 0.4.0" "User Commands"
+.SH NAME
+dsitell\-audio \- Pair an audio play capture with a monitor stream\*(Aqs: The audio loop
+.SH SYNOPSIS
+\fBdsitell audio\fR [\fB\-\-json\fR] [\fB\-h\fR|\fB\-\-help\fR] <\fIPLAY\fR> <\fISTREAM\fR> 
+.SH DESCRIPTION
+Pair an audio play capture with a monitor stream\*(Aqs: The audio loop
+.SH OPTIONS
+.TP
+\fB\-\-json\fR
+Output JSON instead of human\-readable text
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help
+.TP
+<\fIPLAY\fR>
+The capture `dsido audio play \-\-out` wrote
+.TP
+<\fISTREAM\fR>
+The capture `dsisee audio stream \-\-out` wrote

@@ -1,0 +1,2492 @@
+{
+  "schema_version": "v1",
+  "tool": "dsido",
+  "tool_version": "0.1.0",
+  "timestamp": "2026-11-27T14:20:07.281904415+00:00",
+  "host": "example-sway",
+  "clock": {
+    "machine_id": "6d1f0a9c3e5b47d2a8c4e7f1b2d3a495",
+    "boot_id": "0c7a1e52-93b4-4d6f-8a21-5e9b7c3d1f04",
+    "instrument_clock_id": 1
+  },
+  "window": {
+    "start": {
+      "clock": "instrument_arrival",
+      "value_ns": 7000000000000,
+      "role": "capture_start"
+    },
+    "end": {
+      "clock": "instrument_arrival",
+      "value_ns": 7000508114990,
+      "role": "capture_end"
+    },
+    "spans_two_clocks": false,
+    "uncertainty_ns": null
+  },
+  "instrument": {
+    "process_cpu_ns": 9800000,
+    "pixel_reading": {
+      "on": false,
+      "buffers_searched": 0,
+      "buffers_not_read": 0,
+      "bytes_copied": 0,
+      "read_ns": 0
+    }
+  },
+  "environment": {
+    "wayland_display": "wayland-1",
+    "xdg_runtime_dir": "/run/user/1000",
+    "present": [
+      "wayland_socket",
+      "session_bus",
+      "system_bus",
+      "pw_dump",
+      "pw_profiler"
+    ]
+  },
+  "dissectors": [
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "function": "capture",
+      "transport": "wayland",
+      "observability": "first-party",
+      "gates": {
+        "permission_dialog": false,
+        "needs_privilege": false,
+        "side_effects": true
+      },
+      "status": "ran",
+      "record_count": 52,
+      "detail": null,
+      "took": {
+        "start": {
+          "clock": "instrument_arrival",
+          "value_ns": 7000000040000,
+          "role": "dissector_start"
+        },
+        "end": {
+          "clock": "instrument_arrival",
+          "value_ns": 7000508089990,
+          "role": "dissector_end"
+        },
+        "spans_two_clocks": false,
+        "uncertainty_ns": null
+      }
+    }
+  ],
+  "records": [
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "member": "window_requested",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000001540000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 7000001540000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "title",
+            {
+              "str": "dsido screen animate"
+            }
+          ],
+          [
+            "app_id",
+            {
+              "str": "dsido-screen-animate"
+            }
+          ],
+          [
+            "fullscreen",
+            {
+              "bool": false
+            }
+          ],
+          [
+            "presentation_feedback",
+            {
+              "bool": true
+            }
+          ],
+          [
+            "markers",
+            {
+              "map": [
+                [
+                  "emitter",
+                  {
+                    "str": "animation"
+                  }
+                ],
+                [
+                  "pattern",
+                  {
+                    "str": "marker"
+                  }
+                ],
+                [
+                  "cell_px",
+                  {
+                    "u32": 24
+                  }
+                ]
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "member": "presentation_clock",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000001630000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 7000001630000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "clock_id",
+            {
+              "u32": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "member": "configured",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000004930000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 7000004930000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "first",
+            {
+              "bool": true
+            }
+          ],
+          [
+            "width",
+            {
+              "u32": 640
+            }
+          ],
+          [
+            "height",
+            {
+              "u32": 360
+            }
+          ],
+          [
+            "states",
+            {
+              "list": [
+                {
+                  "str": "activated"
+                }
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "member": "action",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000004930000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 7000005080000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "action",
+            {
+              "str": "animate"
+            }
+          ],
+          [
+            "rate_hz",
+            {
+              "u32": 60
+            }
+          ],
+          [
+            "period_ns",
+            {
+              "u64": 16666666
+            }
+          ],
+          [
+            "pattern",
+            {
+              "str": "marker"
+            }
+          ],
+          [
+            "duration_ms",
+            {
+              "u64": 1000
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "member": "commit",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000007000000,
+          "role": "deadline"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000007060000,
+          "role": "requested"
+        }
+      ],
+      "instrument_arrival_ns": 7000007060000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 0
+            }
+          ],
+          [
+            "tick",
+            {
+              "u64": 0
+            }
+          ],
+          [
+            "marker",
+            {
+              "u64": 0
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "member": "surface_enter",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000007760000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 7000007760000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "output_global",
+            {
+              "u32": 42
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "member": "frame_callback",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "compositor_monotonic",
+          "value_ns": 7000016000000,
+          "role": "time"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000016060000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 7000016060000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 0
+            }
+          ],
+          [
+            "time_ms",
+            {
+              "u32": 7000016
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "member": "presented",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "kernel_monotonic",
+          "value_ns": 7000017260000,
+          "role": "presented"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000018060000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 7000018060000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 0
+            }
+          ],
+          [
+            "clock_id",
+            {
+              "u32": 1
+            }
+          ],
+          [
+            "refresh_ns",
+            {
+              "u32": 16666666
+            }
+          ],
+          [
+            "sequence",
+            {
+              "u64": 431000
+            }
+          ],
+          [
+            "flags",
+            {
+              "u32": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "member": "commit",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000023666666,
+          "role": "deadline"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000023726666,
+          "role": "requested"
+        }
+      ],
+      "instrument_arrival_ns": 7000023726666,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 1
+            }
+          ],
+          [
+            "tick",
+            {
+              "u64": 1
+            }
+          ],
+          [
+            "marker",
+            {
+              "u64": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "member": "frame_callback",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "compositor_monotonic",
+          "value_ns": 7000032000000,
+          "role": "time"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000032726666,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 7000032726666,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 1
+            }
+          ],
+          [
+            "time_ms",
+            {
+              "u32": 7000032
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "member": "presented",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "kernel_monotonic",
+          "value_ns": 7000033926666,
+          "role": "presented"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000034726666,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 7000034726666,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 1
+            }
+          ],
+          [
+            "clock_id",
+            {
+              "u32": 1
+            }
+          ],
+          [
+            "refresh_ns",
+            {
+              "u32": 16666666
+            }
+          ],
+          [
+            "sequence",
+            {
+              "u64": 431001
+            }
+          ],
+          [
+            "flags",
+            {
+              "u32": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "member": "commit",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000040333332,
+          "role": "deadline"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000040393332,
+          "role": "requested"
+        }
+      ],
+      "instrument_arrival_ns": 7000040393332,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 2
+            }
+          ],
+          [
+            "tick",
+            {
+              "u64": 2
+            }
+          ],
+          [
+            "marker",
+            {
+              "u64": 2
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "member": "frame_callback",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "compositor_monotonic",
+          "value_ns": 7000049000000,
+          "role": "time"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000049393332,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 7000049393332,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 2
+            }
+          ],
+          [
+            "time_ms",
+            {
+              "u32": 7000049
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "member": "presented",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "kernel_monotonic",
+          "value_ns": 7000050593332,
+          "role": "presented"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000051393332,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 7000051393332,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 2
+            }
+          ],
+          [
+            "clock_id",
+            {
+              "u32": 1
+            }
+          ],
+          [
+            "refresh_ns",
+            {
+              "u32": 16666666
+            }
+          ],
+          [
+            "sequence",
+            {
+              "u64": 431002
+            }
+          ],
+          [
+            "flags",
+            {
+              "u32": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "member": "commit",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000056999998,
+          "role": "deadline"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000057059998,
+          "role": "requested"
+        }
+      ],
+      "instrument_arrival_ns": 7000057059998,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 3
+            }
+          ],
+          [
+            "tick",
+            {
+              "u64": 3
+            }
+          ],
+          [
+            "marker",
+            {
+              "u64": 3
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "member": "frame_callback",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "compositor_monotonic",
+          "value_ns": 7000066000000,
+          "role": "time"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000066059998,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 7000066059998,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 3
+            }
+          ],
+          [
+            "time_ms",
+            {
+              "u32": 7000066
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "member": "presented",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "kernel_monotonic",
+          "value_ns": 7000067259998,
+          "role": "presented"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000068059998,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 7000068059998,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 3
+            }
+          ],
+          [
+            "clock_id",
+            {
+              "u32": 1
+            }
+          ],
+          [
+            "refresh_ns",
+            {
+              "u32": 16666666
+            }
+          ],
+          [
+            "sequence",
+            {
+              "u64": 431003
+            }
+          ],
+          [
+            "flags",
+            {
+              "u32": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "member": "commit",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000073666664,
+          "role": "deadline"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000073726664,
+          "role": "requested"
+        }
+      ],
+      "instrument_arrival_ns": 7000073726664,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 4
+            }
+          ],
+          [
+            "tick",
+            {
+              "u64": 4
+            }
+          ],
+          [
+            "marker",
+            {
+              "u64": 4
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "member": "frame_callback",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "compositor_monotonic",
+          "value_ns": 7000082000000,
+          "role": "time"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000082726664,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 7000082726664,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 4
+            }
+          ],
+          [
+            "time_ms",
+            {
+              "u32": 7000082
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "member": "presented",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "kernel_monotonic",
+          "value_ns": 7000083926664,
+          "role": "presented"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000084726664,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 7000084726664,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 4
+            }
+          ],
+          [
+            "clock_id",
+            {
+              "u32": 1
+            }
+          ],
+          [
+            "refresh_ns",
+            {
+              "u32": 16666666
+            }
+          ],
+          [
+            "sequence",
+            {
+              "u64": 431004
+            }
+          ],
+          [
+            "flags",
+            {
+              "u32": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "member": "deadline_missed",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000090333330,
+          "role": "deadline"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000107433330,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 7000107433330,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "first_tick",
+            {
+              "u64": 5
+            }
+          ],
+          [
+            "ticks",
+            {
+              "u64": 1
+            }
+          ],
+          [
+            "reason",
+            {
+              "str": "woke_late"
+            }
+          ],
+          [
+            "late_by_ns",
+            {
+              "u64": 17100000
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "member": "commit",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000106999996,
+          "role": "deadline"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000107449996,
+          "role": "requested"
+        }
+      ],
+      "instrument_arrival_ns": 7000107449996,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 5
+            }
+          ],
+          [
+            "tick",
+            {
+              "u64": 6
+            }
+          ],
+          [
+            "marker",
+            {
+              "u64": 5
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "member": "frame_callback",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "compositor_monotonic",
+          "value_ns": 7000116000000,
+          "role": "time"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000116449996,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 7000116449996,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 5
+            }
+          ],
+          [
+            "time_ms",
+            {
+              "u32": 7000116
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "member": "presented",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "kernel_monotonic",
+          "value_ns": 7000117649996,
+          "role": "presented"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000118449996,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 7000118449996,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 5
+            }
+          ],
+          [
+            "clock_id",
+            {
+              "u32": 1
+            }
+          ],
+          [
+            "refresh_ns",
+            {
+              "u32": 16666666
+            }
+          ],
+          [
+            "sequence",
+            {
+              "u64": 431005
+            }
+          ],
+          [
+            "flags",
+            {
+              "u32": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "member": "commit",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000123666662,
+          "role": "deadline"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000123726662,
+          "role": "requested"
+        }
+      ],
+      "instrument_arrival_ns": 7000123726662,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 6
+            }
+          ],
+          [
+            "tick",
+            {
+              "u64": 7
+            }
+          ],
+          [
+            "marker",
+            {
+              "u64": 6
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "member": "frame_callback",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "compositor_monotonic",
+          "value_ns": 7000132000000,
+          "role": "time"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000132726662,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 7000132726662,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 6
+            }
+          ],
+          [
+            "time_ms",
+            {
+              "u32": 7000132
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "member": "presented",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "kernel_monotonic",
+          "value_ns": 7000133926662,
+          "role": "presented"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000134726662,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 7000134726662,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 6
+            }
+          ],
+          [
+            "clock_id",
+            {
+              "u32": 1
+            }
+          ],
+          [
+            "refresh_ns",
+            {
+              "u32": 16666666
+            }
+          ],
+          [
+            "sequence",
+            {
+              "u64": 431006
+            }
+          ],
+          [
+            "flags",
+            {
+              "u32": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "member": "commit",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000140333328,
+          "role": "deadline"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000140393328,
+          "role": "requested"
+        }
+      ],
+      "instrument_arrival_ns": 7000140393328,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 7
+            }
+          ],
+          [
+            "tick",
+            {
+              "u64": 8
+            }
+          ],
+          [
+            "marker",
+            {
+              "u64": 7
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "member": "frame_callback",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "compositor_monotonic",
+          "value_ns": 7000149000000,
+          "role": "time"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000149393328,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 7000149393328,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 7
+            }
+          ],
+          [
+            "time_ms",
+            {
+              "u32": 7000149
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "member": "presented",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "kernel_monotonic",
+          "value_ns": 7000150593328,
+          "role": "presented"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000151393328,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 7000151393328,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 7
+            }
+          ],
+          [
+            "clock_id",
+            {
+              "u32": 1
+            }
+          ],
+          [
+            "refresh_ns",
+            {
+              "u32": 16666666
+            }
+          ],
+          [
+            "sequence",
+            {
+              "u64": 431007
+            }
+          ],
+          [
+            "flags",
+            {
+              "u32": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "member": "commit",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000156999994,
+          "role": "deadline"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000157059994,
+          "role": "requested"
+        }
+      ],
+      "instrument_arrival_ns": 7000157059994,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 8
+            }
+          ],
+          [
+            "tick",
+            {
+              "u64": 9
+            }
+          ],
+          [
+            "marker",
+            {
+              "u64": 8
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "member": "frame_callback",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "compositor_monotonic",
+          "value_ns": 7000166000000,
+          "role": "time"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000166059994,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 7000166059994,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 8
+            }
+          ],
+          [
+            "time_ms",
+            {
+              "u32": 7000166
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "member": "presented",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "kernel_monotonic",
+          "value_ns": 7000167259994,
+          "role": "presented"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000168059994,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 7000168059994,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 8
+            }
+          ],
+          [
+            "clock_id",
+            {
+              "u32": 1
+            }
+          ],
+          [
+            "refresh_ns",
+            {
+              "u32": 16666666
+            }
+          ],
+          [
+            "sequence",
+            {
+              "u64": 431008
+            }
+          ],
+          [
+            "flags",
+            {
+              "u32": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "member": "commit",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000173666660,
+          "role": "deadline"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000173726660,
+          "role": "requested"
+        }
+      ],
+      "instrument_arrival_ns": 7000173726660,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 9
+            }
+          ],
+          [
+            "tick",
+            {
+              "u64": 10
+            }
+          ],
+          [
+            "marker",
+            {
+              "u64": 9
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "member": "frame_callback",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "compositor_monotonic",
+          "value_ns": 7000182000000,
+          "role": "time"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000182726660,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 7000182726660,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 9
+            }
+          ],
+          [
+            "time_ms",
+            {
+              "u32": 7000182
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "member": "presented",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "kernel_monotonic",
+          "value_ns": 7000183926660,
+          "role": "presented"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000184726660,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 7000184726660,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 9
+            }
+          ],
+          [
+            "clock_id",
+            {
+              "u32": 1
+            }
+          ],
+          [
+            "refresh_ns",
+            {
+              "u32": 16666666
+            }
+          ],
+          [
+            "sequence",
+            {
+              "u64": 431009
+            }
+          ],
+          [
+            "flags",
+            {
+              "u32": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "member": "commit",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000190333326,
+          "role": "deadline"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000190393326,
+          "role": "requested"
+        }
+      ],
+      "instrument_arrival_ns": 7000190393326,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 10
+            }
+          ],
+          [
+            "tick",
+            {
+              "u64": 11
+            }
+          ],
+          [
+            "marker",
+            {
+              "u64": 10
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "member": "frame_callback",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "compositor_monotonic",
+          "value_ns": 7000199000000,
+          "role": "time"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000199393326,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 7000199393326,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 10
+            }
+          ],
+          [
+            "time_ms",
+            {
+              "u32": 7000199
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "member": "presented",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "kernel_monotonic",
+          "value_ns": 7000200593326,
+          "role": "presented"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000201393326,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 7000201393326,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 10
+            }
+          ],
+          [
+            "clock_id",
+            {
+              "u32": 1
+            }
+          ],
+          [
+            "refresh_ns",
+            {
+              "u32": 16666666
+            }
+          ],
+          [
+            "sequence",
+            {
+              "u64": 431010
+            }
+          ],
+          [
+            "flags",
+            {
+              "u32": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "member": "commit",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000206999992,
+          "role": "deadline"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000207059992,
+          "role": "requested"
+        }
+      ],
+      "instrument_arrival_ns": 7000207059992,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 11
+            }
+          ],
+          [
+            "tick",
+            {
+              "u64": 12
+            }
+          ],
+          [
+            "marker",
+            {
+              "u64": 11
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "member": "frame_callback",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "compositor_monotonic",
+          "value_ns": 7000216000000,
+          "role": "time"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000216059992,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 7000216059992,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 11
+            }
+          ],
+          [
+            "time_ms",
+            {
+              "u32": 7000216
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "member": "presented",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "kernel_monotonic",
+          "value_ns": 7000217259992,
+          "role": "presented"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000218059992,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 7000218059992,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 11
+            }
+          ],
+          [
+            "clock_id",
+            {
+              "u32": 1
+            }
+          ],
+          [
+            "refresh_ns",
+            {
+              "u32": 16666666
+            }
+          ],
+          [
+            "sequence",
+            {
+              "u64": 431011
+            }
+          ],
+          [
+            "flags",
+            {
+              "u32": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "member": "commit",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000223666658,
+          "role": "deadline"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000223726658,
+          "role": "requested"
+        }
+      ],
+      "instrument_arrival_ns": 7000223726658,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 12
+            }
+          ],
+          [
+            "tick",
+            {
+              "u64": 13
+            }
+          ],
+          [
+            "marker",
+            {
+              "u64": 12
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "member": "frame_callback",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "compositor_monotonic",
+          "value_ns": 7000232000000,
+          "role": "time"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000232726658,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 7000232726658,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 12
+            }
+          ],
+          [
+            "time_ms",
+            {
+              "u32": 7000232
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "member": "discarded",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000234726658,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 7000234726658,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 12
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "member": "commit",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000240333324,
+          "role": "deadline"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000240393324,
+          "role": "requested"
+        }
+      ],
+      "instrument_arrival_ns": 7000240393324,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 13
+            }
+          ],
+          [
+            "tick",
+            {
+              "u64": 14
+            }
+          ],
+          [
+            "marker",
+            {
+              "u64": 13
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "member": "frame_callback",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "compositor_monotonic",
+          "value_ns": 7000249000000,
+          "role": "time"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000249393324,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 7000249393324,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 13
+            }
+          ],
+          [
+            "time_ms",
+            {
+              "u32": 7000249
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "member": "presented",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "kernel_monotonic",
+          "value_ns": 7000250593324,
+          "role": "presented"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000251393324,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 7000251393324,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 13
+            }
+          ],
+          [
+            "clock_id",
+            {
+              "u32": 1
+            }
+          ],
+          [
+            "refresh_ns",
+            {
+              "u32": 16666666
+            }
+          ],
+          [
+            "sequence",
+            {
+              "u64": 431013
+            }
+          ],
+          [
+            "flags",
+            {
+              "u32": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "member": "commit",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000256999990,
+          "role": "deadline"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000257059990,
+          "role": "requested"
+        }
+      ],
+      "instrument_arrival_ns": 7000257059990,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 14
+            }
+          ],
+          [
+            "tick",
+            {
+              "u64": 15
+            }
+          ],
+          [
+            "marker",
+            {
+              "u64": 14
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "member": "frame_callback",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "compositor_monotonic",
+          "value_ns": 7000266000000,
+          "role": "time"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000266059990,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 7000266059990,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 14
+            }
+          ],
+          [
+            "time_ms",
+            {
+              "u32": 7000266
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "member": "presented",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "kernel_monotonic",
+          "value_ns": 7000267259990,
+          "role": "presented"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000268059990,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 7000268059990,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "commit",
+            {
+              "u64": 14
+            }
+          ],
+          [
+            "clock_id",
+            {
+              "u32": 1
+            }
+          ],
+          [
+            "refresh_ns",
+            {
+              "u32": 16666666
+            }
+          ],
+          [
+            "sequence",
+            {
+              "u64": 431014
+            }
+          ],
+          [
+            "flags",
+            {
+              "u32": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "animate-screen",
+      "finding_prefix": "capture.animate_screen",
+      "member": "animation_ended",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 7000508059990,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 7000508059990,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "how",
+            {
+              "str": "duration_elapsed"
+            }
+          ],
+          [
+            "commits",
+            {
+              "u64": 15
+            }
+          ]
+        ]
+      }
+    }
+  ]
+}

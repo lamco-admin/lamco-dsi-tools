@@ -1,0 +1,162 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH dsido 1  "lamco-dsi-tools 0.4.0" "User Commands"
+.SH NAME
+dsido \- Drive a Linux desktop: inject input into the live session. Every command here changes the machine
+.SH SYNOPSIS
+\fBdsido\fR [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-\-json\fR] [\fB\-\-timeout\fR] [\fB\-\-junit\fR] [\fB\-\-out\fR] [\fB\-h\fR|\fB\-\-help\fR] [\fB\-V\fR|\fB\-\-version\fR] <\fIsubcommands\fR>
+.SH DESCRIPTION
+Drive a Linux desktop: inject input into the live session. Every command here changes the machine
+.SH OPTIONS
+.TP
+\fB\-v\fR, \fB\-\-verbose\fR
+Enable verbose output
+.TP
+\fB\-\-json\fR
+Output JSON instead of human\-readable text
+.TP
+\fB\-\-timeout\fR \fI<TIMEOUT>\fR [default: 30]
+Limit on the command\*(Aqs working time in seconds, not counting a wait for a permission dialog or a \-\-duration window (0 = no limit)
+.TP
+\fB\-\-junit\fR \fI<JUNIT>\fR
+Write a JUnit XML test report after execution
+.TP
+\fB\-\-out\fR \fI<FILE>\fR
+Also write the command\*(Aqs capture, as JSON, to this file
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help
+.TP
+\fB\-V\fR, \fB\-\-version\fR
+Print version
+.SH SUBCOMMANDS
+.TP
+dsido\-eis(1)
+Input through libei and the RemoteDesktop portal
+.TP
+dsido\-wlr(1)
+Input through the wlroots virtual keyboard and pointer
+.TP
+dsido\-kernel(1)
+Input through a kernel uinput device, by way of the dsido\-uinput helper
+.TP
+dsido\-input\-capture(1)
+The InputCapture portal, enabled: Barriers that take the pointer
+.TP
+dsido\-clipboard(1)
+The clipboard: Put marked content on it and record who asks for it
+.TP
+dsido\-output(1)
+Outputs: Change a mode, scale or transform, and put it back
+.TP
+dsido\-screen(1)
+The screen: Present marked frames at a rate, for capture to have change to see
+.TP
+dsido\-audio(1)
+Audio: Play a marked sound into a sink, to time it to its monitor
+.TP
+dsido\-load(1)
+Load: Keep processors busy or hold memory, recorded, to measure under
+.TP
+dsido\-session(1)
+The session: Hold an idle inhibitor, so a long run is not locked away
+.TP
+dsido\-help(1)
+Show command help: all commands, one group, or one command
+.SH EXTRA
+COMMANDS:
+  dsido changes the machine: Its input reaches the live desktop, its
+  animation the screen, its sound the sink it is played into, and its
+  inhibitor what the session does when nobody is at it.
+  Run `dsido help` for full documentation or `dsido help <cmd>` for details.
+
+  Login Session
+    session inhibit      Take the idle inhibitors of logind and the session, hold them, and record each step [side effects]
+
+  Input (libei, virtual devices, the kernel, InputCapture)
+    eis inject           Inject input through libei and the RemoteDesktop portal [dialog] [side effects]
+    eis replay           Send a recorded action again through libei and the RemoteDesktop portal [dialog] [side effects]
+    wlr inject           Inject input through the wlroots virtual keyboard and pointer [side effects]
+    wlr replay           Send a recorded action again through the wlroots virtual keyboard and pointer [side effects]
+    kernel inject        Inject input through a kernel uinput device [privileged] [side effects]
+    kernel replay        Send a recorded action again through a kernel uinput device [privileged] [side effects]
+    input\-capture enable Open an InputCapture session, enable it, and record each activation [dialog] [side effects]
+
+  Screen Capture (ext\-image\-copy\-capture\-v1, wlr\-screencopy, ScreenCast portal)
+    screen animate       Open a window that presents a marked frame at a requested rate [side effects]
+
+  Clipboard (ext\-data\-control\-v1, wlr\-data\-control, Clipboard portal)
+    clipboard set        Make marked content the selection, hold it, and record each read of it [side effects]
+
+  Outputs (wl_output, xdg\-output, wlr\-output\-management, kde_output_device_v2, Mutter and KScreen D\-Bus)
+    output set           Test a change of an output, apply it, hold it, and restore the state [side effects]
+
+  Audio (PipeWire)
+    audio play           Play a short marked sound into a sink and record each buffer written [side effects]
+
+  Machine Load (made and recorded by the tool)
+    load cpu             Keep a number of threads busy for a time, and record what they got done [side effects]
+    load memory          Allocate memory, write to all of it, and hold it for a time [side effects]
+
+  Info
+    help                 Show command help (this output)
+
+ACTIONS (the same on every route):
+  key <name>   text <text>   click [\-\-at x,y]   move \-\-at x,y | \-\-by dx,dy
+  scroll \-\-by dx,dy   touch tap \-\-at x,y   touch drag \-\-at x,y \-\-to x,y
+  (touch: libei and the kernel route; the wlroots route has no touch)
+
+GATES:
+  [dialog]        the desktop asks a person for permission first
+  [privileged]    the command needs more rights than the user has
+  [side effects]  the command changes the machine\*(Aqs state
+
+THE SESSION DURING A RUN:
+  A command that records for a window, makes a long run with \-\-soak or drives
+  the machine has the display session followed meanwhile: logind\*(Aqs
+  LockedHint, IdleHint, Active and State as they were at the start and at the
+  end, each change between, the Lock and Unlock signals, and the outputs\*(Aq
+  power where the compositor advertises wlr\-output\-power\-management (not read
+  otherwise, and the capture says so). They are session\-state records in the
+  capture, and `dsitell` sets a stall and a rate that fell against them. The
+  display session is the one the compositor runs in, looked for in this
+  order: The session logind names for the process on the other end of the
+  Wayland socket (GetSessionByPID), the Display session of the user\*(Aqs object,
+  a session of the user on a seat with the type wayland or x11 and the class
+  user, and last the session of the command\*(Aqs own process. The capture says
+  which found it, why, and every session that was a candidate. A command
+  started from a remote shell is in another session than the display\*(Aqs: That
+  session is then read at the start and at the end and recorded as
+  instrument_session, and is not followed. Nothing is called that changes a
+  session. `observe` and `check`, which read once, follow none.
+
+TIME LIMITS:
+  \-\-timeout bounds the command\*(Aqs working time (default 30 seconds, 0 for none).
+  It does not count the window a command was asked to keep open with
+  \-\-duration, nor a wait for a permission dialog, which a command that opens
+  one bounds with its own \-\-dialog\-timeout. A command that the limit, Ctrl\-C
+  or a termination signal ends while it records writes the capture of what it
+  had, with the dissector marked cut_short_by.
+
+EXIT CODES:
+  0  the command ran
+  1  the command failed
+  2  a time limit ran out, or the command line could not be parsed
+  With \-\-json, a failure also prints {"error": {"kind", "message"}} on
+  standard output. The kind is not_available, refused, failed or timed_out.
+  An error a D\-Bus peer answered with is there too, as "bus_error" with its
+  name and message.
+  130, 143  an interrupt (Ctrl\-C) or a termination signal ended a command that
+     was recording. Its capture is written first, marked as cut short
+  141  the reader of standard output closed the pipe, as `| head` does
+
+EXAMPLES:
+  dsido session inhibit \-\-duration 15m \-\-out inhibit.json
+  dsido eis inject text "Hello, world"
+  dsido wlr inject click \-\-at 640,400
+  dsido kernel inject key enter \-\-elevate\-with sudo
+  dsido screen animate \-\-rate 60 \-\-out animate.json
+  dsido audio play \-\-repeat 5 \-\-out play.json
+  dsido help
+.SH VERSION
+v0.4.0

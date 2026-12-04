@@ -1,0 +1,31 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH dsido-wlr-replay 1  "lamco-dsi-tools 0.4.0" "User Commands"
+.SH NAME
+dsido\-wlr\-replay \- Send the action an injection capture recorded again
+.SH SYNOPSIS
+\fBdsido wlr replay\fR [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-\-json\fR] [\fB\-\-timeout\fR] [\fB\-\-junit\fR] [\fB\-\-out\fR] [\fB\-h\fR|\fB\-\-help\fR] <\fICAPTURE\fR> 
+.SH DESCRIPTION
+Send the action an injection capture recorded again
+.SH OPTIONS
+.TP
+\fB\-v\fR, \fB\-\-verbose\fR
+Enable verbose output
+.TP
+\fB\-\-json\fR
+Output JSON instead of human\-readable text
+.TP
+\fB\-\-timeout\fR \fI<TIMEOUT>\fR [default: 30]
+Limit on the command\*(Aqs working time in seconds, not counting a wait for a permission dialog or a \-\-duration window (0 = no limit)
+.TP
+\fB\-\-junit\fR \fI<JUNIT>\fR
+Write a JUnit XML test report after execution
+.TP
+\fB\-\-out\fR \fI<FILE>\fR
+Also write the command\*(Aqs capture, as JSON, to this file
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help
+.TP
+<\fICAPTURE\fR>
+The capture `dsido <route> inject \-\-out` wrote, whose action is sent again

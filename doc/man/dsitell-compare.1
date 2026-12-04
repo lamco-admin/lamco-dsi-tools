@@ -1,0 +1,52 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH dsitell-compare 1  "lamco-dsi-tools 0.4.0" "User Commands"
+.SH NAME
+dsitell\-compare \- Compare two captures: A baseline and a candidate
+.SH SYNOPSIS
+\fBdsitell compare\fR [\fB\-\-fail\-on\fR] [\fB\-\-json\fR] [\fB\-\-timing\-threshold\fR] [\fB\-\-timing\-min\-count\fR] [\fB\-\-junit\fR] [\fB\-h\fR|\fB\-\-help\fR] <\fIBASELINE\fR> <\fICANDIDATE\fR> 
+.SH DESCRIPTION
+Compare two captures: A baseline and a candidate
+.SH OPTIONS
+.TP
+\fB\-\-fail\-on\fR \fI<CLASS>\fR
+Exit 1 on a regression of these classes: findings, health, coverage, interfaces, timing, all
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+findings
+.IP \(bu 2
+health
+.IP \(bu 2
+coverage
+.IP \(bu 2
+interfaces
+.IP \(bu 2
+timing
+.IP \(bu 2
+all
+.RE
+.TP
+\fB\-\-json\fR
+Output JSON instead of human\-readable text
+.TP
+\fB\-\-timing\-threshold\fR \fI<PERCENT>\fR [default: 25]
+How many percent longer a median has to be to count as a timing regression
+.TP
+\fB\-\-timing\-min\-count\fR \fI<COUNT>\fR [default: 5]
+How many values both medians have to rest on to count as a timing regression
+.TP
+\fB\-\-junit\fR \fI<FILE>\fR
+Write a JUnit XML report with one test case per class of regression
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help
+.TP
+<\fIBASELINE\fR>
+The capture the other is measured against
+.TP
+<\fICANDIDATE\fR>
+The capture that is compared with the baseline

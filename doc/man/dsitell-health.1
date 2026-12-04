@@ -1,0 +1,28 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH dsitell-health 1  "lamco-dsi-tools 0.4.0" "User Commands"
+.SH NAME
+dsitell\-health \- The health summary of a capture, by function, with findings
+.SH SYNOPSIS
+\fBdsitell health\fR [\fB\-\-fail\-on\-absent\fR] [\fB\-\-json\fR] [\fB\-\-junit\fR] [\fB\-\-animation\fR] [\fB\-h\fR|\fB\-\-help\fR] [\fICAPTURES\fR] 
+.SH DESCRIPTION
+The health summary of a capture, by function, with findings
+.SH OPTIONS
+.TP
+\fB\-\-fail\-on\-absent\fR
+Also exit 1, and fail the JUnit case, for a function that is absent
+.TP
+\fB\-\-json\fR
+Output JSON instead of human\-readable text
+.TP
+\fB\-\-junit\fR \fI<FILE>\fR
+Write a JUnit XML report with one test case per function
+.TP
+\fB\-\-animation\fR \fI<CAPTURE>\fR
+The capture of the `dsido screen animate` that ran beside these captures: The findings of the run then count only the lengths inside the time it was presenting
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help
+.TP
+[\fICAPTURES\fR]
+Capture files written by dsisee ("\-" or none for standard input)

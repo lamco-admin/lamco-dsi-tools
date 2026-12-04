@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security report
+    url: https://github.com/lamco-admin/lamco-dsi-tools/security/policy
+    about: A vulnerability is reported privately, as SECURITY.md describes, and not in a public issue.

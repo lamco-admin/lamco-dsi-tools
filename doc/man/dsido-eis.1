@@ -1,0 +1,35 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH dsido-eis 1  "lamco-dsi-tools 0.4.0" "User Commands"
+.SH NAME
+dsido\-eis \- Input through libei and the RemoteDesktop portal
+.SH SYNOPSIS
+\fBdsido eis\fR [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-\-json\fR] [\fB\-\-timeout\fR] [\fB\-\-junit\fR] [\fB\-\-out\fR] [\fB\-h\fR|\fB\-\-help\fR] <\fIsubcommands\fR>
+.SH DESCRIPTION
+Input through libei and the RemoteDesktop portal
+.SH OPTIONS
+.TP
+\fB\-v\fR, \fB\-\-verbose\fR
+Enable verbose output
+.TP
+\fB\-\-json\fR
+Output JSON instead of human\-readable text
+.TP
+\fB\-\-timeout\fR \fI<TIMEOUT>\fR [default: 30]
+Limit on the command\*(Aqs working time in seconds, not counting a wait for a permission dialog or a \-\-duration window (0 = no limit)
+.TP
+\fB\-\-junit\fR \fI<JUNIT>\fR
+Write a JUnit XML test report after execution
+.TP
+\fB\-\-out\fR \fI<FILE>\fR
+Also write the command\*(Aqs capture, as JSON, to this file
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help
+.SH SUBCOMMANDS
+.TP
+dsido\-eis\-inject(1)
+Inject a key, text, a click, a pointer motion or a scroll
+.TP
+dsido\-eis\-replay(1)
+Send the action an injection capture recorded again

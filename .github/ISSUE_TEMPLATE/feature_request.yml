@@ -1,0 +1,44 @@
+name: Feature request
+description: Something the toolkit should measure, record or report that it does not
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for the idea. The toolkit records each protocol in its own terms and keeps every
+        interpretation apart from the records, so a request is easiest to act on when it says what
+        should be recorded and where the desktop says it.
+
+  - type: textarea
+    id: use_case
+    attributes:
+      label: What you are trying to find out
+      description: The question about a desktop that you cannot answer with the toolkit today, and who would ask it.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What the toolkit should do
+      description: The command or the output you have in mind. Name the protocol, interface or file the facts would be read from, if you know it.
+    validations:
+      required: true
+
+  - type: input
+    id: desktop
+    attributes:
+      label: Desktops it concerns
+      placeholder: "Every desktop, or GNOME only, or wlroots compositors"
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What you do today instead
+      description: Another tool, a script, or reading a log by hand.
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Anything else
+      description: Links to a specification, a discussion or an earlier report.

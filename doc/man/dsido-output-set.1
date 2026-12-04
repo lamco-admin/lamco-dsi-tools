@@ -1,0 +1,66 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH dsido-output-set 1  "lamco-dsi-tools 0.4.0" "User Commands"
+.SH NAME
+dsido\-output\-set \- Test a change of an output, apply it, hold it, and restore the state
+.SH SYNOPSIS
+\fBdsido output set\fR [\fB\-o\fR|\fB\-\-output\fR] [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-\-json\fR] [\fB\-\-mode\fR] [\fB\-\-scale\fR] [\fB\-\-timeout\fR] [\fB\-\-junit\fR] [\fB\-\-transform\fR] [\fB\-\-out\fR] [\fB\-\-test\-only\fR] [\fB\-\-hold\fR] [\fB\-\-route\fR] [\fB\-\-persistent\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+Test a change of an output, apply it, hold it, and restore the state
+.SH OPTIONS
+.TP
+\fB\-o\fR, \fB\-\-output\fR \fI<NAME>\fR
+The output to change, by the name its head, monitor or device has (default: the first enabled output)
+.TP
+\fB\-v\fR, \fB\-\-verbose\fR
+Enable verbose output
+.TP
+\fB\-\-json\fR
+Output JSON instead of human\-readable text
+.TP
+\fB\-\-mode\fR \fI<MODE>\fR
+The mode to set, as `WIDTHxHEIGHT` or `WIDTHxHEIGHT@HZ`; it has to be one the output offers
+.TP
+\fB\-\-scale\fR \fI<FACTOR>\fR
+The scale to set
+.TP
+\fB\-\-timeout\fR \fI<TIMEOUT>\fR [default: 30]
+Limit on the command\*(Aqs working time in seconds, not counting a wait for a permission dialog or a \-\-duration window (0 = no limit)
+.TP
+\fB\-\-junit\fR \fI<JUNIT>\fR
+Write a JUnit XML test report after execution
+.TP
+\fB\-\-transform\fR \fI<TRANSFORM>\fR
+The transform to set: normal, 90, 180, 270, flipped, `flipped_90`, `flipped_180` or `flipped_270`
+.TP
+\fB\-\-out\fR \fI<FILE>\fR
+Also write the command\*(Aqs capture, as JSON, to this file
+.TP
+\fB\-\-test\-only\fR
+Ask the desktop whether it would take the change, and apply nothing
+.TP
+\fB\-\-hold\fR \fI<SECONDS>\fR [default: 5]
+How long to hold the change before the prior state is applied again, in seconds
+.TP
+\fB\-\-route\fR \fI<ROUTE>\fR [default: auto]
+The interface to change the output through
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+auto: The interface this session has: wlr\-output\-management, `KWin`\*(Aqs output management, or Mutter\*(Aqs `DisplayConfig`
+.IP \(bu 2
+wlr: wlr\-output\-management, of wlroots compositors
+.IP \(bu 2
+mutter: `org.gnome.Mutter.DisplayConfig` on the session bus, of GNOME
+.IP \(bu 2
+kde: `kde_output_management_v2`, of `KWin`
+.RE
+.TP
+\fB\-\-persistent\fR
+GNOME route: Apply and restore with Mutter\*(Aqs method `persistent`, which writes the user\*(Aqs monitor configuration, in the place of `temporary`
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)

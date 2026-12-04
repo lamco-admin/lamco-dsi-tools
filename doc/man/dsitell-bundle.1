@@ -1,0 +1,25 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH dsitell-bundle 1  "lamco-dsi-tools 0.4.0" "User Commands"
+.SH NAME
+dsitell\-bundle \- Write a redacted copy of a capture, with its health summary
+.SH SYNOPSIS
+\fBdsitell bundle\fR [\fB\-\-json\fR] [\fB\-\-redact\-app\-ids\fR] [\fB\-h\fR|\fB\-\-help\fR] <\fB\-\-out\fR> <\fICAPTURE\fR> 
+.SH DESCRIPTION
+Write a redacted copy of a capture, with its health summary
+.SH OPTIONS
+.TP
+\fB\-\-json\fR
+Output JSON instead of human\-readable text
+.TP
+\fB\-\-out\fR \fI<FILE>\fR
+The file the bundle is written to
+.TP
+\fB\-\-redact\-app\-ids\fR
+Also replace the application identifiers of the windows a capture taken with \-\-window lists
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help
+.TP
+<\fICAPTURE\fR>
+The capture file to redact ("\-" for standard input)

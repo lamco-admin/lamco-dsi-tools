@@ -1,0 +1,648 @@
+{
+  "schema_version": "v1",
+  "tool": "dsido",
+  "tool_version": "0.1.0",
+  "timestamp": "2026-11-28T10:16:39.300127744+00:00",
+  "host": "example-sway",
+  "clock": {
+    "machine_id": "6d1f0a9c3e5b47d2a8c4e7f1b2d3a495",
+    "boot_id": "0c7a1e52-93b4-4d6f-8a21-5e9b7c3d1f04",
+    "instrument_clock_id": 1
+  },
+  "window": {
+    "start": {
+      "clock": "instrument_arrival",
+      "value_ns": 5098990000000,
+      "role": "capture_start"
+    },
+    "end": {
+      "clock": "instrument_arrival",
+      "value_ns": 5698991025000,
+      "role": "capture_end"
+    },
+    "spans_two_clocks": false,
+    "uncertainty_ns": null
+  },
+  "instrument": {
+    "process_cpu_ns": 2399440000000
+  },
+  "environment": {
+    "wayland_display": "wayland-1",
+    "xdg_runtime_dir": "/run/user/1000",
+    "present": [
+      "wayland_socket",
+      "session_bus",
+      "system_bus",
+      "pw_dump",
+      "pw_profiler"
+    ]
+  },
+  "dissectors": [
+    {
+      "mechanism_id": "machine-state",
+      "finding_prefix": "machine.state",
+      "function": "machine",
+      "transport": "host",
+      "observability": "polled",
+      "gates": {
+        "permission_dialog": false,
+        "needs_privilege": false,
+        "side_effects": false
+      },
+      "status": "ran",
+      "record_count": 2,
+      "detail": null,
+      "took": null
+    },
+    {
+      "mechanism_id": "load-cpu",
+      "finding_prefix": "machine.load_cpu",
+      "function": "machine",
+      "transport": "host",
+      "observability": "first-party",
+      "gates": {
+        "permission_dialog": false,
+        "needs_privilege": false,
+        "side_effects": true
+      },
+      "status": "ran",
+      "record_count": 8,
+      "detail": null,
+      "took": {
+        "start": {
+          "clock": "instrument_arrival",
+          "value_ns": 5098990100000,
+          "role": "dissector_start"
+        },
+        "end": {
+          "clock": "instrument_arrival",
+          "value_ns": 5698990940000,
+          "role": "dissector_end"
+        },
+        "spans_two_clocks": false,
+        "uncertainty_ns": null
+      }
+    }
+  ],
+  "records": [
+    {
+      "mechanism_id": "machine-state",
+      "finding_prefix": "machine.state",
+      "member": "machine_state",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 5098990060000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 5098990060000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "when",
+            {
+              "str": "start"
+            }
+          ],
+          [
+            "processors",
+            {
+              "u64": 8
+            }
+          ],
+          [
+            "processors_available",
+            {
+              "u64": 8
+            }
+          ],
+          [
+            "load_average",
+            {
+              "map": [
+                [
+                  "one_minute",
+                  {
+                    "f64": 0.24
+                  }
+                ],
+                [
+                  "five_minutes",
+                  {
+                    "f64": 0.24
+                  }
+                ],
+                [
+                  "fifteen_minutes",
+                  {
+                    "f64": 0.4
+                  }
+                ],
+                [
+                  "runnable",
+                  {
+                    "u64": 1
+                  }
+                ],
+                [
+                  "entities",
+                  {
+                    "u64": 812
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "memory",
+            {
+              "map": [
+                [
+                  "total_kb",
+                  {
+                    "u64": 32768000
+                  }
+                ],
+                [
+                  "available_kb",
+                  {
+                    "u64": 20480000
+                  }
+                ],
+                [
+                  "free_kb",
+                  {
+                    "u64": 9216000
+                  }
+                ],
+                [
+                  "swap_free_kb",
+                  {
+                    "u64": 8388604
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "loads_running",
+            {
+              "list": []
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "load-cpu",
+      "finding_prefix": "machine.load_cpu",
+      "member": "action",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 5098990120000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 5098990120000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "action",
+            {
+              "str": "load"
+            }
+          ],
+          [
+            "kind",
+            {
+              "str": "cpu"
+            }
+          ],
+          [
+            "duration_ms",
+            {
+              "u64": 600000
+            }
+          ],
+          [
+            "workers",
+            {
+              "u32": 4
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "load-cpu",
+      "finding_prefix": "machine.load_cpu",
+      "member": "load_started",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 5098990300000,
+          "role": "load_started"
+        }
+      ],
+      "instrument_arrival_ns": 5098990510000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "workers",
+            {
+              "u32": 4
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "load-cpu",
+      "finding_prefix": "machine.load_cpu",
+      "member": "load_announced",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 5098990650000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 5098990650000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "announced",
+            {
+              "bool": true
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "load-cpu",
+      "finding_prefix": "machine.load_cpu",
+      "member": "worker_ended",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 5098990330000,
+          "role": "worker_started"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 5698990695000,
+          "role": "worker_ended"
+        }
+      ],
+      "instrument_arrival_ns": 5698990695000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "worker",
+            {
+              "u32": 0
+            }
+          ],
+          [
+            "steps",
+            {
+              "u64": 41211330560
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "load-cpu",
+      "finding_prefix": "machine.load_cpu",
+      "member": "worker_ended",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 5098990360000,
+          "role": "worker_started"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 5698990740000,
+          "role": "worker_ended"
+        }
+      ],
+      "instrument_arrival_ns": 5698990740000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "worker",
+            {
+              "u32": 1
+            }
+          ],
+          [
+            "steps",
+            {
+              "u64": 41198944256
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "load-cpu",
+      "finding_prefix": "machine.load_cpu",
+      "member": "worker_ended",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 5098990390000,
+          "role": "worker_started"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 5698990785000,
+          "role": "worker_ended"
+        }
+      ],
+      "instrument_arrival_ns": 5698990785000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "worker",
+            {
+              "u32": 2
+            }
+          ],
+          [
+            "steps",
+            {
+              "u64": 40904671232
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "load-cpu",
+      "finding_prefix": "machine.load_cpu",
+      "member": "worker_ended",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 5098990420000,
+          "role": "worker_started"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 5698990830000,
+          "role": "worker_ended"
+        }
+      ],
+      "instrument_arrival_ns": 5698990830000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "worker",
+            {
+              "u32": 3
+            }
+          ],
+          [
+            "steps",
+            {
+              "u64": 41230532608
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "load-cpu",
+      "finding_prefix": "machine.load_cpu",
+      "member": "load_ended",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 5098990300000,
+          "role": "load_started"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 5698990910000,
+          "role": "load_ended"
+        }
+      ],
+      "instrument_arrival_ns": 5698990910000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "how",
+            {
+              "str": "duration_elapsed"
+            }
+          ],
+          [
+            "instrument_cpu_ns",
+            {
+              "u64": 2399412000000
+            }
+          ],
+          [
+            "instrument_cpu_total_ns",
+            {
+              "u64": 2399431000000
+            }
+          ],
+          [
+            "steps",
+            {
+              "u64": 164545478656
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "machine-state",
+      "finding_prefix": "machine.state",
+      "member": "machine_state",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 5698991000000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 5698991000000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "when",
+            {
+              "str": "end"
+            }
+          ],
+          [
+            "processors",
+            {
+              "u64": 8
+            }
+          ],
+          [
+            "processors_available",
+            {
+              "u64": 8
+            }
+          ],
+          [
+            "load_average",
+            {
+              "map": [
+                [
+                  "one_minute",
+                  {
+                    "f64": 4.02
+                  }
+                ],
+                [
+                  "five_minutes",
+                  {
+                    "f64": 4.02
+                  }
+                ],
+                [
+                  "fifteen_minutes",
+                  {
+                    "f64": 0.4
+                  }
+                ],
+                [
+                  "runnable",
+                  {
+                    "u64": 1
+                  }
+                ],
+                [
+                  "entities",
+                  {
+                    "u64": 812
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "memory",
+            {
+              "map": [
+                [
+                  "total_kb",
+                  {
+                    "u64": 32768000
+                  }
+                ],
+                [
+                  "available_kb",
+                  {
+                    "u64": 20480000
+                  }
+                ],
+                [
+                  "free_kb",
+                  {
+                    "u64": 9216000
+                  }
+                ],
+                [
+                  "swap_free_kb",
+                  {
+                    "u64": 8388604
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "loads_running",
+            {
+              "list": []
+            }
+          ]
+        ]
+      }
+    }
+  ]
+}

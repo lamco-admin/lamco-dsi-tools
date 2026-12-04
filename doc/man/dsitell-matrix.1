@@ -1,0 +1,25 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH dsitell-matrix 1  "lamco-dsi-tools 0.4.0" "User Commands"
+.SH NAME
+dsitell\-matrix \- Set several captures side by side, one column each
+.SH SYNOPSIS
+\fBdsitell matrix\fR [\fB\-\-json\fR] [\fB\-\-markdown\fR] [\fB\-\-all\-timings\fR] [\fB\-h\fR|\fB\-\-help\fR] <\fICAPTURES\fR> 
+.SH DESCRIPTION
+Set several captures side by side, one column each
+.SH OPTIONS
+.TP
+\fB\-\-json\fR
+Output JSON instead of human\-readable text
+.TP
+\fB\-\-markdown\fR
+Print Markdown tables in place of text
+.TP
+\fB\-\-all\-timings\fR
+Also list the figures about the instrument\*(Aqs own run
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help
+.TP
+<\fICAPTURES\fR>
+Capture files, one column each, in this order

@@ -1,0 +1,8 @@
+Hyprland 0.52.1 built from branch  at commit 0000000000000000000000000000000000000000  (version: bump to 0.52.1).
+Date: Sun Nov 9 12:00:00 2025
+Tag: v0.52.1, commits: 6590
+built against:
+ aquamarine 0.9.5
+ hyprlang 0.6.4
+
+flags set:

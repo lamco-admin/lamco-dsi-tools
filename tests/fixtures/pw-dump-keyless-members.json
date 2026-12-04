@@ -1,0 +1,127 @@
+[
+  {
+    "id": 0,
+    "type": "PipeWire:Interface:Core",
+    "version": 4,
+    "permissions": [ "r", "x", "m" ],
+    "info": {
+      "cookie": 1234567890,
+      "user-name": "tester",
+      "host-name": "testhost",
+      "version": "1.4.2",
+      "name": "pipewire-0",
+      "change-mask": [ "props" ],
+      "props": {
+        "application.name": "pipewire",
+        "core.daemon": true,
+        "core.name": "pipewire-0",
+        "default.clock.quantum": 1024,
+        "default.clock.rate": 48000,
+        "object.id": 0,
+        "object.serial": 0
+      }
+    }
+  },
+  {
+    "id": 30,
+    "type": "PipeWire:Interface:Node",
+    "version": 3,
+    "permissions": [ "r", "w", "x", "m" ],
+    "info": {
+      "max-input-ports": 0,
+      "max-output-ports": 0,
+      "change-mask": [ "input-ports", "output-ports", "state", "props", "params" ],
+      "n-input-ports": 0,
+      "n-output-ports": 0,
+      "state": "suspended",
+      "error": null,
+      "props": {
+        "clock.name": "clock.system.monotonic",
+        "factory.name": "support.node.driver",
+        "node.driver": true,
+        "node.name": "Dummy-Driver",
+        "object.id": 30,
+        "object.serial": 30,
+        "priority.driver": 200000
+      }
+    }
+  },
+  {
+    "id": 52,
+    "type": "PipeWire:Interface:Node",
+    "version": 3,
+    "permissions": [ "r", "w", "x", "m" ],
+    "info": {
+      "max-input-ports": 0,
+      "max-output-ports": 1,
+      "change-mask": [ "input-ports", "output-ports", "state", "props", "params" ],
+      "n-input-ports": 0,
+      "n-output-ports": 1,
+      "state": "running",
+      "error": null,
+      "props": {
+        "media.class": "Video/Source",
+        "node.name": "example-screen-cast",
+        "application.name": "example-portal-backend",
+        "object.id": 52,
+        "object.serial": 91,
+        "stream.is-live": true
+      },
+      "params": {
+        "EnumFormat": [
+          {
+            "mediaType": "video",
+            "mediaSubtype": "raw",
+            "format": "BGRx",
+            "size": { "width": 1920, "height": 1080 },
+            "framerate": { "num": 0, "denom": 1 },
+            "maxFramerate": { "num": 60, "denom": 1 }
+          }
+        ],
+        "Tag": [ ],
+        [ ],
+        [ ]
+      }
+    }
+  },
+  {
+    "id": 53,
+    "type": "PipeWire:Interface:Port",
+    "version": 3,
+    "permissions": [ "r", "w", "x", "m" ],
+    "info": {
+      "direction": "output",
+      "change-mask": [ "props", "params" ],
+      "props": {
+        "node.id": 52,
+        "port.id": 0,
+        "port.name": "capture_0",
+        "port.direction": "out",
+        "object.id": 53,
+        "object.serial": 92
+      }
+    }
+  },
+  {
+    "id": 61,
+    "type": "PipeWire:Interface:Node",
+    "version": 3,
+    "permissions": [ "r", "w", "x", "m" ],
+    "info": {
+      "max-input-ports": 65,
+      "max-output-ports": 0,
+      "change-mask": [ "input-ports", "output-ports", "state", "props", "params" ],
+      "n-input-ports": 2,
+      "n-output-ports": 0,
+      "state": "suspended",
+      "error": null,
+      "props": {
+        "media.class": "Audio/Sink",
+        "node.name": "example-output",
+        "node.latency-offset": -250,
+        "object.id": 61,
+        "object.serial": 104
+      }
+    }
+  }
+]

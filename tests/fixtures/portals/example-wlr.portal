@@ -1,0 +1,5 @@
+# A descriptor with a comment, spaces around the separator and two desktops.
+[portal]
+DBusName = org.freedesktop.impl.portal.desktop.wlr
+Interfaces=org.freedesktop.impl.portal.Screenshot;org.freedesktop.impl.portal.ScreenCast
+UseIn=wlroots;sway

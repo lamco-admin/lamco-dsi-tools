@@ -1,0 +1,151 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH dsisee-capture-observe 1  "lamco-dsi-tools 0.4.0" "User Commands"
+.SH NAME
+dsisee\-capture\-observe \- Record every capture session and frame event
+.SH SYNOPSIS
+\fBdsisee capture observe\fR [\fB\-d\fR|\fB\-\-duration\fR] [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-\-json\fR] [\fB\-o\fR|\fB\-\-output\fR] [\fB\-f\fR|\fB\-\-frames\fR] [\fB\-\-timeout\fR] [\fB\-\-junit\fR] [\fB\-\-route\fR] [\fB\-\-allow\-dialogs\fR] [\fB\-\-out\fR] [\fB\-\-dialog\-timeout\fR] [\fB\-\-source\-types\fR] [\fB\-\-cursor\-mode\fR] [\fB\-\-session\fR] [\fB\-\-persist\fR] [\fB\-\-restore\-token\fR] [\fB\-\-window\fR] [\fB\-\-cursor\fR] [\fB\-\-read\-markers\fR] [\fB\-\-memory\-buffers\fR] [\fB\-\-modifiers\fR] [\fB\-\-no\-dmabuf\-map\fR] [\fB\-\-soak\fR] [\fB\-\-soak\-cap\fR] [\fB\-\-soak\-progress\fR] [\fB\-\-until\-file\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+Record every capture session and frame event
+.SH OPTIONS
+.TP
+\fB\-d\fR, \fB\-\-duration\fR \fI<DURATION>\fR [default: 2]
+Maximum duration to observe (seconds)
+.TP
+\fB\-v\fR, \fB\-\-verbose\fR
+Enable verbose output
+.TP
+\fB\-\-json\fR
+Output JSON instead of human\-readable text
+.TP
+\fB\-o\fR, \fB\-\-output\fR \fI<OUTPUT>\fR
+Name of the output to capture, as `wl_output` names it (default: the first output)
+.TP
+\fB\-f\fR, \fB\-\-frames\fR \fI<FRAMES>\fR
+Stop after this many frames (default: 5, and no limit with \-\-soak)
+.TP
+\fB\-\-timeout\fR \fI<TIMEOUT>\fR [default: 30]
+Limit on the command\*(Aqs working time in seconds, not counting a wait for a permission dialog or a \-\-duration window (0 = no limit)
+.TP
+\fB\-\-junit\fR \fI<JUNIT>\fR
+Write a JUnit XML test report after execution
+.TP
+\fB\-\-route\fR \fI<ROUTE>\fR [default: auto]
+The capture route to use
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+auto: The route that is there: A Wayland capture protocol the compositor advertises, or the portal with \-\-allow\-dialogs
+.IP \(bu 2
+ext\-image\-copy: ext\-image\-copy\-capture\-v1
+.IP \(bu 2
+wlr\-screencopy: wlr\-screencopy
+.IP \(bu 2
+portal: The portal\*(Aqs screen cast and its stream, which shows a permission dialog
+.RE
+.TP
+\fB\-\-allow\-dialogs\fR
+Let \-\-route auto take the portal route, which shows a permission dialog
+.TP
+\fB\-\-out\fR \fI<FILE>\fR
+Also write the command\*(Aqs capture, as JSON, to this file
+.TP
+\fB\-\-dialog\-timeout\fR \fI<DIALOG_TIMEOUT>\fR [default: 120]
+Longest wait for the permission dialog to be answered, in seconds (0 = no limit)
+.TP
+\fB\-\-source\-types\fR \fI<SOURCE_TYPES>\fR [default: monitor]
+Portal route: The kinds of source the dialog may offer, separated by commas; `virtual` asks the desktop for a virtual monitor
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+monitor: A whole monitor
+.IP \(bu 2
+window: One window
+.IP \(bu 2
+virtual: A virtual monitor the compositor creates for the cast
+.RE
+.TP
+\fB\-\-cursor\-mode\fR \fI<CURSOR_MODE>\fR [default: embedded]
+Portal route: How the cursor appears in the stream
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+hidden: Not in the stream at all
+.IP \(bu 2
+embedded: Drawn into the frames
+.IP \(bu 2
+metadata: Sent beside the frames, as metadata
+.RE
+.TP
+\fB\-\-session\fR \fI<KIND>\fR [default: screen\-cast]
+Portal route: The kind of session the streams are asked for on
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+screen\-cast: A screen cast session: Streams and nothing else
+.IP \(bu 2
+remote\-desktop: One remote desktop session with the keyboard and the pointer selected and the sources selected on it, as a remote desktop server opens
+.RE
+.TP
+\fB\-\-persist\fR \fI<MODE>\fR [default: none]
+Portal session: Ask the portal to keep the permission, which has it issue a restore token (needs \-\-restore\-token)
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+none: Not at all: The session is opened the way a first\-time caller opens it
+.IP \(bu 2
+transient: For as long as the program that asked is running
+.IP \(bu 2
+permanent: Until a person revokes it
+.RE
+.TP
+\fB\-\-restore\-token\fR \fI<FILE>\fR
+Portal session: The file a restore token is read from and sent when it holds one, and a token the portal issues is written to (mode 0600)
+.TP
+\fB\-\-window\fR [\fI<APP\-ID|TITLE|IDENTIFIER>\fR]
+ext\-image\-copy\-capture: Capture a window in the place of an output, the one whose app id, title or identifier this is; with no value, the window of `dsido screen animate`
+.TP
+\fB\-\-cursor\fR
+ext\-image\-copy\-capture: Also capture the cursor\*(Aqs own session over the source, which gives where the cursor is, its hotspot, when it enters and leaves, and the frames of its image
+.TP
+\fB\-\-read\-markers\fR
+Read each buffer\*(Aqs pixels and look for a screen marker; only its counter, place and a confidence are stored
+.TP
+\fB\-\-memory\-buffers\fR
+Portal route: Ask for memory buffers and no DMA\-BUF, which are the buffers \-\-read\-markers can read
+.TP
+\fB\-\-modifiers\fR \fI<auto|linear|all|LIST>\fR [default: auto]
+Portal route: The DRM format modifiers to offer with the DMA\-BUF formats, which is auto (the implicit and the linear one), linear, all (every one the stream\*(Aqs node lists), or a list such as 0x100000000000009,0
+.TP
+\fB\-\-no\-dmabuf\-map\fR
+Portal route, with \-\-read\-markers: Map no DMA\-BUF in the instrument\*(Aqs helper, so that one is read only where the stream\*(Aqs client library mapped it
+.TP
+\fB\-\-soak\fR \fI<DURATION>\fR
+Record for this long (as 90s, 30m or 2h) in the place of \-\-duration, and write the capture to \-\-out as a stream while the run goes
+.TP
+\fB\-\-soak\-cap\fR \fI<SIZE>\fR [default: 4G]
+With \-\-soak: End the run when its file reaches this size (as 500M or 4G; 0 for no cap)
+.TP
+\fB\-\-soak\-progress\fR \fI<DURATION>\fR [default: 60s]
+With \-\-soak: Say on standard error how far the run is, this often (0 for never)
+.TP
+\fB\-\-until\-file\fR \fI<PATH>\fR
+End the capture when a file appears at this path, which is how it is ended together with what it runs beside: `dsido screen animate ...; touch <path>`
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)

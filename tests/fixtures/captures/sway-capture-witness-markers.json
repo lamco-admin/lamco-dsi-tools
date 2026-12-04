@@ -1,0 +1,2408 @@
+{
+  "schema_version": "v1",
+  "tool": "dsisee",
+  "tool_version": "0.1.0",
+  "timestamp": "2026-11-27T14:37:02.776309120+00:00",
+  "host": "example-sway",
+  "clock": {
+    "machine_id": "6d1f0a9c3e5b47d2a8c4e7f1b2d3a495",
+    "boot_id": "0c7a1e52-93b4-4d6f-8a21-5e9b7c3d1f04"
+  },
+  "window": {
+    "start": {
+      "clock": "instrument_arrival",
+      "value_ns": 8001000000000,
+      "role": "capture_start"
+    },
+    "end": {
+      "clock": "instrument_arrival",
+      "value_ns": 8003092005000,
+      "role": "capture_end"
+    },
+    "spans_two_clocks": false,
+    "uncertainty_ns": null
+  },
+  "instrument": {
+    "process_cpu_ns": 18400000,
+    "pixel_reading": {
+      "on": true,
+      "buffers_searched": 5,
+      "buffers_not_read": 0,
+      "bytes_copied": 16358400,
+      "read_ns": 3300000
+    }
+  },
+  "environment": {
+    "wayland_display": "wayland-1",
+    "xdg_runtime_dir": "/run/user/1000",
+    "present": [
+      "wayland_socket",
+      "session_bus",
+      "system_bus",
+      "pw_dump",
+      "pw_profiler"
+    ]
+  },
+  "dissectors": [
+    {
+      "mechanism_id": "wlr-screencopy",
+      "finding_prefix": "capture.wlr_screencopy",
+      "function": "capture",
+      "transport": "wayland",
+      "observability": "first-party",
+      "gates": {
+        "permission_dialog": false,
+        "needs_privilege": false,
+        "side_effects": false
+      },
+      "status": "ran",
+      "record_count": 48,
+      "detail": null,
+      "took": {
+        "start": {
+          "clock": "instrument_arrival",
+          "value_ns": 8001000040000,
+          "role": "dissector_start"
+        },
+        "end": {
+          "clock": "instrument_arrival",
+          "value_ns": 8003091980000,
+          "role": "dissector_end"
+        },
+        "spans_two_clocks": false,
+        "uncertainty_ns": null
+      }
+    }
+  ],
+  "records": [
+    {
+      "mechanism_id": "wlr-screencopy",
+      "finding_prefix": "capture.wlr_screencopy",
+      "member": "wl_output.name",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8001000740000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8001000740000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "output",
+        "id": 42,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "name",
+            {
+              "str": "DP-1"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wlr-screencopy",
+      "finding_prefix": "capture.wlr_screencopy",
+      "member": "wl_output.description",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8001000741000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8001000741000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "output",
+        "id": 42,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "description",
+            {
+              "str": "Example Display 27 (DP-1)"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wlr-screencopy",
+      "finding_prefix": "capture.wlr_screencopy",
+      "member": "pixel_reading",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8001000741000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8001000771000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "on",
+            {
+              "bool": true
+            }
+          ],
+          [
+            "looks_for",
+            {
+              "str": "a screen marker in each buffer"
+            }
+          ],
+          [
+            "keeps",
+            {
+              "str": "the counter decoded, the emitter, where the marker was found and a confidence; no pixel"
+            }
+          ],
+          [
+            "memory",
+            {
+              "str": "the instrument's own wl_shm pool, read through the file behind it"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wlr-screencopy",
+      "finding_prefix": "capture.wlr_screencopy",
+      "member": "capture_output",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8001000881000,
+          "role": "requested"
+        }
+      ],
+      "instrument_arrival_ns": 8001000881000,
+      "batch_ref": 0,
+      "correlation": {
+        "id": 0
+      },
+      "resource": {
+        "kind": "frame",
+        "id": 0,
+        "phase": "created"
+      },
+      "payload": {
+        "map": [
+          [
+            "output_global",
+            {
+              "u32": 42
+            }
+          ],
+          [
+            "output_name",
+            {
+              "str": "DP-1"
+            }
+          ],
+          [
+            "overlay_cursor",
+            {
+              "bool": false
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wlr-screencopy",
+      "finding_prefix": "capture.wlr_screencopy",
+      "member": "buffer",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8001001191000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8001001191000,
+      "batch_ref": 0,
+      "correlation": {
+        "id": 0
+      },
+      "resource": {
+        "kind": "frame",
+        "id": 0,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "format",
+            {
+              "str": "Xrgb8888"
+            }
+          ],
+          [
+            "width",
+            {
+              "u32": 2560
+            }
+          ],
+          [
+            "height",
+            {
+              "u32": 1440
+            }
+          ],
+          [
+            "stride",
+            {
+              "u32": 10240
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wlr-screencopy",
+      "finding_prefix": "capture.wlr_screencopy",
+      "member": "linux_dmabuf",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8001001192000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8001001192000,
+      "batch_ref": 0,
+      "correlation": {
+        "id": 0
+      },
+      "resource": {
+        "kind": "frame",
+        "id": 0,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "fourcc",
+            {
+              "u32": 875713112
+            }
+          ],
+          [
+            "width",
+            {
+              "u32": 2560
+            }
+          ],
+          [
+            "height",
+            {
+              "u32": 1440
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wlr-screencopy",
+      "finding_prefix": "capture.wlr_screencopy",
+      "member": "buffer_done",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8001001193000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8001001193000,
+      "batch_ref": 0,
+      "correlation": {
+        "id": 0
+      },
+      "resource": {
+        "kind": "frame",
+        "id": 0,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": []
+      }
+    },
+    {
+      "mechanism_id": "wlr-screencopy",
+      "finding_prefix": "capture.wlr_screencopy",
+      "member": "create_buffer",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8001003493000,
+          "role": "requested"
+        }
+      ],
+      "instrument_arrival_ns": 8001003493000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "width",
+            {
+              "u32": 2560
+            }
+          ],
+          [
+            "height",
+            {
+              "u32": 1440
+            }
+          ],
+          [
+            "stride",
+            {
+              "u32": 10240
+            }
+          ],
+          [
+            "format",
+            {
+              "str": "Xrgb8888"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wlr-screencopy",
+      "finding_prefix": "capture.wlr_screencopy",
+      "member": "copy",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8001003533000,
+          "role": "requested"
+        }
+      ],
+      "instrument_arrival_ns": 8001003533000,
+      "batch_ref": 0,
+      "correlation": {
+        "id": 0
+      },
+      "resource": {
+        "kind": "frame",
+        "id": 0,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": []
+      }
+    },
+    {
+      "mechanism_id": "wlr-screencopy",
+      "finding_prefix": "capture.wlr_screencopy",
+      "member": "flags",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8001018995000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8001018995000,
+      "batch_ref": 0,
+      "correlation": {
+        "id": 0
+      },
+      "resource": {
+        "kind": "frame",
+        "id": 0,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "flags",
+            {
+              "str": "Value(Flags(0x0))"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wlr-screencopy",
+      "finding_prefix": "capture.wlr_screencopy",
+      "member": "ready",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8001019000000,
+          "role": "observed"
+        },
+        {
+          "clock": "compositor_monotonic",
+          "value_ns": 8001016200000,
+          "role": "presentation"
+        }
+      ],
+      "instrument_arrival_ns": 8001019000000,
+      "batch_ref": 0,
+      "correlation": {
+        "id": 0
+      },
+      "resource": {
+        "kind": "frame",
+        "id": 0,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "tv_sec_hi",
+            {
+              "u32": 0
+            }
+          ],
+          [
+            "tv_sec_lo",
+            {
+              "u32": 8001
+            }
+          ],
+          [
+            "tv_nsec",
+            {
+              "u32": 16200000
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wlr-screencopy",
+      "finding_prefix": "capture.wlr_screencopy",
+      "member": "marker_read",
+      "kind": "derived",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8001019060000,
+          "role": "read_started"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8001020960000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8001020960000,
+      "batch_ref": 0,
+      "correlation": null,
+      "resource": {
+        "kind": "frame",
+        "id": 0,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "outcome",
+            {
+              "str": "decoded"
+            }
+          ],
+          [
+            "counter",
+            {
+              "u32": 0
+            }
+          ],
+          [
+            "emitter",
+            {
+              "str": "witness"
+            }
+          ],
+          [
+            "found_at",
+            {
+              "map": [
+                [
+                  "x",
+                  {
+                    "u32": 24
+                  }
+                ],
+                [
+                  "y",
+                  {
+                    "u32": 24
+                  }
+                ],
+                [
+                  "width",
+                  {
+                    "u32": 168
+                  }
+                ],
+                [
+                  "height",
+                  {
+                    "u32": 168
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "confidence",
+            {
+              "f64": 1.0
+            }
+          ],
+          [
+            "orientation",
+            {
+              "str": "as_stored"
+            }
+          ],
+          [
+            "memory",
+            {
+              "str": "the instrument's own wl_shm pool, read through the file behind it"
+            }
+          ],
+          [
+            "pixel_format",
+            {
+              "str": "Xrgb8888"
+            }
+          ],
+          [
+            "bytes_copied",
+            {
+              "u64": 14745600
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wlr-screencopy",
+      "finding_prefix": "capture.wlr_screencopy",
+      "member": "capture_output",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8001021070000,
+          "role": "requested"
+        }
+      ],
+      "instrument_arrival_ns": 8001021070000,
+      "batch_ref": 1,
+      "correlation": {
+        "id": 1
+      },
+      "resource": {
+        "kind": "frame",
+        "id": 1,
+        "phase": "created"
+      },
+      "payload": {
+        "map": [
+          [
+            "output_global",
+            {
+              "u32": 42
+            }
+          ],
+          [
+            "output_name",
+            {
+              "str": "DP-1"
+            }
+          ],
+          [
+            "overlay_cursor",
+            {
+              "bool": false
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wlr-screencopy",
+      "finding_prefix": "capture.wlr_screencopy",
+      "member": "buffer",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8001021380000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8001021380000,
+      "batch_ref": 1,
+      "correlation": {
+        "id": 1
+      },
+      "resource": {
+        "kind": "frame",
+        "id": 1,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "format",
+            {
+              "str": "Xrgb8888"
+            }
+          ],
+          [
+            "width",
+            {
+              "u32": 2560
+            }
+          ],
+          [
+            "height",
+            {
+              "u32": 1440
+            }
+          ],
+          [
+            "stride",
+            {
+              "u32": 10240
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wlr-screencopy",
+      "finding_prefix": "capture.wlr_screencopy",
+      "member": "linux_dmabuf",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8001021381000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8001021381000,
+      "batch_ref": 1,
+      "correlation": {
+        "id": 1
+      },
+      "resource": {
+        "kind": "frame",
+        "id": 1,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "fourcc",
+            {
+              "u32": 875713112
+            }
+          ],
+          [
+            "width",
+            {
+              "u32": 2560
+            }
+          ],
+          [
+            "height",
+            {
+              "u32": 1440
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wlr-screencopy",
+      "finding_prefix": "capture.wlr_screencopy",
+      "member": "buffer_done",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8001021382000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8001021382000,
+      "batch_ref": 1,
+      "correlation": {
+        "id": 1
+      },
+      "resource": {
+        "kind": "frame",
+        "id": 1,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": []
+      }
+    },
+    {
+      "mechanism_id": "wlr-screencopy",
+      "finding_prefix": "capture.wlr_screencopy",
+      "member": "copy_with_damage",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8001021422000,
+          "role": "requested"
+        }
+      ],
+      "instrument_arrival_ns": 8001021422000,
+      "batch_ref": 1,
+      "correlation": {
+        "id": 1
+      },
+      "resource": {
+        "kind": "frame",
+        "id": 1,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": []
+      }
+    },
+    {
+      "mechanism_id": "wlr-screencopy",
+      "finding_prefix": "capture.wlr_screencopy",
+      "member": "flags",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003055145000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8003055145000,
+      "batch_ref": 1,
+      "correlation": {
+        "id": 1
+      },
+      "resource": {
+        "kind": "frame",
+        "id": 1,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "flags",
+            {
+              "str": "Value(Flags(0x0))"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wlr-screencopy",
+      "finding_prefix": "capture.wlr_screencopy",
+      "member": "damage",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003055147000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8003055147000,
+      "batch_ref": 1,
+      "correlation": {
+        "id": 1
+      },
+      "resource": {
+        "kind": "frame",
+        "id": 1,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "x",
+            {
+              "u32": 0
+            }
+          ],
+          [
+            "y",
+            {
+              "u32": 0
+            }
+          ],
+          [
+            "width",
+            {
+              "u32": 216
+            }
+          ],
+          [
+            "height",
+            {
+              "u32": 216
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wlr-screencopy",
+      "finding_prefix": "capture.wlr_screencopy",
+      "member": "ready",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003055150000,
+          "role": "observed"
+        },
+        {
+          "clock": "compositor_monotonic",
+          "value_ns": 8003052650000,
+          "role": "presentation"
+        }
+      ],
+      "instrument_arrival_ns": 8003055150000,
+      "batch_ref": 1,
+      "correlation": {
+        "id": 1
+      },
+      "resource": {
+        "kind": "frame",
+        "id": 1,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "tv_sec_hi",
+            {
+              "u32": 0
+            }
+          ],
+          [
+            "tv_sec_lo",
+            {
+              "u32": 8003
+            }
+          ],
+          [
+            "tv_nsec",
+            {
+              "u32": 52650000
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wlr-screencopy",
+      "finding_prefix": "capture.wlr_screencopy",
+      "member": "marker_read",
+      "kind": "derived",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003055210000,
+          "role": "read_started"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003055560000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8003055560000,
+      "batch_ref": 1,
+      "correlation": null,
+      "resource": {
+        "kind": "frame",
+        "id": 1,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "outcome",
+            {
+              "str": "decoded"
+            }
+          ],
+          [
+            "counter",
+            {
+              "u32": 1
+            }
+          ],
+          [
+            "emitter",
+            {
+              "str": "witness"
+            }
+          ],
+          [
+            "found_at",
+            {
+              "map": [
+                [
+                  "x",
+                  {
+                    "u32": 24
+                  }
+                ],
+                [
+                  "y",
+                  {
+                    "u32": 24
+                  }
+                ],
+                [
+                  "width",
+                  {
+                    "u32": 168
+                  }
+                ],
+                [
+                  "height",
+                  {
+                    "u32": 168
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "confidence",
+            {
+              "f64": 1.0
+            }
+          ],
+          [
+            "orientation",
+            {
+              "str": "as_stored"
+            }
+          ],
+          [
+            "memory",
+            {
+              "str": "the instrument's own wl_shm pool, read through the file behind it"
+            }
+          ],
+          [
+            "pixel_format",
+            {
+              "str": "Xrgb8888"
+            }
+          ],
+          [
+            "bytes_copied",
+            {
+              "u64": 403200
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wlr-screencopy",
+      "finding_prefix": "capture.wlr_screencopy",
+      "member": "capture_output",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003055670000,
+          "role": "requested"
+        }
+      ],
+      "instrument_arrival_ns": 8003055670000,
+      "batch_ref": 2,
+      "correlation": {
+        "id": 2
+      },
+      "resource": {
+        "kind": "frame",
+        "id": 2,
+        "phase": "created"
+      },
+      "payload": {
+        "map": [
+          [
+            "output_global",
+            {
+              "u32": 42
+            }
+          ],
+          [
+            "output_name",
+            {
+              "str": "DP-1"
+            }
+          ],
+          [
+            "overlay_cursor",
+            {
+              "bool": false
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wlr-screencopy",
+      "finding_prefix": "capture.wlr_screencopy",
+      "member": "buffer",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003055980000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8003055980000,
+      "batch_ref": 2,
+      "correlation": {
+        "id": 2
+      },
+      "resource": {
+        "kind": "frame",
+        "id": 2,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "format",
+            {
+              "str": "Xrgb8888"
+            }
+          ],
+          [
+            "width",
+            {
+              "u32": 2560
+            }
+          ],
+          [
+            "height",
+            {
+              "u32": 1440
+            }
+          ],
+          [
+            "stride",
+            {
+              "u32": 10240
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wlr-screencopy",
+      "finding_prefix": "capture.wlr_screencopy",
+      "member": "linux_dmabuf",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003055981000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8003055981000,
+      "batch_ref": 2,
+      "correlation": {
+        "id": 2
+      },
+      "resource": {
+        "kind": "frame",
+        "id": 2,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "fourcc",
+            {
+              "u32": 875713112
+            }
+          ],
+          [
+            "width",
+            {
+              "u32": 2560
+            }
+          ],
+          [
+            "height",
+            {
+              "u32": 1440
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wlr-screencopy",
+      "finding_prefix": "capture.wlr_screencopy",
+      "member": "buffer_done",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003055982000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8003055982000,
+      "batch_ref": 2,
+      "correlation": {
+        "id": 2
+      },
+      "resource": {
+        "kind": "frame",
+        "id": 2,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": []
+      }
+    },
+    {
+      "mechanism_id": "wlr-screencopy",
+      "finding_prefix": "capture.wlr_screencopy",
+      "member": "copy_with_damage",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003056022000,
+          "role": "requested"
+        }
+      ],
+      "instrument_arrival_ns": 8003056022000,
+      "batch_ref": 2,
+      "correlation": {
+        "id": 2
+      },
+      "resource": {
+        "kind": "frame",
+        "id": 2,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": []
+      }
+    },
+    {
+      "mechanism_id": "wlr-screencopy",
+      "finding_prefix": "capture.wlr_screencopy",
+      "member": "flags",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003067275000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8003067275000,
+      "batch_ref": 2,
+      "correlation": {
+        "id": 2
+      },
+      "resource": {
+        "kind": "frame",
+        "id": 2,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "flags",
+            {
+              "str": "Value(Flags(0x0))"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wlr-screencopy",
+      "finding_prefix": "capture.wlr_screencopy",
+      "member": "damage",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003067277000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8003067277000,
+      "batch_ref": 2,
+      "correlation": {
+        "id": 2
+      },
+      "resource": {
+        "kind": "frame",
+        "id": 2,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "x",
+            {
+              "u32": 0
+            }
+          ],
+          [
+            "y",
+            {
+              "u32": 0
+            }
+          ],
+          [
+            "width",
+            {
+              "u32": 216
+            }
+          ],
+          [
+            "height",
+            {
+              "u32": 216
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wlr-screencopy",
+      "finding_prefix": "capture.wlr_screencopy",
+      "member": "ready",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003067280000,
+          "role": "observed"
+        },
+        {
+          "clock": "compositor_monotonic",
+          "value_ns": 8003064680000,
+          "role": "presentation"
+        }
+      ],
+      "instrument_arrival_ns": 8003067280000,
+      "batch_ref": 2,
+      "correlation": {
+        "id": 2
+      },
+      "resource": {
+        "kind": "frame",
+        "id": 2,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "tv_sec_hi",
+            {
+              "u32": 0
+            }
+          ],
+          [
+            "tv_sec_lo",
+            {
+              "u32": 8003
+            }
+          ],
+          [
+            "tv_nsec",
+            {
+              "u32": 64680000
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wlr-screencopy",
+      "finding_prefix": "capture.wlr_screencopy",
+      "member": "marker_read",
+      "kind": "derived",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003067340000,
+          "role": "read_started"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003067690000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8003067690000,
+      "batch_ref": 2,
+      "correlation": null,
+      "resource": {
+        "kind": "frame",
+        "id": 2,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "outcome",
+            {
+              "str": "decoded"
+            }
+          ],
+          [
+            "counter",
+            {
+              "u32": 2
+            }
+          ],
+          [
+            "emitter",
+            {
+              "str": "witness"
+            }
+          ],
+          [
+            "found_at",
+            {
+              "map": [
+                [
+                  "x",
+                  {
+                    "u32": 24
+                  }
+                ],
+                [
+                  "y",
+                  {
+                    "u32": 24
+                  }
+                ],
+                [
+                  "width",
+                  {
+                    "u32": 168
+                  }
+                ],
+                [
+                  "height",
+                  {
+                    "u32": 168
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "confidence",
+            {
+              "f64": 1.0
+            }
+          ],
+          [
+            "orientation",
+            {
+              "str": "as_stored"
+            }
+          ],
+          [
+            "memory",
+            {
+              "str": "the instrument's own wl_shm pool, read through the file behind it"
+            }
+          ],
+          [
+            "pixel_format",
+            {
+              "str": "Xrgb8888"
+            }
+          ],
+          [
+            "bytes_copied",
+            {
+              "u64": 403200
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wlr-screencopy",
+      "finding_prefix": "capture.wlr_screencopy",
+      "member": "capture_output",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003067800000,
+          "role": "requested"
+        }
+      ],
+      "instrument_arrival_ns": 8003067800000,
+      "batch_ref": 3,
+      "correlation": {
+        "id": 3
+      },
+      "resource": {
+        "kind": "frame",
+        "id": 3,
+        "phase": "created"
+      },
+      "payload": {
+        "map": [
+          [
+            "output_global",
+            {
+              "u32": 42
+            }
+          ],
+          [
+            "output_name",
+            {
+              "str": "DP-1"
+            }
+          ],
+          [
+            "overlay_cursor",
+            {
+              "bool": false
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wlr-screencopy",
+      "finding_prefix": "capture.wlr_screencopy",
+      "member": "buffer",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003068110000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8003068110000,
+      "batch_ref": 3,
+      "correlation": {
+        "id": 3
+      },
+      "resource": {
+        "kind": "frame",
+        "id": 3,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "format",
+            {
+              "str": "Xrgb8888"
+            }
+          ],
+          [
+            "width",
+            {
+              "u32": 2560
+            }
+          ],
+          [
+            "height",
+            {
+              "u32": 1440
+            }
+          ],
+          [
+            "stride",
+            {
+              "u32": 10240
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wlr-screencopy",
+      "finding_prefix": "capture.wlr_screencopy",
+      "member": "linux_dmabuf",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003068111000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8003068111000,
+      "batch_ref": 3,
+      "correlation": {
+        "id": 3
+      },
+      "resource": {
+        "kind": "frame",
+        "id": 3,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "fourcc",
+            {
+              "u32": 875713112
+            }
+          ],
+          [
+            "width",
+            {
+              "u32": 2560
+            }
+          ],
+          [
+            "height",
+            {
+              "u32": 1440
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wlr-screencopy",
+      "finding_prefix": "capture.wlr_screencopy",
+      "member": "buffer_done",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003068112000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8003068112000,
+      "batch_ref": 3,
+      "correlation": {
+        "id": 3
+      },
+      "resource": {
+        "kind": "frame",
+        "id": 3,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": []
+      }
+    },
+    {
+      "mechanism_id": "wlr-screencopy",
+      "finding_prefix": "capture.wlr_screencopy",
+      "member": "copy_with_damage",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003068152000,
+          "role": "requested"
+        }
+      ],
+      "instrument_arrival_ns": 8003068152000,
+      "batch_ref": 3,
+      "correlation": {
+        "id": 3
+      },
+      "resource": {
+        "kind": "frame",
+        "id": 3,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": []
+      }
+    },
+    {
+      "mechanism_id": "wlr-screencopy",
+      "finding_prefix": "capture.wlr_screencopy",
+      "member": "flags",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003079405000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8003079405000,
+      "batch_ref": 3,
+      "correlation": {
+        "id": 3
+      },
+      "resource": {
+        "kind": "frame",
+        "id": 3,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "flags",
+            {
+              "str": "Value(Flags(0x0))"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wlr-screencopy",
+      "finding_prefix": "capture.wlr_screencopy",
+      "member": "damage",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003079407000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8003079407000,
+      "batch_ref": 3,
+      "correlation": {
+        "id": 3
+      },
+      "resource": {
+        "kind": "frame",
+        "id": 3,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "x",
+            {
+              "u32": 0
+            }
+          ],
+          [
+            "y",
+            {
+              "u32": 0
+            }
+          ],
+          [
+            "width",
+            {
+              "u32": 216
+            }
+          ],
+          [
+            "height",
+            {
+              "u32": 216
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wlr-screencopy",
+      "finding_prefix": "capture.wlr_screencopy",
+      "member": "ready",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003079410000,
+          "role": "observed"
+        },
+        {
+          "clock": "compositor_monotonic",
+          "value_ns": 8003076710000,
+          "role": "presentation"
+        }
+      ],
+      "instrument_arrival_ns": 8003079410000,
+      "batch_ref": 3,
+      "correlation": {
+        "id": 3
+      },
+      "resource": {
+        "kind": "frame",
+        "id": 3,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "tv_sec_hi",
+            {
+              "u32": 0
+            }
+          ],
+          [
+            "tv_sec_lo",
+            {
+              "u32": 8003
+            }
+          ],
+          [
+            "tv_nsec",
+            {
+              "u32": 76710000
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wlr-screencopy",
+      "finding_prefix": "capture.wlr_screencopy",
+      "member": "marker_read",
+      "kind": "derived",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003079470000,
+          "role": "read_started"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003079820000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8003079820000,
+      "batch_ref": 3,
+      "correlation": null,
+      "resource": {
+        "kind": "frame",
+        "id": 3,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "outcome",
+            {
+              "str": "decoded"
+            }
+          ],
+          [
+            "counter",
+            {
+              "u32": 3
+            }
+          ],
+          [
+            "emitter",
+            {
+              "str": "witness"
+            }
+          ],
+          [
+            "found_at",
+            {
+              "map": [
+                [
+                  "x",
+                  {
+                    "u32": 24
+                  }
+                ],
+                [
+                  "y",
+                  {
+                    "u32": 24
+                  }
+                ],
+                [
+                  "width",
+                  {
+                    "u32": 168
+                  }
+                ],
+                [
+                  "height",
+                  {
+                    "u32": 168
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "confidence",
+            {
+              "f64": 1.0
+            }
+          ],
+          [
+            "orientation",
+            {
+              "str": "as_stored"
+            }
+          ],
+          [
+            "memory",
+            {
+              "str": "the instrument's own wl_shm pool, read through the file behind it"
+            }
+          ],
+          [
+            "pixel_format",
+            {
+              "str": "Xrgb8888"
+            }
+          ],
+          [
+            "bytes_copied",
+            {
+              "u64": 403200
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wlr-screencopy",
+      "finding_prefix": "capture.wlr_screencopy",
+      "member": "capture_output",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003079930000,
+          "role": "requested"
+        }
+      ],
+      "instrument_arrival_ns": 8003079930000,
+      "batch_ref": 4,
+      "correlation": {
+        "id": 4
+      },
+      "resource": {
+        "kind": "frame",
+        "id": 4,
+        "phase": "created"
+      },
+      "payload": {
+        "map": [
+          [
+            "output_global",
+            {
+              "u32": 42
+            }
+          ],
+          [
+            "output_name",
+            {
+              "str": "DP-1"
+            }
+          ],
+          [
+            "overlay_cursor",
+            {
+              "bool": false
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wlr-screencopy",
+      "finding_prefix": "capture.wlr_screencopy",
+      "member": "buffer",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003080240000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8003080240000,
+      "batch_ref": 4,
+      "correlation": {
+        "id": 4
+      },
+      "resource": {
+        "kind": "frame",
+        "id": 4,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "format",
+            {
+              "str": "Xrgb8888"
+            }
+          ],
+          [
+            "width",
+            {
+              "u32": 2560
+            }
+          ],
+          [
+            "height",
+            {
+              "u32": 1440
+            }
+          ],
+          [
+            "stride",
+            {
+              "u32": 10240
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wlr-screencopy",
+      "finding_prefix": "capture.wlr_screencopy",
+      "member": "linux_dmabuf",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003080241000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8003080241000,
+      "batch_ref": 4,
+      "correlation": {
+        "id": 4
+      },
+      "resource": {
+        "kind": "frame",
+        "id": 4,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "fourcc",
+            {
+              "u32": 875713112
+            }
+          ],
+          [
+            "width",
+            {
+              "u32": 2560
+            }
+          ],
+          [
+            "height",
+            {
+              "u32": 1440
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wlr-screencopy",
+      "finding_prefix": "capture.wlr_screencopy",
+      "member": "buffer_done",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003080242000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8003080242000,
+      "batch_ref": 4,
+      "correlation": {
+        "id": 4
+      },
+      "resource": {
+        "kind": "frame",
+        "id": 4,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": []
+      }
+    },
+    {
+      "mechanism_id": "wlr-screencopy",
+      "finding_prefix": "capture.wlr_screencopy",
+      "member": "copy_with_damage",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003080282000,
+          "role": "requested"
+        }
+      ],
+      "instrument_arrival_ns": 8003080282000,
+      "batch_ref": 4,
+      "correlation": {
+        "id": 4
+      },
+      "resource": {
+        "kind": "frame",
+        "id": 4,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": []
+      }
+    },
+    {
+      "mechanism_id": "wlr-screencopy",
+      "finding_prefix": "capture.wlr_screencopy",
+      "member": "flags",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003091535000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8003091535000,
+      "batch_ref": 4,
+      "correlation": {
+        "id": 4
+      },
+      "resource": {
+        "kind": "frame",
+        "id": 4,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "flags",
+            {
+              "str": "Value(Flags(0x0))"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wlr-screencopy",
+      "finding_prefix": "capture.wlr_screencopy",
+      "member": "damage",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003091537000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8003091537000,
+      "batch_ref": 4,
+      "correlation": {
+        "id": 4
+      },
+      "resource": {
+        "kind": "frame",
+        "id": 4,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "x",
+            {
+              "u32": 0
+            }
+          ],
+          [
+            "y",
+            {
+              "u32": 0
+            }
+          ],
+          [
+            "width",
+            {
+              "u32": 216
+            }
+          ],
+          [
+            "height",
+            {
+              "u32": 216
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wlr-screencopy",
+      "finding_prefix": "capture.wlr_screencopy",
+      "member": "ready",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003091540000,
+          "role": "observed"
+        },
+        {
+          "clock": "compositor_monotonic",
+          "value_ns": 8003088740000,
+          "role": "presentation"
+        }
+      ],
+      "instrument_arrival_ns": 8003091540000,
+      "batch_ref": 4,
+      "correlation": {
+        "id": 4
+      },
+      "resource": {
+        "kind": "frame",
+        "id": 4,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "tv_sec_hi",
+            {
+              "u32": 0
+            }
+          ],
+          [
+            "tv_sec_lo",
+            {
+              "u32": 8003
+            }
+          ],
+          [
+            "tv_nsec",
+            {
+              "u32": 88740000
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "wlr-screencopy",
+      "finding_prefix": "capture.wlr_screencopy",
+      "member": "marker_read",
+      "kind": "derived",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003091600000,
+          "role": "read_started"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003091950000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8003091950000,
+      "batch_ref": 4,
+      "correlation": null,
+      "resource": {
+        "kind": "frame",
+        "id": 4,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "outcome",
+            {
+              "str": "decoded"
+            }
+          ],
+          [
+            "counter",
+            {
+              "u32": 4
+            }
+          ],
+          [
+            "emitter",
+            {
+              "str": "witness"
+            }
+          ],
+          [
+            "found_at",
+            {
+              "map": [
+                [
+                  "x",
+                  {
+                    "u32": 24
+                  }
+                ],
+                [
+                  "y",
+                  {
+                    "u32": 24
+                  }
+                ],
+                [
+                  "width",
+                  {
+                    "u32": 168
+                  }
+                ],
+                [
+                  "height",
+                  {
+                    "u32": 168
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "confidence",
+            {
+              "f64": 1.0
+            }
+          ],
+          [
+            "orientation",
+            {
+              "str": "as_stored"
+            }
+          ],
+          [
+            "memory",
+            {
+              "str": "the instrument's own wl_shm pool, read through the file behind it"
+            }
+          ],
+          [
+            "pixel_format",
+            {
+              "str": "Xrgb8888"
+            }
+          ],
+          [
+            "bytes_copied",
+            {
+              "u64": 403200
+            }
+          ]
+        ]
+      }
+    }
+  ]
+}

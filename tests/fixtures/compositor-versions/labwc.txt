@@ -1,0 +1,1 @@
+labwc 0.8.4 (+xwayland +nls +rsvg +libsfdo)

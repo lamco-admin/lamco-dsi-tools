@@ -1,0 +1,69 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH dsido-clipboard-set 1  "lamco-dsi-tools 0.4.0" "User Commands"
+.SH NAME
+dsido\-clipboard\-set \- Make marked content the selection, hold it, and record each read of it
+.SH SYNOPSIS
+\fBdsido clipboard set\fR [\fB\-\-primary\fR] [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-\-json\fR] [\fB\-\-size\fR] [\fB\-\-mime\fR] [\fB\-\-timeout\fR] [\fB\-\-hold\fR] [\fB\-\-junit\fR] [\fB\-\-keep\-content\fR] [\fB\-\-out\fR] [\fB\-\-route\fR] [\fB\-\-allow\-dialogs\fR] [\fB\-\-dialog\-timeout\fR] [\fB\-h\fR|\fB\-\-help\fR] [\fITEXT\fR] 
+.SH DESCRIPTION
+Make marked content the selection, hold it, and record each read of it
+.SH OPTIONS
+.TP
+\fB\-\-primary\fR
+Set the primary selection, which a middle click pastes, and not the clipboard
+.TP
+\fB\-v\fR, \fB\-\-verbose\fR
+Enable verbose output
+.TP
+\fB\-\-json\fR
+Output JSON instead of human\-readable text
+.TP
+\fB\-\-size\fR \fI<BYTES>\fR
+Make the content this many bytes long, by repeating it
+.TP
+\fB\-\-mime\fR \fI<TYPE>\fR
+A mime type to offer the content as; may be given more than once (default: the text types)
+.TP
+\fB\-\-timeout\fR \fI<TIMEOUT>\fR [default: 30]
+Limit on the command\*(Aqs working time in seconds, not counting a wait for a permission dialog or a \-\-duration window (0 = no limit)
+.TP
+\fB\-\-hold\fR \fI<SECONDS>\fR [default: 10]
+How long to hold the selection, in seconds
+.TP
+\fB\-\-junit\fR \fI<JUNIT>\fR
+Write a JUnit XML test report after execution
+.TP
+\fB\-\-keep\-content\fR \fI<BYTES>\fR [default: 0]
+Also store the first bytes of the content in the capture (default: none)
+.TP
+\fB\-\-out\fR \fI<FILE>\fR
+Also write the command\*(Aqs capture, as JSON, to this file
+.TP
+\fB\-\-route\fR \fI<ROUTE>\fR [default: auto]
+The clipboard route to use
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+auto: The route that is there: A data\-control protocol the compositor advertises, or the portal with \-\-allow\-dialogs
+.IP \(bu 2
+ext\-data\-control: ext\-data\-control\-v1
+.IP \(bu 2
+wlr\-data\-control: wlr\-data\-control\-unstable\-v1
+.IP \(bu 2
+portal: The portal\*(Aqs Clipboard interface, which shows a permission dialog
+.RE
+.TP
+\fB\-\-allow\-dialogs\fR
+Let \-\-route auto take the portal route, which shows a permission dialog
+.TP
+\fB\-\-dialog\-timeout\fR \fI<DIALOG_TIMEOUT>\fR [default: 120]
+Longest wait for the permission dialog to be answered, in seconds (0 = no limit)
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)
+.TP
+[\fITEXT\fR]
+The text to put on the clipboard (default: a marker this command makes up)

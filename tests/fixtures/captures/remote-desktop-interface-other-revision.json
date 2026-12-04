@@ -1,0 +1,926 @@
+{
+  "schema_version": "v1",
+  "tool": "dsisee",
+  "tool_version": "0.1.0",
+  "timestamp": "2026-11-25T13:48:02.207553919+00:00",
+  "host": "example-other",
+  "clock": {
+    "machine_id": "c4e6a8b0d2f41357a9c1e3b5d7f90b24",
+    "boot_id": "8b2e4f60-1c3d-4a5e-b7f9-0d2c4e6a8b13"
+  },
+  "window": {
+    "start": {
+      "clock": "instrument_arrival",
+      "value_ns": 5730000000000,
+      "role": "capture_start"
+    },
+    "end": {
+      "clock": "instrument_arrival",
+      "value_ns": 5730001585000,
+      "role": "capture_end"
+    },
+    "spans_two_clocks": false,
+    "uncertainty_ns": null
+  },
+  "instrument": {
+    "process_cpu_ns": 2900000
+  },
+  "environment": {
+    "wayland_display": "wayland-0",
+    "xdg_runtime_dir": "/run/user/1000",
+    "present": [
+      "wayland_socket",
+      "session_bus",
+      "system_bus"
+    ]
+  },
+  "dissectors": [
+    {
+      "mechanism_id": "remote-desktop-interface",
+      "finding_prefix": "session.remote_desktop_interface",
+      "function": "session",
+      "transport": "dbus",
+      "observability": "polled",
+      "gates": {
+        "permission_dialog": false,
+        "needs_privilege": false,
+        "side_effects": false
+      },
+      "status": "ran",
+      "record_count": 9,
+      "detail": null,
+      "took": {
+        "start": {
+          "clock": "instrument_arrival",
+          "value_ns": 5730000040000,
+          "role": "dissector_start"
+        },
+        "end": {
+          "clock": "instrument_arrival",
+          "value_ns": 5730001560000,
+          "role": "dissector_end"
+        },
+        "spans_two_clocks": false,
+        "uncertainty_ns": null
+      }
+    }
+  ],
+  "records": [
+    {
+      "mechanism_id": "remote-desktop-interface",
+      "finding_prefix": "session.remote_desktop_interface",
+      "member": "bus_name",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 5730000350000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 5730000350000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "bus",
+            {
+              "str": "session"
+            }
+          ],
+          [
+            "bus_name",
+            {
+              "str": "org.freedesktop.RemoteDesktop1"
+            }
+          ],
+          [
+            "named_by",
+            {
+              "str": "the implementations read on 2026-11-27"
+            }
+          ],
+          [
+            "has_owner",
+            {
+              "bool": true
+            }
+          ],
+          [
+            "owner",
+            {
+              "str": ":1.18"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "remote-desktop-interface",
+      "finding_prefix": "session.remote_desktop_interface",
+      "member": "object",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 5730000770000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 5730000770000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "bus_name",
+            {
+              "str": "org.freedesktop.RemoteDesktop1"
+            }
+          ],
+          [
+            "path",
+            {
+              "str": "/org/freedesktop/RemoteDesktop1"
+            }
+          ],
+          [
+            "interfaces",
+            {
+              "list": [
+                {
+                  "str": "org.freedesktop.DBus.Properties"
+                },
+                {
+                  "str": "org.freedesktop.DBus.Introspectable"
+                },
+                {
+                  "str": "org.freedesktop.RemoteDesktop1"
+                }
+              ]
+            }
+          ],
+          [
+            "children",
+            {
+              "list": []
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "remote-desktop-interface",
+      "finding_prefix": "session.remote_desktop_interface",
+      "member": "interface",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 5730000772000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 5730000772000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "bus_name",
+            {
+              "str": "org.freedesktop.RemoteDesktop1"
+            }
+          ],
+          [
+            "path",
+            {
+              "str": "/org/freedesktop/RemoteDesktop1"
+            }
+          ],
+          [
+            "interface",
+            {
+              "str": "org.freedesktop.DBus.Properties"
+            }
+          ],
+          [
+            "methods",
+            {
+              "list": [
+                {
+                  "map": [
+                    [
+                      "name",
+                      {
+                        "str": "Get"
+                      }
+                    ],
+                    [
+                      "args",
+                      {
+                        "list": [
+                          {
+                            "map": [
+                              [
+                                "name",
+                                {
+                                  "str": "interface_name"
+                                }
+                              ],
+                              [
+                                "type",
+                                {
+                                  "str": "s"
+                                }
+                              ],
+                              [
+                                "direction",
+                                {
+                                  "str": "in"
+                                }
+                              ]
+                            ]
+                          },
+                          {
+                            "map": [
+                              [
+                                "name",
+                                {
+                                  "str": "property_name"
+                                }
+                              ],
+                              [
+                                "type",
+                                {
+                                  "str": "s"
+                                }
+                              ],
+                              [
+                                "direction",
+                                {
+                                  "str": "in"
+                                }
+                              ]
+                            ]
+                          },
+                          {
+                            "map": [
+                              [
+                                "name",
+                                {
+                                  "str": "value"
+                                }
+                              ],
+                              [
+                                "type",
+                                {
+                                  "str": "v"
+                                }
+                              ],
+                              [
+                                "direction",
+                                {
+                                  "str": "out"
+                                }
+                              ]
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "map": [
+                    [
+                      "name",
+                      {
+                        "str": "GetAll"
+                      }
+                    ],
+                    [
+                      "args",
+                      {
+                        "list": [
+                          {
+                            "map": [
+                              [
+                                "name",
+                                {
+                                  "str": "interface_name"
+                                }
+                              ],
+                              [
+                                "type",
+                                {
+                                  "str": "s"
+                                }
+                              ],
+                              [
+                                "direction",
+                                {
+                                  "str": "in"
+                                }
+                              ]
+                            ]
+                          },
+                          {
+                            "map": [
+                              [
+                                "name",
+                                {
+                                  "str": "properties"
+                                }
+                              ],
+                              [
+                                "type",
+                                {
+                                  "str": "a{sv}"
+                                }
+                              ],
+                              [
+                                "direction",
+                                {
+                                  "str": "out"
+                                }
+                              ]
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  ]
+                }
+              ]
+            }
+          ],
+          [
+            "properties",
+            {
+              "list": []
+            }
+          ],
+          [
+            "signals",
+            {
+              "list": [
+                {
+                  "map": [
+                    [
+                      "name",
+                      {
+                        "str": "PropertiesChanged"
+                      }
+                    ],
+                    [
+                      "args",
+                      {
+                        "list": [
+                          {
+                            "map": [
+                              [
+                                "name",
+                                {
+                                  "str": "interface_name"
+                                }
+                              ],
+                              [
+                                "type",
+                                {
+                                  "str": "s"
+                                }
+                              ]
+                            ]
+                          },
+                          {
+                            "map": [
+                              [
+                                "name",
+                                {
+                                  "str": "changed_properties"
+                                }
+                              ],
+                              [
+                                "type",
+                                {
+                                  "str": "a{sv}"
+                                }
+                              ]
+                            ]
+                          },
+                          {
+                            "map": [
+                              [
+                                "name",
+                                {
+                                  "str": "invalidated_properties"
+                                }
+                              ],
+                              [
+                                "type",
+                                {
+                                  "str": "as"
+                                }
+                              ]
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "remote-desktop-interface",
+      "finding_prefix": "session.remote_desktop_interface",
+      "member": "interface",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 5730000774000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 5730000774000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "bus_name",
+            {
+              "str": "org.freedesktop.RemoteDesktop1"
+            }
+          ],
+          [
+            "path",
+            {
+              "str": "/org/freedesktop/RemoteDesktop1"
+            }
+          ],
+          [
+            "interface",
+            {
+              "str": "org.freedesktop.DBus.Introspectable"
+            }
+          ],
+          [
+            "methods",
+            {
+              "list": [
+                {
+                  "map": [
+                    [
+                      "name",
+                      {
+                        "str": "Introspect"
+                      }
+                    ],
+                    [
+                      "args",
+                      {
+                        "list": [
+                          {
+                            "map": [
+                              [
+                                "name",
+                                {
+                                  "str": "xml_data"
+                                }
+                              ],
+                              [
+                                "type",
+                                {
+                                  "str": "s"
+                                }
+                              ],
+                              [
+                                "direction",
+                                {
+                                  "str": "out"
+                                }
+                              ]
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  ]
+                }
+              ]
+            }
+          ],
+          [
+            "properties",
+            {
+              "list": []
+            }
+          ],
+          [
+            "signals",
+            {
+              "list": []
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "remote-desktop-interface",
+      "finding_prefix": "session.remote_desktop_interface",
+      "member": "interface",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 5730000776000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 5730000776000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "bus_name",
+            {
+              "str": "org.freedesktop.RemoteDesktop1"
+            }
+          ],
+          [
+            "path",
+            {
+              "str": "/org/freedesktop/RemoteDesktop1"
+            }
+          ],
+          [
+            "interface",
+            {
+              "str": "org.freedesktop.RemoteDesktop1"
+            }
+          ],
+          [
+            "methods",
+            {
+              "list": [
+                {
+                  "map": [
+                    [
+                      "name",
+                      {
+                        "str": "CreateSession"
+                      }
+                    ],
+                    [
+                      "args",
+                      {
+                        "list": [
+                          {
+                            "map": [
+                              [
+                                "name",
+                                {
+                                  "str": "options"
+                                }
+                              ],
+                              [
+                                "type",
+                                {
+                                  "str": "a{sv}"
+                                }
+                              ],
+                              [
+                                "direction",
+                                {
+                                  "str": "in"
+                                }
+                              ]
+                            ]
+                          },
+                          {
+                            "map": [
+                              [
+                                "name",
+                                {
+                                  "str": "session_options"
+                                }
+                              ],
+                              [
+                                "type",
+                                {
+                                  "str": "a{sv}"
+                                }
+                              ],
+                              [
+                                "direction",
+                                {
+                                  "str": "in"
+                                }
+                              ]
+                            ]
+                          },
+                          {
+                            "map": [
+                              [
+                                "name",
+                                {
+                                  "str": "path"
+                                }
+                              ],
+                              [
+                                "type",
+                                {
+                                  "str": "o"
+                                }
+                              ],
+                              [
+                                "direction",
+                                {
+                                  "str": "out"
+                                }
+                              ]
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  ]
+                }
+              ]
+            }
+          ],
+          [
+            "properties",
+            {
+              "list": [
+                {
+                  "map": [
+                    [
+                      "name",
+                      {
+                        "str": "AccessModes"
+                      }
+                    ],
+                    [
+                      "type",
+                      {
+                        "str": "au"
+                      }
+                    ],
+                    [
+                      "access",
+                      {
+                        "str": "read"
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "map": [
+                    [
+                      "name",
+                      {
+                        "str": "Version"
+                      }
+                    ],
+                    [
+                      "type",
+                      {
+                        "str": "u"
+                      }
+                    ],
+                    [
+                      "access",
+                      {
+                        "str": "read"
+                      }
+                    ]
+                  ]
+                }
+              ]
+            }
+          ],
+          [
+            "signals",
+            {
+              "list": []
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "remote-desktop-interface",
+      "finding_prefix": "session.remote_desktop_interface",
+      "member": "properties",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 5730001156000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 5730001156000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "bus_name",
+            {
+              "str": "org.freedesktop.RemoteDesktop1"
+            }
+          ],
+          [
+            "path",
+            {
+              "str": "/org/freedesktop/RemoteDesktop1"
+            }
+          ],
+          [
+            "interface",
+            {
+              "str": "org.freedesktop.RemoteDesktop1"
+            }
+          ],
+          [
+            "properties",
+            {
+              "map": [
+                [
+                  "AccessModes",
+                  {
+                    "list": [
+                      {
+                        "u32": 1
+                      }
+                    ]
+                  }
+                ],
+                [
+                  "Version",
+                  {
+                    "u32": 1
+                  }
+                ]
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "remote-desktop-interface",
+      "finding_prefix": "session.remote_desktop_interface",
+      "member": "bus_name",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 5730001466000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 5730001466000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "bus",
+            {
+              "str": "session"
+            }
+          ],
+          [
+            "bus_name",
+            {
+              "str": "org.freedesktop.RemoteDesktop"
+            }
+          ],
+          [
+            "named_by",
+            {
+              "str": "the text of the draft"
+            }
+          ],
+          [
+            "has_owner",
+            {
+              "bool": false
+            }
+          ],
+          [
+            "owner",
+            "null"
+          ],
+          [
+            "activatable",
+            {
+              "bool": false
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "remote-desktop-interface",
+      "finding_prefix": "session.remote_desktop_interface",
+      "member": "session_variable",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 5730001470000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 5730001470000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "name",
+            {
+              "str": "XDG_SESSION_DESKTOP"
+            }
+          ],
+          [
+            "value",
+            {
+              "str": "example-other"
+            }
+          ],
+          [
+            "source",
+            {
+              "str": "environment variable of this process"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "remote-desktop-interface",
+      "finding_prefix": "session.remote_desktop_interface",
+      "member": "session_entry",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 5730001530000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 5730001530000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "path",
+            {
+              "str": "/usr/share/wayland-sessions/example-other.desktop"
+            }
+          ],
+          [
+            "group",
+            {
+              "str": "Desktop Entry"
+            }
+          ],
+          [
+            "key",
+            {
+              "str": "X-RemoteDesktop1-Supported"
+            }
+          ],
+          [
+            "value",
+            "null"
+          ]
+        ]
+      }
+    }
+  ]
+}

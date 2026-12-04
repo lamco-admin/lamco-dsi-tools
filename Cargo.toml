@@ -1,0 +1,266 @@
+[package]
+name = "lamco-dsi-tools"
+version = "0.4.0"
+edition = "2024"
+rust-version = "1.89"
+# The founder decided on 2026-12-03 that the crates go to crates.io later, and
+# from the public repository only. This line is the guard until he approves a
+# publication, so it stays until then.
+publish = false
+license = "MIT OR Apache-2.0"
+description = "A toolkit that measures and diagnoses how programs see and control a Linux desktop: dsisee watches, dsido drives, dsitell analyzes."
+authors = ["Lamco Development LLC <office@lamco.io>"]
+repository = "https://github.com/lamco-admin/lamco-dsi-tools"
+homepage = "https://lamco.ai"
+readme = "README.md"
+keywords = ["wayland", "desktop", "diagnostics", "libei", "pipewire"]
+categories = ["command-line-utilities", "development-tools::debugging", "development-tools::profiling"]
+# What a package of this crate may hold, and nothing else. The repository also
+# has working data and documents that are not for publication, and a list of
+# what goes in cannot be outrun by a new directory the way a list of what
+# stays out can. `docs/reference` is here because tests read it, and `doc`
+# and `completions` hold the man pages and shell completions a package ships.
+include = [
+    "/src/**",
+    "/tests/**",
+    "/protocols/**",
+    "/doc/**",
+    "/completions/**",
+    "/docs/reference/**",
+    "/README.md",
+    "/CHANGELOG.md",
+    "/LICENSE-MIT",
+    "/LICENSE-APACHE",
+]
+
+# docs.rs has no libpipewire to link, so the documentation is built with the
+# features that need no system library, and never with `pipewire` or `full`.
+[package.metadata.docs.rs]
+features = ["portable"]
+targets = ["x86_64-unknown-linux-gnu"]
+
+# cargo-binstall takes a release's tarball in the place of a build. A release
+# has one for each target, named lamco-dsi-tools-<version>-<target>.tar.gz,
+# with one directory of that name at its top and the four programs in it.
+# `pkg-fmt` is `tgz` for a gzipped tar whatever its file name ends in.
+[package.metadata.binstall]
+pkg-url = "{ repo }/releases/download/v{ version }/{ name }-{ version }-{ target }.tar.gz"
+bin-dir = "{ name }-{ version }-{ target }/{ bin }{ binary-ext }"
+pkg-fmt = "tgz"
+
+# The workspace is this package and one more: The helper that maps a DMA-BUF,
+# which alone may use unsafe code. This package's lints, below, forbid it as
+# before. A cargo command run here with no `-p` and no `--workspace` builds
+# this package only.
+[workspace]
+members = [".", "crates/dsi-dmabuf-read"]
+
+[lib]
+name = "lamco_dsi_tools"
+path = "src/lib.rs"
+
+[[bin]]
+name = "dsisee"
+path = "src/bin/dsisee.rs"
+
+[[bin]]
+name = "dsido"
+path = "src/bin/dsido.rs"
+
+[[bin]]
+name = "dsitell"
+path = "src/bin/dsitell.rs"
+
+# The helper `dsido kernel inject` starts. It is the only program here that
+# opens /dev/uinput, and so the only one that may need more rights than the
+# user has.
+[[bin]]
+name = "dsido-uinput"
+path = "src/bin/dsido-uinput.rs"
+required-features = ["kernel"]
+
+[features]
+default = ["eis"]
+# libei input through the RemoteDesktop portal: dsisee eis probe, dsisee eis
+# observe, dsido eis inject.
+eis = ["dep:reis", "dep:ashpd"]
+# Input as a Wayland client. dsido wlr inject drives the wlroots virtual
+# keyboard and pointer (zwp_virtual_keyboard_manager_v1 and
+# zwlr_virtual_pointer_manager_v1), and dsisee input witness is a window that
+# records the keyboard and pointer events delivered to it, which is the
+# watching half of the closed loop. tempfile holds the keymap the virtual
+# keyboard uploads and the witness window's buffer.
+input = [
+    "dep:wayland-protocols",
+    "dep:wayland-protocols-wlr",
+    "dep:wayland-protocols-misc",
+    "dep:tempfile",
+]
+# Injection through the kernel: The command dsido kernel inject and the
+# dsido-uinput helper, which creates a uinput device. evdev is the ioctl layer; it is Rust
+# over libc and links nothing else.
+kernel = ["dep:evdev"]
+# Screen capture: dsisee capture probe, dsisee capture observe. As a Wayland
+# client through ext-image-copy-capture-v1 or wlr-screencopy, and through the
+# ScreenCast portal, whose session ashpd opens. Reading the PipeWire stream the
+# portal hands out needs a PipeWire client, which is the pipewire feature
+# below.
+capture = [
+    "dep:wayland-protocols",
+    "dep:wayland-protocols-wlr",
+    "dep:tempfile",
+    "dep:ashpd",
+]
+# The clipboard: dsisee clipboard observe and dsido clipboard set. As a Wayland
+# client through ext-data-control-v1 or wlr-data-control, the two protocols
+# that hand a selection to a client that has no window in focus. The third
+# route, the portal's Clipboard interface, belongs to a RemoteDesktop session,
+# so it is in a build that also has eis.
+clipboard = ["dep:wayland-protocols", "dep:wayland-protocols-wlr"]
+# Outputs as a Wayland client: dsisee output observe reads wl_output,
+# xdg-output, wlr-output-management and KWin's kde_output_device_v2 (as one
+# global for each output, or through kde_output_device_registry_v2), and dsido
+# output set applies and reverts a mode, scale or transform through the
+# interface the session has: wlr-output-management, KWin's
+# kde_output_management_v2, or Mutter's DisplayConfig on the session bus. The
+# display configuration interfaces of GNOME and KDE are D-Bus and are read in
+# every build; the command that changes one is in a build with this feature.
+outputs = [
+    "dep:wayland-protocols",
+    "dep:wayland-protocols-wlr",
+    "dep:wayland-protocols-plasma",
+    "dep:wayland-scanner",
+    "dep:bitflags",
+]
+# Everything that needs no system library. This is the set for the static
+# build that can be copied to any machine: A musl target links it whole. In it
+# the screen cast's stream is recorded as not read, with the reason.
+portable = ["eis", "capture", "input", "kernel", "clipboard", "outputs"]
+# Everything, the features that link a system library included. It builds only
+# where those libraries' development files are, and what it builds runs only
+# where the libraries are installed.
+full = ["portable", "pipewire"]
+# The PipeWire client that reads a screen cast's stream: Format negotiation,
+# state changes and every buffer's stamps, data blocks and metadata. It links
+# the system's libpipewire, and its build needs that library's development
+# files and libclang, so it is in `full` and not in `portable`.
+# With it comes the helper crate that maps a linear DMA-BUF the client library
+# left unmapped, for --read-markers. The helper links nothing; it is here
+# because only the stream reader has a DMA-BUF to give it.
+pipewire = ["capture", "dep:pipewire", "dep:dsi-dmabuf-read"]
+
+[dependencies]
+tokio = { version = "1", features = ["full"] }
+clap = { version = "4", features = ["derive"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+anyhow = "1"
+chrono = "0.4"
+futures = "0.3"
+async-trait = "0.1"
+
+# CLOCK_MONOTONIC for the instrument's arrival stamps, which every record
+# carries, and SO_PEERCRED on the Wayland socket, which names the compositor's
+# process without guessing from a desktop name. Its poll() is what every wait
+# on the display socket is made with, the bounded round trip each Wayland
+# connection begins with included, so no read of the display can hold a
+# command for good.
+rustix = { version = "1", features = ["time", "net", "event"] }
+
+# D-Bus for the portal, name-ownership and logind reads. These need no libei,
+# so they don't sit behind the eis feature. ashpd already depends on this
+# release line; depending on it directly adds no crate to the tree.
+zbus = { version = "6", default-features = false, features = ["tokio", "proxy"] }
+
+# libei and the RemoteDesktop portal session that hands out its socket. ashpd
+# also opens the ScreenCast session of the capture feature.
+reis = { version = "0.7", features = ["tokio"], optional = true }
+ashpd = { version = "0.14", features = ["tokio", "remote_desktop", "screencast", "input_capture", "clipboard"], optional = true }
+
+# The Wayland registry is read in-process in every build, so the client
+# library is not optional. It uses its own Rust implementation of the wire
+# protocol and links no system library.
+wayland-client = "0.31"
+
+# Wayland capture protocol.
+wayland-protocols = { version = "0.32", features = ["staging", "unstable", "client"], optional = true }
+# wlr-screencopy, the capture protocol of wlroots compositors that do not yet
+# offer ext-image-copy-capture (Sway 1.9 is one). From the same project as
+# wayland-protocols, and everything it depends on is already in the tree.
+wayland-protocols-wlr = { version = "0.3", features = ["client"], optional = true }
+# The virtual keyboard protocol of wlroots compositors
+# (virtual-keyboard-unstable-v1). From the same project as wayland-protocols,
+# and everything it depends on is already in the tree.
+wayland-protocols-misc = { version = "0.3", features = ["client"], optional = true }
+# kde_output_order_v1, the order KWin gives its outputs. From the same project
+# as wayland-protocols, which holds the protocol's XML from
+# plasma-wayland-protocols, and everything it depends on is already in the
+# tree. Its copy of kde_output_device_v2 is version 11 and has no
+# kde_output_device_registry_v2, which is why the device protocol is read from
+# the definition in protocols/ instead. Its copy of the management protocol,
+# which changes outputs, is version 12 and is not used either: The two
+# definitions have to be of one release, and protocols/ holds both at the
+# release KWin 6.8 speaks.
+wayland-protocols-plasma = { version = "0.3.12", features = ["client"], optional = true }
+# The code generator of the wayland-rs protocol crates. It turns the two
+# definitions under protocols/, of the interfaces KWin describes its outputs
+# through and of the ones it changes them through, into the client types the
+# kde-output-device dissector listens with and dsido output set drives with. wayland-client already depends on it, so it adds no
+# crate to the tree.
+wayland-scanner = { version = "0.31", optional = true }
+# What the generated code declares a protocol's bit fields with: It names the
+# crate by path, so the crate that holds the generated code depends on it, as
+# the wayland-rs protocol crates do. Already in the tree.
+bitflags = { version = "2", optional = true }
+tempfile = { version = "3", optional = true }
+
+# uinput: The ioctls that create a virtual input device and the event structs
+# written to it. This crate forbids unsafe code, and an ioctl needs it, so the
+# calls live in this dependency.
+evdev = { version = "0.13", default-features = false, optional = true }
+
+# The PipeWire client library's bindings. They link libpipewire-0.3 and
+# generate their declarations from its headers with bindgen at build time.
+# v0_3_65 is the newest library release the client needs anything from: The
+# buffer transform metadata, which arrived in 0.3.62. That is not the oldest
+# release this builds against: The bindings fail on the headers of 0.3.65
+# itself, and 1.4.2 is what it has been built against.
+pipewire = { version = "0.10", features = ["v0_3_65"], optional = true }
+
+# The one place in this repository with unsafe code: It maps a DMA-BUF
+# read-only, copies rows out between two DMA_BUF_IOCTL_SYNC calls and unmaps.
+# This package forbids unsafe, so the mapping lives there, behind two safe
+# functions. Its only dependency is rustix, which is in the tree already.
+# The path is what a build in this repository uses, and the version is what a
+# package of this crate names, since a package holds no path.
+dsi-dmabuf-read = { version = "0.4.0", path = "crates/dsi-dmabuf-read", optional = true }
+
+[dev-dependencies]
+# The generators of the man pages under doc/man and the shell completions
+# under completions, which a test in src/manual.rs holds to the command
+# definitions. They are needed by the tests only: The files are stored, so no
+# build makes them. The lock file holds the releases Debian unstable had on
+# 2026-12-03 (clap 4.6.10, clap_mangen 0.3.3, clap_complete 4.6.12), since what
+# is generated depends on the release.
+clap_mangen = "0.3.3"
+clap_complete = "4.6.12"
+
+[lints.rust]
+unsafe_code = "forbid"
+unsafe_op_in_unsafe_fn = "deny"
+elided_lifetimes_in_paths = "warn"
+unreachable_pub = "warn"
+
+[lints.clippy]
+pedantic = { priority = -1, level = "deny" }
+allow_attributes = "deny"
+module_name_repetitions = "allow"
+must_use_candidate = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+cast_possible_truncation = "allow"
+cast_sign_loss = "allow"
+cast_lossless = "allow"
+cast_precision_loss = "allow"

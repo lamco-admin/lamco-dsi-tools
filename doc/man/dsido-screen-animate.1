@@ -1,0 +1,65 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH dsido-screen-animate 1  "lamco-dsi-tools 0.4.0" "User Commands"
+.SH NAME
+dsido\-screen\-animate \- Open a window that presents a marked frame at a requested rate
+.SH SYNOPSIS
+\fBdsido screen animate\fR [\fB\-d\fR|\fB\-\-duration\fR] [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-\-json\fR] [\fB\-\-rate\fR] [\fB\-\-pattern\fR] [\fB\-\-timeout\fR] [\fB\-\-fullscreen\fR] [\fB\-\-junit\fR] [\fB\-o\fR|\fB\-\-output\fR] [\fB\-\-out\fR] [\fB\-\-soak\fR] [\fB\-\-soak\-cap\fR] [\fB\-\-soak\-progress\fR] [\fB\-\-inhibit\-idle\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+Open a window that presents a marked frame at a requested rate
+.SH OPTIONS
+.TP
+\fB\-d\fR, \fB\-\-duration\fR \fI<DURATION>\fR [default: 10]
+How long the window stays open and presents, in seconds
+.TP
+\fB\-v\fR, \fB\-\-verbose\fR
+Enable verbose output
+.TP
+\fB\-\-json\fR
+Output JSON instead of human\-readable text
+.TP
+\fB\-\-rate\fR \fI<HZ>\fR [default: 60]
+Frames to present in a second, 1 to 240
+.TP
+\fB\-\-pattern\fR \fI<PATTERN>\fR [default: marker]
+What changes from one frame to the next beside the marker
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+marker: Only the marker changes, so a commit damages 216 by 216 pixels
+.IP \(bu 2
+flash: The whole window changes between two dark shades, so a commit damages all of it
+.RE
+.TP
+\fB\-\-timeout\fR \fI<TIMEOUT>\fR [default: 30]
+Limit on the command\*(Aqs working time in seconds, not counting a wait for a permission dialog or a \-\-duration window (0 = no limit)
+.TP
+\fB\-\-fullscreen\fR
+Ask the compositor to make the window fill an output
+.TP
+\fB\-\-junit\fR \fI<JUNIT>\fR
+Write a JUnit XML test report after execution
+.TP
+\fB\-o\fR, \fB\-\-output\fR \fI<NAME>\fR
+Make the window fill this output, by the name `wl_output` gives it
+.TP
+\fB\-\-out\fR \fI<FILE>\fR
+Also write the command\*(Aqs capture, as JSON, to this file
+.TP
+\fB\-\-soak\fR \fI<DURATION>\fR
+Record for this long (as 90s, 30m or 2h) in the place of \-\-duration, and write the capture to \-\-out as a stream while the run goes
+.TP
+\fB\-\-soak\-cap\fR \fI<SIZE>\fR [default: 4G]
+With \-\-soak: End the run when its file reaches this size (as 500M or 4G; 0 for no cap)
+.TP
+\fB\-\-soak\-progress\fR \fI<DURATION>\fR [default: 60s]
+With \-\-soak: Say on standard error how far the run is, this often (0 for never)
+.TP
+\fB\-\-inhibit\-idle\fR
+Hold the idle inhibitors of logind and the session while the window presents, so a long run is not locked away
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)

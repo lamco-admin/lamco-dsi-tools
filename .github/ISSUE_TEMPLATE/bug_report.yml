@@ -1,0 +1,98 @@
+name: Bug report
+description: Something the toolkit did wrong, or reported wrongly, on a desktop
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for the report. A problem on a desktop is easiest to understand from a capture of
+        that desktop, so the form asks for one, redacted.
+
+        A vulnerability is not reported here. See SECURITY.md.
+
+  - type: input
+    id: version
+    attributes:
+      label: Toolkit version
+      description: What `dsisee --version` prints.
+      placeholder: "dsisee 0.1.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: build
+    attributes:
+      label: Build
+      options:
+        - "A release tarball (the static portable build)"
+        - "Built from source, default features"
+        - "Built from source, --features portable"
+        - "Built from source, --features full"
+        - "Built from source, another feature set (say which below)"
+    validations:
+      required: true
+
+  - type: input
+    id: desktop
+    attributes:
+      label: Desktop and its version
+      description: The desktop environment or compositor, with its version.
+      placeholder: "GNOME Shell 48.7, KDE Plasma 6.5.6 (KWin), Sway 1.9, Hyprland 0.56.2"
+    validations:
+      required: true
+
+  - type: input
+    id: distribution
+    attributes:
+      label: Distribution and its version
+      placeholder: "Debian 13, Fedora 43, Arch"
+    validations:
+      required: true
+
+  - type: textarea
+    id: command
+    attributes:
+      label: The command
+      description: The whole command line that went wrong, and what it printed.
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected, and what happened instead
+    validations:
+      required: true
+
+  - type: textarea
+    id: bundle
+    attributes:
+      label: A redacted bundle
+      description: |
+        Take a capture and redact it, then attach the bundle here (drag the file in; compress it
+        if it is refused as it is):
+
+        ```
+        dsisee check --out capture.json
+        dsitell bundle capture.json --out bundle.json
+        ```
+
+        If the problem is with another command, attach the bundle of the capture that command
+        wrote with `--out` as well. Attach the bundle and never the capture itself.
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: read
+    attributes:
+      label: Before you submit
+      options:
+        - label: I have read the bundle and it holds nothing I do not want to be public. The redaction is a best effort.
+          required: true
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Anything else
+      description: Graphics hardware and driver, the PipeWire version, whether the session is on a virtual machine, and whatever else may bear on it.

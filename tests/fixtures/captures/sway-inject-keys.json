@@ -1,0 +1,556 @@
+{
+  "schema_version": "v1",
+  "tool": "dsido",
+  "tool_version": "0.1.0",
+  "timestamp": "2026-11-27T14:36:53.118240937+00:00",
+  "host": "example-sway",
+  "clock": {
+    "machine_id": "6d1f0a9c3e5b47d2a8c4e7f1b2d3a495",
+    "boot_id": "0c7a1e52-93b4-4d6f-8a21-5e9b7c3d1f04"
+  },
+  "window": {
+    "start": {
+      "clock": "instrument_arrival",
+      "value_ns": 8003000000000,
+      "role": "capture_start"
+    },
+    "end": {
+      "clock": "instrument_arrival",
+      "value_ns": 8003080075000,
+      "role": "capture_end"
+    },
+    "spans_two_clocks": false,
+    "uncertainty_ns": null
+  },
+  "instrument": {
+    "process_cpu_ns": 4700000,
+    "pixel_reading": {
+      "on": false,
+      "buffers_searched": 0,
+      "buffers_not_read": 0,
+      "bytes_copied": 0,
+      "read_ns": 0
+    }
+  },
+  "environment": {
+    "wayland_display": "wayland-1",
+    "xdg_runtime_dir": "/run/user/1000",
+    "present": [
+      "wayland_socket",
+      "session_bus",
+      "system_bus",
+      "pw_dump",
+      "pw_profiler"
+    ]
+  },
+  "dissectors": [
+    {
+      "mechanism_id": "inject-wlr",
+      "finding_prefix": "input.inject_wlr",
+      "function": "input",
+      "transport": "wayland",
+      "observability": "first-party",
+      "gates": {
+        "permission_dialog": false,
+        "needs_privilege": false,
+        "side_effects": true
+      },
+      "status": "ran",
+      "record_count": 7,
+      "detail": null,
+      "took": {
+        "start": {
+          "clock": "instrument_arrival",
+          "value_ns": 8003000040000,
+          "role": "dissector_start"
+        },
+        "end": {
+          "clock": "instrument_arrival",
+          "value_ns": 8003080050000,
+          "role": "dissector_end"
+        },
+        "spans_two_clocks": false,
+        "uncertainty_ns": null
+      }
+    }
+  ],
+  "records": [
+    {
+      "mechanism_id": "inject-wlr",
+      "finding_prefix": "input.inject_wlr",
+      "member": "action",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003000040000,
+          "role": "requested"
+        }
+      ],
+      "instrument_arrival_ns": 8003001040000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "action",
+            {
+              "str": "text"
+            }
+          ],
+          [
+            "text",
+            {
+              "str": "hi"
+            }
+          ],
+          [
+            "typed",
+            {
+              "str": "hi"
+            }
+          ],
+          [
+            "skipped",
+            {
+              "str": ""
+            }
+          ],
+          [
+            "key_table",
+            {
+              "str": "US layout, kernel key codes"
+            }
+          ],
+          [
+            "extent",
+            {
+              "map": [
+                [
+                  "width",
+                  {
+                    "u32": 1920
+                  }
+                ],
+                [
+                  "height",
+                  {
+                    "u32": 1080
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "steps_planned",
+            {
+              "u64": 4
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "inject-wlr",
+      "finding_prefix": "input.inject_wlr",
+      "member": "global_bound",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003001640000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8003001640000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "interface",
+            {
+              "str": "zwp_virtual_keyboard_manager_v1"
+            }
+          ],
+          [
+            "version",
+            {
+              "u32": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "inject-wlr",
+      "finding_prefix": "input.inject_wlr",
+      "member": "keymap",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003002540000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8003002540000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "whose",
+            {
+              "str": "uploaded by the instrument to its virtual keyboard, and compiled by the compositor"
+            }
+          ],
+          [
+            "layout",
+            {
+              "str": "rules evdev, model pc105, layout us"
+            }
+          ],
+          [
+            "format",
+            {
+              "map": [
+                [
+                  "raw",
+                  {
+                    "u32": 1
+                  }
+                ],
+                [
+                  "name",
+                  {
+                    "str": "xkb_v1"
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "size",
+            {
+              "u32": 224
+            }
+          ],
+          [
+            "text",
+            {
+              "str": "xkb_keymap {\n\txkb_keycodes { include \"evdev+aliases(qwerty)\" };\n\txkb_types { include \"complete\" };\n\txkb_compat { include \"complete\" };\n\txkb_symbols { include \"pc+us+inet(evdev)\" };\n\txkb_geometry { include \"pc(pc105)\" };\n};\n"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "inject-wlr",
+      "finding_prefix": "input.inject_wlr",
+      "member": "key",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003040000000,
+          "role": "requested"
+        },
+        {
+          "clock": "client_monotonic",
+          "value_ns": 8003040000000,
+          "role": "time"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003040050000,
+          "role": "sent"
+        }
+      ],
+      "instrument_arrival_ns": 8003040050000,
+      "batch_ref": null,
+      "correlation": {
+        "positional": 0
+      },
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "seq",
+            {
+              "u64": 0
+            }
+          ],
+          [
+            "key",
+            {
+              "map": [
+                [
+                  "raw",
+                  {
+                    "u32": 35
+                  }
+                ],
+                [
+                  "name",
+                  {
+                    "str": "h"
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "state",
+            {
+              "str": "pressed"
+            }
+          ],
+          [
+            "time_ms",
+            {
+              "u32": 8003040
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "inject-wlr",
+      "finding_prefix": "input.inject_wlr",
+      "member": "key",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003052000000,
+          "role": "requested"
+        },
+        {
+          "clock": "client_monotonic",
+          "value_ns": 8003052000000,
+          "role": "time"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003052050000,
+          "role": "sent"
+        }
+      ],
+      "instrument_arrival_ns": 8003052050000,
+      "batch_ref": null,
+      "correlation": {
+        "positional": 1
+      },
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "seq",
+            {
+              "u64": 1
+            }
+          ],
+          [
+            "key",
+            {
+              "map": [
+                [
+                  "raw",
+                  {
+                    "u32": 35
+                  }
+                ],
+                [
+                  "name",
+                  {
+                    "str": "h"
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "state",
+            {
+              "str": "released"
+            }
+          ],
+          [
+            "time_ms",
+            {
+              "u32": 8003052
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "inject-wlr",
+      "finding_prefix": "input.inject_wlr",
+      "member": "key",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003064000000,
+          "role": "requested"
+        },
+        {
+          "clock": "client_monotonic",
+          "value_ns": 8003064000000,
+          "role": "time"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003064050000,
+          "role": "sent"
+        }
+      ],
+      "instrument_arrival_ns": 8003064050000,
+      "batch_ref": null,
+      "correlation": {
+        "positional": 2
+      },
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "seq",
+            {
+              "u64": 2
+            }
+          ],
+          [
+            "key",
+            {
+              "map": [
+                [
+                  "raw",
+                  {
+                    "u32": 23
+                  }
+                ],
+                [
+                  "name",
+                  {
+                    "str": "i"
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "state",
+            {
+              "str": "pressed"
+            }
+          ],
+          [
+            "time_ms",
+            {
+              "u32": 8003064
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "inject-wlr",
+      "finding_prefix": "input.inject_wlr",
+      "member": "key",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003076000000,
+          "role": "requested"
+        },
+        {
+          "clock": "client_monotonic",
+          "value_ns": 8003076000000,
+          "role": "time"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8003076050000,
+          "role": "sent"
+        }
+      ],
+      "instrument_arrival_ns": 8003076050000,
+      "batch_ref": null,
+      "correlation": {
+        "positional": 3
+      },
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "seq",
+            {
+              "u64": 3
+            }
+          ],
+          [
+            "key",
+            {
+              "map": [
+                [
+                  "raw",
+                  {
+                    "u32": 23
+                  }
+                ],
+                [
+                  "name",
+                  {
+                    "str": "i"
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "state",
+            {
+              "str": "released"
+            }
+          ],
+          [
+            "time_ms",
+            {
+              "u32": 8003076
+            }
+          ]
+        ]
+      }
+    }
+  ]
+}

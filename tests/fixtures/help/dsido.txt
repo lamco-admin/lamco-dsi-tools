@@ -1,0 +1,1919 @@
+$ dsido --help
+Drive a Linux desktop: inject input into the live session. Every command here changes the machine
+
+Usage: dsido [OPTIONS] <COMMAND>
+
+Commands:
+  eis            Input through libei and the RemoteDesktop portal
+  wlr            Input through the wlroots virtual keyboard and pointer
+  kernel         Input through a kernel uinput device, by way of the dsido-uinput helper
+  input-capture  The InputCapture portal, enabled: Barriers that take the pointer
+  clipboard      The clipboard: Put marked content on it and record who asks for it
+  output         Outputs: Change a mode, scale or transform, and put it back
+  screen         The screen: Present marked frames at a rate, for capture to have change to see
+  audio          Audio: Play a marked sound into a sink, to time it to its monitor
+  load           Load: Keep processors busy or hold memory, recorded, to measure under
+  session        The session: Hold an idle inhibitor, so a long run is not locked away
+  help           Show command help: all commands, one group, or one command
+
+Options:
+  -v, --verbose            Enable verbose output
+      --json               Output JSON instead of human-readable text
+      --timeout <TIMEOUT>  Limit on the command's working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit) [default: 30]
+      --junit <JUNIT>      Write a JUnit XML test report after execution
+      --out <FILE>         Also write the command's capture, as JSON, to this file
+  -h, --help               Print help
+  -V, --version            Print version
+
+COMMANDS:
+  dsido changes the machine: Its input reaches the live desktop, its
+  animation the screen, its sound the sink it is played into, and its
+  inhibitor what the session does when nobody is at it.
+  Run `dsido help` for full documentation or `dsido help <cmd>` for details.
+
+  Login Session
+    session inhibit      Take the idle inhibitors of logind and the session, hold them, and record each step [side effects]
+
+  Input (libei, virtual devices, the kernel, InputCapture)
+    eis inject           Inject input through libei and the RemoteDesktop portal [dialog] [side effects]
+    eis replay           Send a recorded action again through libei and the RemoteDesktop portal [dialog] [side effects]
+    wlr inject           Inject input through the wlroots virtual keyboard and pointer [side effects]
+    wlr replay           Send a recorded action again through the wlroots virtual keyboard and pointer [side effects]
+    kernel inject        Inject input through a kernel uinput device [privileged] [side effects]
+    kernel replay        Send a recorded action again through a kernel uinput device [privileged] [side effects]
+    input-capture enable Open an InputCapture session, enable it, and record each activation [dialog] [side effects]
+
+  Screen Capture (ext-image-copy-capture-v1, wlr-screencopy, ScreenCast portal)
+    screen animate       Open a window that presents a marked frame at a requested rate [side effects]
+
+  Clipboard (ext-data-control-v1, wlr-data-control, Clipboard portal)
+    clipboard set        Make marked content the selection, hold it, and record each read of it [side effects]
+
+  Outputs (wl_output, xdg-output, wlr-output-management, kde_output_device_v2, Mutter and KScreen D-Bus)
+    output set           Test a change of an output, apply it, hold it, and restore the state [side effects]
+
+  Audio (PipeWire)
+    audio play           Play a short marked sound into a sink and record each buffer written [side effects]
+
+  Machine Load (made and recorded by the tool)
+    load cpu             Keep a number of threads busy for a time, and record what they got done [side effects]
+    load memory          Allocate memory, write to all of it, and hold it for a time [side effects]
+
+  Info
+    help                 Show command help (this output)
+
+ACTIONS (the same on every route):
+  key <name>   text <text>   click [--at x,y]   move --at x,y | --by dx,dy
+  scroll --by dx,dy   touch tap --at x,y   touch drag --at x,y --to x,y
+  (touch: libei and the kernel route; the wlroots route has no touch)
+
+GATES:
+  [dialog]        the desktop asks a person for permission first
+  [privileged]    the command needs more rights than the user has
+  [side effects]  the command changes the machine's state
+
+THE SESSION DURING A RUN:
+  A command that records for a window, makes a long run with --soak or drives
+  the machine has the display session followed meanwhile: logind's
+  LockedHint, IdleHint, Active and State as they were at the start and at the
+  end, each change between, the Lock and Unlock signals, and the outputs'
+  power where the compositor advertises wlr-output-power-management (not read
+  otherwise, and the capture says so). They are session-state records in the
+  capture, and `dsitell` sets a stall and a rate that fell against them. The
+  display session is the one the compositor runs in, looked for in this
+  order: The session logind names for the process on the other end of the
+  Wayland socket (GetSessionByPID), the Display session of the user's object,
+  a session of the user on a seat with the type wayland or x11 and the class
+  user, and last the session of the command's own process. The capture says
+  which found it, why, and every session that was a candidate. A command
+  started from a remote shell is in another session than the display's: That
+  session is then read at the start and at the end and recorded as
+  instrument_session, and is not followed. Nothing is called that changes a
+  session. `observe` and `check`, which read once, follow none.
+
+TIME LIMITS:
+  --timeout bounds the command's working time (default 30 seconds, 0 for none).
+  It does not count the window a command was asked to keep open with
+  --duration, nor a wait for a permission dialog, which a command that opens
+  one bounds with its own --dialog-timeout. A command that the limit, Ctrl-C
+  or a termination signal ends while it records writes the capture of what it
+  had, with the dissector marked cut_short_by.
+
+EXIT CODES:
+  0  the command ran
+  1  the command failed
+  2  a time limit ran out, or the command line could not be parsed
+  With --json, a failure also prints {"error": {"kind", "message"}} on
+  standard output. The kind is not_available, refused, failed or timed_out.
+  An error a D-Bus peer answered with is there too, as "bus_error" with its
+  name and message.
+  130, 143  an interrupt (Ctrl-C) or a termination signal ended a command that
+     was recording. Its capture is written first, marked as cut short
+  141  the reader of standard output closed the pipe, as `| head` does
+
+EXAMPLES:
+  dsido session inhibit --duration 15m --out inhibit.json
+  dsido eis inject text "Hello, world"
+  dsido wlr inject click --at 640,400
+  dsido kernel inject key enter --elevate-with sudo
+  dsido screen animate --rate 60 --out animate.json
+  dsido audio play --repeat 5 --out play.json
+  dsido help
+
+$ dsido help
+dsido - drive a Linux desktop by injecting input
+
+Usage: dsido [--json] [--verbose] [--timeout <s>] [--junit <file>] [--out <file>] <command>
+Run `dsido --help` for global flags. Run `dsido help <cmd>` for details.
+─────────────────────────────────────────────────────────────────────
+
+Login Session:
+  session inhibit [side effects]
+    Take the idle inhibitors of logind and the session, hold them, and record each step
+    Syntax: session inhibit [--what idle] [--duration <duration>] [--out <file>]
+
+Input (libei, virtual devices, the kernel, InputCapture):
+  eis inject [dialog] [side effects]
+    Inject input through libei and the RemoteDesktop portal
+    Syntax: eis inject <key|text|click|move|scroll|touch> [value] [--at <x,y>] [--to <x,y>] [--steps <n>] [--step-ms <ms>] [--by <dx,dy>] [--button <b>] [--extent <w,h>] [--settle-ms <ms>] [--dialog-timeout <seconds>] [--persist <mode>] [--restore-token <file>] [--out <file>] [--wait-witness <duration>]
+
+  eis replay [dialog] [side effects]
+    Send a recorded action again through libei and the RemoteDesktop portal
+    Syntax: eis replay <capture> [--settle-ms <ms>] [--dialog-timeout <seconds>] [--persist <mode>] [--restore-token <file>] [--out <file>]
+
+  wlr inject [side effects]
+    Inject input through the wlroots virtual keyboard and pointer
+    Syntax: wlr inject <key|text|click|move|scroll|touch> [value] [--at <x,y>] [--to <x,y>] [--steps <n>] [--step-ms <ms>] [--by <dx,dy>] [--button <b>] [--extent <w,h>] [--wait-witness <duration>] [--layout <layout[,variant]>] [--out <file>]
+
+  wlr replay [side effects]
+    Send a recorded action again through the wlroots virtual keyboard and pointer
+    Syntax: wlr replay <capture> [--out <file>]
+
+  kernel inject [privileged] [side effects]
+    Inject input through a kernel uinput device
+    Syntax: kernel inject <key|text|click|move|scroll|touch> [value] [--at <x,y>] [--to <x,y>] [--steps <n>] [--step-ms <ms>] [--by <dx,dy>] [--button <b>] [--extent <w,h>] [--helper <path>] [--elevate-with <program>] [--settle-ms <ms>] [--settle-after-ms <ms>] [--wait-witness <duration>] [--out <file>]
+
+  kernel replay [privileged] [side effects]
+    Send a recorded action again through a kernel uinput device
+    Syntax: kernel replay <capture> [--helper <path>] [--elevate-with <program>] [--settle-ms <ms>] [--settle-after-ms <ms>] [--out <file>]
+
+  input-capture enable [dialog] [side effects]
+    Open an InputCapture session, enable it, and record each activation
+    Syntax: input-capture enable [--duration <seconds>] [--capabilities <list>] [--dialog-timeout <seconds>] [--out <file>]
+
+Screen Capture (ext-image-copy-capture-v1, wlr-screencopy, ScreenCast portal):
+  screen animate [side effects]
+    Open a window that presents a marked frame at a requested rate
+    Syntax: screen animate [--duration <seconds>] [--rate <hz>] [--pattern <pattern>] [--fullscreen] [--out <file>] [--soak <duration>] [--soak-cap <size>] [--soak-progress <duration>] [--output <name>] [--inhibit-idle]
+
+Clipboard (ext-data-control-v1, wlr-data-control, Clipboard portal):
+  clipboard set [side effects]
+    Make marked content the selection, hold it, and record each read of it
+    Syntax: clipboard set [text] [--primary] [--size <bytes>] [--mime <type>]... [--hold <seconds>] [--route <route>] [--allow-dialogs] [--out <file>]
+
+Outputs (wl_output, xdg-output, wlr-output-management, kde_output_device_v2, Mutter and KScreen D-Bus):
+  output set [side effects]
+    Test a change of an output, apply it, hold it, and restore the state
+    Syntax: output set [--output <name>] [--mode <WxH[@Hz]>] [--scale <factor>] [--transform <transform>] [--test-only] [--hold <seconds>] [--route <route>] [--persistent] [--out <file>]
+
+Audio (PipeWire):
+  audio play [side effects]
+    Play a short marked sound into a sink and record each buffer written
+    Syntax: audio play [--node <node>] [--level <dBFS>] [--repeat <count>] [--interval-ms <ms>] [--lead-ms <ms>] [--tail-ms <ms>] [--latency <frames>] [--out <file>]
+
+Machine Load (made and recorded by the tool):
+  load cpu [side effects]
+    Keep a number of threads busy for a time, and record what they got done
+    Syntax: load cpu --workers <n> [--duration <duration>] [--out <file>]
+
+  load memory [side effects]
+    Allocate memory, write to all of it, and hold it for a time
+    Syntax: load memory --mb <megabytes> [--duration <duration>] [--out <file>]
+
+Info:
+  help
+    Show command help (this output)
+    Syntax: help [command]
+
+Every driving command changes the machine: Its input reaches the live desktop, the frames of `screen animate` the screen, the sound of `audio play` the sink it is played into, and the locks of `session inhibit` what the session does when nobody is at it.
+Every input route takes the same actions, which are key, text, click, move, scroll and touch (one finger: tap or drag; not on the wlroots route, which has no touch protocol). Each command writes a capture of what it sent.
+A command that records for a window, makes a long run or drives the machine also records the display session meanwhile (session-state), the one the compositor runs in, also when the command was started from a remote shell: Locked, idle and active as logind says them, and the outputs' power where it can be read.
+[dialog] marks a command that needs a person to approve a permission dialog.
+[privileged] marks a command that needs more rights than the user has.
+Exit codes: 0 the command ran, 1 it failed, 2 a time limit ran out or bad command line
+
+$ dsido help session
+dsido session commands:
+
+  session inhibit [side effects]
+    Take the idle inhibitors of logind and the session, hold them, and record each step
+    Syntax: session inhibit [--what idle] [--duration <duration>] [--out <file>]
+
+Run `dsido help session <command>` for one command in full.
+
+$ dsido help eis
+dsido eis commands:
+
+  eis inject [dialog] [side effects]
+    Inject input through libei and the RemoteDesktop portal
+    Syntax: eis inject <key|text|click|move|scroll|touch> [value] [--at <x,y>] [--to <x,y>] [--steps <n>] [--step-ms <ms>] [--by <dx,dy>] [--button <b>] [--extent <w,h>] [--settle-ms <ms>] [--dialog-timeout <seconds>] [--persist <mode>] [--restore-token <file>] [--out <file>] [--wait-witness <duration>]
+
+  eis replay [dialog] [side effects]
+    Send a recorded action again through libei and the RemoteDesktop portal
+    Syntax: eis replay <capture> [--settle-ms <ms>] [--dialog-timeout <seconds>] [--persist <mode>] [--restore-token <file>] [--out <file>]
+
+Run `dsido help eis <command>` for one command in full.
+
+$ dsido help wlr
+dsido wlr commands:
+
+  wlr inject [side effects]
+    Inject input through the wlroots virtual keyboard and pointer
+    Syntax: wlr inject <key|text|click|move|scroll|touch> [value] [--at <x,y>] [--to <x,y>] [--steps <n>] [--step-ms <ms>] [--by <dx,dy>] [--button <b>] [--extent <w,h>] [--wait-witness <duration>] [--layout <layout[,variant]>] [--out <file>]
+
+  wlr replay [side effects]
+    Send a recorded action again through the wlroots virtual keyboard and pointer
+    Syntax: wlr replay <capture> [--out <file>]
+
+Run `dsido help wlr <command>` for one command in full.
+
+$ dsido help kernel
+dsido kernel commands:
+
+  kernel inject [privileged] [side effects]
+    Inject input through a kernel uinput device
+    Syntax: kernel inject <key|text|click|move|scroll|touch> [value] [--at <x,y>] [--to <x,y>] [--steps <n>] [--step-ms <ms>] [--by <dx,dy>] [--button <b>] [--extent <w,h>] [--helper <path>] [--elevate-with <program>] [--settle-ms <ms>] [--settle-after-ms <ms>] [--wait-witness <duration>] [--out <file>]
+
+  kernel replay [privileged] [side effects]
+    Send a recorded action again through a kernel uinput device
+    Syntax: kernel replay <capture> [--helper <path>] [--elevate-with <program>] [--settle-ms <ms>] [--settle-after-ms <ms>] [--out <file>]
+
+Run `dsido help kernel <command>` for one command in full.
+
+$ dsido help input-capture
+dsido input-capture commands:
+
+  input-capture enable [dialog] [side effects]
+    Open an InputCapture session, enable it, and record each activation
+    Syntax: input-capture enable [--duration <seconds>] [--capabilities <list>] [--dialog-timeout <seconds>] [--out <file>]
+
+Run `dsido help input-capture <command>` for one command in full.
+
+$ dsido help screen
+dsido screen commands:
+
+  screen animate [side effects]
+    Open a window that presents a marked frame at a requested rate
+    Syntax: screen animate [--duration <seconds>] [--rate <hz>] [--pattern <pattern>] [--fullscreen] [--out <file>] [--soak <duration>] [--soak-cap <size>] [--soak-progress <duration>] [--output <name>] [--inhibit-idle]
+
+Run `dsido help screen <command>` for one command in full.
+
+$ dsido help clipboard
+dsido clipboard commands:
+
+  clipboard set [side effects]
+    Make marked content the selection, hold it, and record each read of it
+    Syntax: clipboard set [text] [--primary] [--size <bytes>] [--mime <type>]... [--hold <seconds>] [--route <route>] [--allow-dialogs] [--out <file>]
+
+Run `dsido help clipboard <command>` for one command in full.
+
+$ dsido help output
+dsido output commands:
+
+  output set [side effects]
+    Test a change of an output, apply it, hold it, and restore the state
+    Syntax: output set [--output <name>] [--mode <WxH[@Hz]>] [--scale <factor>] [--transform <transform>] [--test-only] [--hold <seconds>] [--route <route>] [--persistent] [--out <file>]
+
+Run `dsido help output <command>` for one command in full.
+
+$ dsido help audio
+dsido audio commands:
+
+  audio play [side effects]
+    Play a short marked sound into a sink and record each buffer written
+    Syntax: audio play [--node <node>] [--level <dBFS>] [--repeat <count>] [--interval-ms <ms>] [--lead-ms <ms>] [--tail-ms <ms>] [--latency <frames>] [--out <file>]
+
+Run `dsido help audio <command>` for one command in full.
+
+$ dsido help load
+dsido load commands:
+
+  load cpu [side effects]
+    Keep a number of threads busy for a time, and record what they got done
+    Syntax: load cpu --workers <n> [--duration <duration>] [--out <file>]
+
+  load memory [side effects]
+    Allocate memory, write to all of it, and hold it for a time
+    Syntax: load memory --mb <megabytes> [--duration <duration>] [--out <file>]
+
+Run `dsido help load <command>` for one command in full.
+
+$ dsido help session inhibit
+dsido session inhibit
+
+  Take the idle inhibitors of logind and the session, hold them, and record each step
+
+SYNTAX:
+  dsido session inhibit [--what idle] [--duration <duration>] [--out <file>]
+
+ARGUMENTS:
+  --what <idle>              What to hold off. idle (the default, and the only
+                             one built): The session being treated as idle,
+                             which is what a desktop locks and blanks on.
+  -d, --duration <duration>  How long the inhibitors are held, as 90s, 30m or
+                             2h (default: 10m). It is the window asked for and
+                             does not count against the global --timeout.
+  --out <file>               Also write the capture to this file.
+
+EXAMPLES:
+  dsido session inhibit --duration 15m --out inhibit.json
+  dsido session inhibit --duration 15m & dsisee capture observe --route portal --soak 10m --out cast.jsonl
+  dsitell health inhibit.json
+
+NOTES:
+  Changes how the machine behaves, which is why it is here and not in dsisee:
+  For as long as it runs, the session is asked not to be treated as idle. Two
+  interfaces are asked, because desktops honor different ones, and what each
+  answered is recorded. First logind, on the system bus:
+  org.freedesktop.login1.Manager.Inhibit with what `idle` and mode `block`,
+  which answers with a file descriptor that holds the lock while it is open.
+  What that lock holds off is logind's own: org.freedesktop.login1(5) of
+  systemd 257 calls it the automatic idle logic, which is the IdleAction of
+  logind.conf, `ignore` unless it was configured. The manual says nothing of a
+  desktop's own lock or blanking timer, so this command does not claim the
+  lock stops one; its inhibitor record holds logind's IdleAction,
+  IdleActionUSec and, read after the call, BlockInhibited, so a reader sees
+  what the lock was set against. Second the session bus: Seven names are
+  looked up and only looked up (org.freedesktop.ScreenSaver,
+  org.freedesktop.PowerManagement.Inhibit, org.gnome.SessionManager,
+  org.gnome.ScreenSaver, org.kde.Solid.PowerManagement.PolicyAgent,
+  org.kde.screensaver and org.xfce.ScreenSaver), and inhibitor_names records
+  for each whether it had an owner, the program that owned it by its process's
+  name, and whether the bus could start one. Only org.freedesktop.ScreenSaver
+  is ever called, only when something owns it (a call to a name with no owner
+  would have the bus start a service), and only at the first of
+  /org/freedesktop/ScreenSaver and /ScreenSaver whose own introspection
+  document declares Inhibit as taking two strings and answering with one
+  unsigned number; the answer is a cookie, which UnInhibit is called with at
+  the end. Which program owns the name, and what it does with the request,
+  differs by desktop and is read from the bus at run time; nothing of it is
+  taken from a table. The capture holds the action; one inhibitor record for
+  each interface, with held, what the service answered and both stamps of the
+  call; inhibitor_names; inhibitor_announced; one inhibitor_released for each
+  lock given back, with both stamps; and inhibit_ended with both stamps of the
+  whole and how it ended. While the locks are held, a note is kept as a file
+  under XDG_RUNTIME_DIR/lamco-dsi-tools and removed at the end; a capture
+  taken meanwhile lists it in its display_session and machine_state records
+  (inhibitors_running), which is how a capture states the inhibitor it was
+  taken under. The display session is followed while it runs (session-state
+  records; the session the compositor runs in, also when the command was
+  started from a remote shell), so the same capture says whether it locked,
+  went idle or had an output switched off while a lock was held, which raises
+  SOAK-006 and is the one thing that shows whether a desktop honors either
+  lock. Ctrl-C, a termination signal and the time limit give the locks back at
+  once, and the capture is written with how it ended; a process that is killed
+  gives them back too, since logind's lock ends with its descriptor and the
+  session's with the bus connection. Exit code 0 when at least one lock was
+  held for the time asked, and 1 when neither interface gave one.
+
+NEEDS:
+  The system bus with systemd-logind for one inhibitor, and the session bus
+  with a service that owns org.freedesktop.ScreenSaver for the other. Either
+  alone is enough for the command to run. No display, and in every build.
+
+GATES:
+  Permission dialog:  no
+  Privilege:          no
+  Side effects:       yes, it changes the machine's state
+
+$ dsido help eis inject
+dsido eis inject
+
+  Inject input through libei and the RemoteDesktop portal
+
+SYNTAX:
+  dsido eis inject <key|text|click|move|scroll|touch> [value] [--at <x,y>] [--to <x,y>] [--steps <n>] [--step-ms <ms>] [--by <dx,dy>] [--button <b>] [--extent <w,h>] [--settle-ms <ms>] [--dialog-timeout <seconds>] [--persist <mode>] [--restore-token <file>] [--out <file>] [--wait-witness <duration>]
+
+ARGUMENTS:
+  <key|text|click|move|scroll|touch>    What to inject. The words mean the
+                                        same on every route.
+  [value]                               key: The key's name, which is one
+                                        character of the US layout (a, A, ?,
+                                        5) or one of esc, enter, tab, space,
+                                        backspace, delete, insert, home, end,
+                                        pageup, pagedown, up, down, left,
+                                        right, f1 to f12, leftshift,
+                                        rightshift, leftctrl, rightctrl,
+                                        leftalt, rightalt, leftmeta,
+                                        rightmeta, capslock, menu, pause,
+                                        sysrq, scrolllock. text: The text to
+                                        type. touch: The gesture, tap or drag.
+                                        click, move and scroll take no value.
+  --at <x,y>                            click: Move the pointer to this
+                                        position first. move: Move it there.
+                                        Without --at a click happens where the
+                                        pointer is. touch tap: Where the
+                                        finger goes down and comes up. touch
+                                        drag: Where it goes down.
+  --to <x,y>                            touch drag: Where the finger comes up,
+                                        inside --extent.
+  --steps <n>                           touch drag: How many motions the
+                                        straight way from --at to --to is sent
+                                        as, 1 to 1000 (default: 10).
+  --step-ms <ms>                        touch drag: How long after each motion
+                                        the next step is sent, 1 to 1000
+                                        (default: 10).
+  --by <dx,dy>                          move: A relative motion. scroll: Wheel
+                                        notches; positive is right and down.
+  --button <left|right|middle>          click: The button (default: left).
+  --extent <w,h>                        The area --at is in (default:
+                                        1920,1080). A position outside it is
+                                        refused.
+  --wait-witness <duration>             Send nothing until a `dsisee input
+                                        witness` window says it has the
+                                        keyboard focus, for this long at most,
+                                        as 20s or 2m. When none has it by then
+                                        nothing is sent and the command exits
+                                        1.
+  --settle-ms <ms>                      For a touch without --wait-witness:
+                                        How long the touchscreen device is
+                                        given after it starts emulating before
+                                        the first touch step (default: 200, at
+                                        most 5000). A compositor gives its
+                                        seat the touch capability a little
+                                        after the device is resumed.
+  --dialog-timeout <seconds>            Longest wait for the permission dialog
+                                        to be answered (default: 120; 0 for no
+                                        limit).
+  --persist <none|transient|permanent>  Ask the portal to keep the permission,
+                                        for as long as this program runs
+                                        (transient) or until it is revoked
+                                        (permanent), which has it answer Start
+                                        with a restore token. Needs
+                                        --restore-token. Default: none.
+  --restore-token <file>                The file a restore token is kept in. A
+                                        token it holds is sent with the
+                                        session, and a token the portal
+                                        answers with is written to it, mode
+                                        0600. A capture never holds a token's
+                                        text, only its length and its SHA-256.
+  --out <file>                          Also write the capture to this file.
+
+EXAMPLES:
+  dsido eis inject key enter
+  dsido eis inject text "Hello, world"
+  dsido eis inject click --at 640,400
+  dsido eis inject move --by 40,-10
+  dsido eis inject scroll --by 0,3
+  dsido eis inject touch tap --at 640,400
+  dsido eis inject touch drag --at 100,200 --to 500,100 --steps 20 --out drag.json
+  dsido --json eis inject key a --out inject.json
+  dsido eis inject key a --persist permanent --restore-token rd.token
+
+NOTES:
+  A portal that is not running is started for this command: It looks first,
+  records what it found as frontend_before, asks D-Bus to start the portal as
+  a step of its own (activate_portal, apart from connect_portal), and says so
+  in its output. It then creates a RemoteDesktop portal session for keyboard
+  and pointer, starts it (which shows the dialog), calls ConnectToEIS and
+  completes the libei handshake as a sender. A device announced at version 3
+  or later of ei_device is resumed by a compositor on libeis only after the
+  client has answered its done with the ready request, so the command sends
+  that request for each such device and records that it did, as
+  device_ready_sent, with the device's name, its ei_device_version and two
+  stamps, requested and sent. A compositor hands out several devices, so the
+  command waits up to 10 seconds until a resumed device has each interface the
+  action needs, and sends each step to a device that has it, one libei frame
+  for a step, stamped with the frame's own timestamp. The compositor's keymap
+  decides what a key produces; the keyboard device announces it as a file
+  descriptor, which is recorded as announced and not read, so on a layout
+  other than US the text that appears differs. Absolute positions are sent as
+  given, and the regions of the absolute device are recorded so that a reader
+  can tell where they are. The wait for the dialog is bounded by
+  --dialog-timeout and does not count against the global --timeout; a declined
+  dialog is reported as refused. The session is closed when the steps are
+  sent. With --persist the session asks the portal to keep the permission, and
+  the restore token Start then answers with is written to the --restore-token
+  file, mode 0600; with a file that holds a token, the token is sent with
+  SelectDevices, and is used up by being sent. The devices_requested record
+  holds persist_mode, restore_token_sent and the token's length and SHA-256,
+  never its text, and restore_token_issued holds what Start answered with and
+  whether it was stored. Whether the dialog was skipped is judged from how
+  long Start took, under one second being read as no dialog, which is an
+  assumption of this tool and is said to be one (findings PORTAL-009 and
+  PORTAL-010). The keyboard device's keymap is announced as a file descriptor
+  with a size. It is read, through a duplicate of the descriptor and up to 1
+  MiB, to record two things of it in the keymap record: Its SHA-256, and the
+  name its own text gives its symbols (as pc+de+inet(evdev)), by which a
+  layout can be told without an XKB library. A keymap whose text names no
+  symbols tells no layout, and none is worked out from its keys. Nothing else
+  of the keymap is kept, and the keys sent stay those of a US layout whatever
+  it says. key presses and releases one key, with Shift held when the name is
+  a character that needs it. text types each character as the key that
+  produces it on a US layout, from one table every route shares; a character
+  with no key in it is skipped and reported, and a text with no key at all is
+  an error. click presses and releases a button, after an absolute motion when
+  --at is given. move is one absolute or one relative motion. scroll is wheel
+  notches on each axis that has any. touch is one finger on a touchscreen: tap
+  puts it down at --at, holds it 30 ms and lifts it; drag puts it down at
+  --at, moves it to --to along a straight line in --steps motions, each a
+  frame of its own with --step-ms after it (10 ms unless the line says
+  otherwise, so a drag is never written in one burst), and lifts it there.
+  Several fingers at once are not in the vocabulary: Every touch is one touch
+  point, whose number each step carries all the same (touch_id, 0). The steps
+  are touch_down, touch_motion and touch_up, and each is followed by the
+  route's own frame, as every step is. The command writes a capture: The
+  action, each step as it was sent with the instrument's time before the
+  request (requested) and after it was written (sent) and the protocol's own
+  time where it has one, and a keymap record that says whose keymap decides
+  what the keys produce. The steps are numbered, which is what `dsitell loop`
+  pairs with the events `dsisee input witness` records. The command does not
+  check that the desktop received or acted on anything. Exit code 2 for an
+  action that is not well formed. A touch goes where a route has a touchscreen
+  for it. `eis inject`: Through libei's ei_touchscreen. The portal session
+  then selects the touchscreen with the keyboard and the pointer (devices 7 in
+  the place of 3), the seat is asked for the touchscreen capability, and a
+  touch's position is laid over the device's regions, since the protocol's
+  text has a touch that goes down outside them discarded with its later
+  motions: --extent is scaled onto the bounding box of the regions
+  (regions_bounds of device_used), so a position keeps its share of the way
+  across, and a line whose --extent is that box's own size sends what it
+  names. Each touch_down and touch_motion record holds where it was sent
+  (sent_x, sent_y), whether that is inside a region (in_region) and which
+  (region), and how it was placed (placed); a device that announced no region
+  is sent the position as given and in_region is false. A position in no
+  region raises INPUT-013. An absolute pointer's position is sent as given, as
+  before; devices_granted records what Start answered with beside what was
+  selected. A session that was not granted the touchscreen, or among whose
+  devices none announced the interface within 10 seconds, ends as not
+  available and says which of the two it was; with no device resumed at all it
+  is a time-out, as for any other action. A session for any other action
+  selects and binds what it always did. A compositor gives its seat the touch
+  capability a little after the touchscreen device is resumed (on GNOME Shell
+  48.7, 5.3 ms after the first touch step was requested, so that step reached
+  no window), so the device starts emulating and is then given --settle-ms
+  (default 200, at most 5000) before the first touch step is requested; the
+  settle is a record of its own (settle, with settle_ms and two stamps,
+  settle_started and settle_ended). With --wait-witness it is not given the
+  settle: It waits instead, as below. `kernel inject`: Through a device of its
+  own kind that the helper creates, a touchscreen in the kernel's multitouch
+  protocol B with ten slots (ABS_MT_SLOT, ABS_MT_TRACKING_ID,
+  ABS_MT_POSITION_X and ABS_MT_POSITION_Y over the extent, BTN_TOUCH and the
+  property INPUT_PROP_DIRECT) and nothing of a keyboard or a pointer; a slot
+  is a touch point's number, and each contact gets a tracking id of its own.
+  The two position axes are made with a resolution of 4 units a millimeter, so
+  the device has a size, and device_created lists every absolute axis with its
+  lowest and highest value and its resolution (axes), which is what a reader
+  of the device is told. A touch needs an extent of at least 2 each way, since
+  an axis from 0 to 0 has no range. Each run of the command makes a device of
+  its own and removes it, and the first contact of every device is tracking id
+  0 in slot 0. A touch_mapping record follows device_created: The range the
+  two position axes advertise (advertised_x, advertised_y), each end of the
+  touch with its axis value, which is the position of --extent itself, and its
+  share of the way across each axis (x_share, y_share), and output as not
+  read, since which output a desktop maps a touchscreen to is the desktop's to
+  decide and a uinput device names none. The device is given --settle-ms
+  before the first step and --settle-after-ms after the last, and
+  device_destroyed holds four stamps of it (first_event, last_event,
+  destroy_requested, destroyed) with frames_written and
+  kept_after_last_event_ns, so a capture shows how long a reader had to find
+  the device and to take its last events. The settle is a record of its own
+  (settle, with settle_ms and two stamps, settle_started and settle_ended, the
+  helper's readings), and the first step is requested only after it, so that
+  neither the settle nor the device's creation is in any figure of a step. The
+  exchange with the helper is dsido-uinput-v4: A request of dsido-uinput-v1,
+  dsido-uinput-v2 or dsido-uinput-v3 is refused by its name, so a dsido and a
+  helper of two builds are not run together. `wlr inject`: Not at all. The
+  route's two protocols create a virtual keyboard and a virtual pointer and
+  neither sends a touch, so a touch is refused as not available before
+  anything is opened, with the action on record. A touch that had no
+  touchscreen to go through raises INPUT-012, and decides nothing about the
+  route as a way for keys and the pointer. With --wait-witness the command
+  first waits for a `dsisee input witness` window to say it has the keyboard
+  focus, by the note each leaves under XDG_RUNTIME_DIR/lamco-dsi-tools, looked
+  at every 50 ms, and opens nothing of its route before. The wait is recorded
+  as witness_wait with two stamps of its own, wait_started and observed, the
+  limit, how many witnesses left a note and whether one had the focus; it ends
+  before the action is recorded and before any step is requested, so no figure
+  of a step and no figure of `dsitell loop` holds it, and it does not count
+  against --timeout. When no witness has the focus by the end of the wait
+  nothing is sent, since keys sent then go to whatever has it: The capture
+  holds the wait, the injector is listed as not available with that reason,
+  the health summary raises INPUT-011 and says nothing of the route, and the
+  exit code is 1. For a touch through libei or the kernel route --wait-witness
+  also waits before the first touch step, for as long at most: On libei after
+  the touchscreen device starts emulating, and on the kernel route after the
+  device's settle, with the helper holding the first step until dsido gives it
+  the go-ahead. It waits until a witness's note says its seat has the touch
+  capability and the witness holds a wl_touch, which the witness writes anew
+  each time its seat says what it has, once the request for wl_touch is
+  flushed. That wait is recorded as touch_wait, with wait_started and
+  observed, the limit, how many witnesses left a note and whether one said so
+  (touch); the first touch step is requested after it, so no figure of a step
+  holds it. Steps are sent when it ends either way, and `dsitell loop` says
+  what the seat had. A replay takes no such wait.
+
+NEEDS:
+  The session bus, a portal whose RemoteDesktop interface is version 2 or
+  later, a compositor that supports ConnectToEIS, and a person at the desktop
+  to approve the dialog. Built with the eis feature.
+
+GATES:
+  Permission dialog:  yes, a person has to approve it on the desktop
+  Privilege:          no
+  Side effects:       yes, it changes the machine's state
+
+$ dsido help eis replay
+dsido eis replay
+
+  Send a recorded action again through libei and the RemoteDesktop portal
+
+SYNTAX:
+  dsido eis replay <capture> [--settle-ms <ms>] [--dialog-timeout <seconds>] [--persist <mode>] [--restore-token <file>] [--out <file>]
+
+ARGUMENTS:
+  <capture>                             The capture a `dsido <route> inject
+                                        --out` wrote. Its action is sent
+                                        again.
+  --settle-ms <ms>                      For a touch: How long the touchscreen
+                                        device is given after it starts
+                                        emulating before the first touch step
+                                        (default: 200, at most 5000).
+  --dialog-timeout <seconds>            Longest wait for the permission dialog
+                                        to be answered (default: 120; 0 for no
+                                        limit).
+  --persist <none|transient|permanent>  Ask the portal to keep the permission,
+                                        for as long as this program runs
+                                        (transient) or until it is revoked
+                                        (permanent), which has it answer Start
+                                        with a restore token. Needs
+                                        --restore-token. Default: none.
+  --restore-token <file>                The file a restore token is kept in. A
+                                        token it holds is sent with the
+                                        session, and a token the portal
+                                        answers with is written to it, mode
+                                        0600. A capture never holds a token's
+                                        text, only its length and its SHA-256.
+  --out <file>                          Also write the capture to this file.
+
+EXAMPLES:
+  dsido eis replay inject.json --out replayed.json
+  dsido --json eis replay sway-inject.json
+
+NOTES:
+  Reads the capture a `dsido eis inject`, `dsido wlr inject` or `dsido kernel
+  inject` wrote, takes the action its `action` record holds (the word, the key
+  or text or position, for a touch its gesture with both ends of a drag, its
+  count of motions and the time after each, and the extent) and sends that
+  action again through libei, as `eis inject` sends one: The portal session,
+  the dialog, ConnectToEIS, and one libei frame for each step. --persist and
+  --restore-token do here what they do for `eis inject`: The session asks for
+  a restore token and sends the one the file holds. A touch is given
+  --settle-ms before its first step, as `eis inject` gives it without
+  --wait-witness. The capture may come from any route and any machine: The
+  steps of an action are planned from the action alone, from the one table
+  every route shares, so the same action is the same steps, with the same
+  pauses between them. What is replayed is the stimulus. What the desktop does
+  with it is whatever this desktop does, and the times of the new capture are
+  this run's own. The command reads nothing else from the old capture: Not its
+  steps, not its times, not its keymap. It writes a capture exactly as
+  `inject` does, whose `action` record also has `replay_of`: The route the
+  replayed capture came through, the version that wrote it and when it was
+  closed. The old file's name is not recorded. Taken with `dsisee input
+  witness`, the two captures of the original and the two of the replay give
+  `dsitell loop` two closed loops, and `dsitell compare` and `dsitell matrix`
+  set captures of the replay on several desktops side by side. Exit code 2 for
+  a file that is not a capture, holds no injection, or holds more than one
+  action.
+
+NEEDS:
+  An injection capture, and everything `eis inject` needs: The session bus, a
+  portal whose RemoteDesktop interface is version 2 or later, a compositor
+  that supports ConnectToEIS, and a person at the desktop to approve the
+  dialog. Built with the eis feature.
+
+GATES:
+  Permission dialog:  yes, a person has to approve it on the desktop
+  Privilege:          no
+  Side effects:       yes, it changes the machine's state
+
+$ dsido help wlr inject
+dsido wlr inject
+
+  Inject input through the wlroots virtual keyboard and pointer
+
+SYNTAX:
+  dsido wlr inject <key|text|click|move|scroll|touch> [value] [--at <x,y>] [--to <x,y>] [--steps <n>] [--step-ms <ms>] [--by <dx,dy>] [--button <b>] [--extent <w,h>] [--wait-witness <duration>] [--layout <layout[,variant]>] [--out <file>]
+
+ARGUMENTS:
+  <key|text|click|move|scroll|touch>  What to inject. The words mean the same
+                                      on every route.
+  [value]                             key: The key's name, which is one
+                                      character of the US layout (a, A, ?, 5)
+                                      or one of esc, enter, tab, space,
+                                      backspace, delete, insert, home, end,
+                                      pageup, pagedown, up, down, left, right,
+                                      f1 to f12, leftshift, rightshift,
+                                      leftctrl, rightctrl, leftalt, rightalt,
+                                      leftmeta, rightmeta, capslock, menu,
+                                      pause, sysrq, scrolllock. text: The text
+                                      to type. touch: The gesture, tap or
+                                      drag. click, move and scroll take no
+                                      value.
+  --at <x,y>                          click: Move the pointer to this position
+                                      first. move: Move it there. Without --at
+                                      a click happens where the pointer is.
+                                      touch tap: Where the finger goes down
+                                      and comes up. touch drag: Where it goes
+                                      down.
+  --to <x,y>                          touch drag: Where the finger comes up,
+                                      inside --extent.
+  --steps <n>                         touch drag: How many motions the
+                                      straight way from --at to --to is sent
+                                      as, 1 to 1000 (default: 10).
+  --step-ms <ms>                      touch drag: How long after each motion
+                                      the next step is sent, 1 to 1000
+                                      (default: 10).
+  --by <dx,dy>                        move: A relative motion. scroll: Wheel
+                                      notches; positive is right and down.
+  --button <left|right|middle>        click: The button (default: left).
+  --extent <w,h>                      The area --at is in (default:
+                                      1920,1080). A position outside it is
+                                      refused.
+  --wait-witness <duration>           Send nothing until a `dsisee input
+                                      witness` window says it has the keyboard
+                                      focus, for this long at most, as 20s or
+                                      2m. When none has it by then nothing is
+                                      sent and the command exits 1.
+  --layout <layout[,variant]>         The keyboard layout to upload and to
+                                      type a text on, by its XKB name: us, gb,
+                                      de or fr (default: us). A layout no
+                                      table was generated for is refused.
+  --out <file>                        Also write the capture to this file.
+
+EXAMPLES:
+  dsido wlr inject key enter
+  dsido wlr inject text "Hello, world"
+  dsido wlr inject click --at 640,400 --extent 1280,720
+  dsido wlr inject scroll --by 0,-2
+  dsido wlr inject text hello --wait-witness 20s --out inject.json
+  dsido wlr inject text 'Grüße' --layout de --out inject.json
+
+NOTES:
+  Connects to the Wayland display as a client and binds only the manager the
+  action needs, so a compositor with one of the two still serves the actions
+  that one covers; a manager that is not advertised is reported as not
+  available. No dialog is shown and nobody is asked. A virtual keyboard has no
+  keymap until its client uploads one, so the command uploads the US layout
+  (rules evdev, model pc105, layout us) as an XKB keymap the compositor
+  compiles, and records the text it uploaded: The keys then produce what the
+  shared table says whatever layout the desktop's own keyboards use. The
+  compositor does not work out a virtual keyboard's modifier state from its
+  keys, so the command sends it, which is the modifiers step around a key that
+  needs Shift. Absolute positions are sent with the extent, which is how the
+  protocol scales them to the output. Each request carries the instrument's
+  clock in milliseconds as its time. Neither protocol has an event, so a
+  refusal arrives as a protocol error: A round trip after the devices are
+  created and one after the last step bring it back, and `unauthorized` on the
+  keyboard is reported as refused. Each round trip has 10 seconds. One the
+  compositor does not answer is recorded as round_trip_unanswered and reported
+  as timed out, with exit code 2; after the last step that means the steps
+  were written and nothing shows the compositor read them. With --layout the
+  keymap that is uploaded is that layout's, by the same include names with its
+  symbols in the place of the US ones (pc+de+inet(evdev) for de), and a text
+  is typed with the keys the layout has its characters on: z and y change
+  places on de, a and q on fr, the pound sign is Shift and 3 on gb. The key of
+  each character comes from a table generated from xkeyboard-config's symbols
+  files by scripts/make-layout-tables.py, which compiles the keymap with
+  xkbcomp and gives each keysym its character from xorgproto's keysymdef.h;
+  the generated file states the versions, and nothing in it is written from
+  memory. A character on the layout's third level is typed with the right Alt
+  key held, and one on the fourth with Shift too, each followed by the
+  modifier state it makes. A character the layout cannot type is refused: It
+  is left out, the rest is typed, and the action record names it with its code
+  point and why, which is that the layout has no key for it, or has it only on
+  a dead key (the circumflex on de), which types nothing by itself; no
+  sequence of keys is composed for an accented letter. That raises INPUT-007.
+  The action record has layout and key_table, and the keymap record the
+  layout's name. A layout with a variant, as de,nodeadkeys, is refused until a
+  table is generated for it. The libei and kernel routes take no --layout:
+  There the compositor's layout decides, and a text is sent as the keys of a
+  US layout. key presses and releases one key, with Shift held when the name
+  is a character that needs it. text types each character as the key that
+  produces it on a US layout, from one table every route shares; a character
+  with no key in it is skipped and reported, and a text with no key at all is
+  an error. click presses and releases a button, after an absolute motion when
+  --at is given. move is one absolute or one relative motion. scroll is wheel
+  notches on each axis that has any. touch is one finger on a touchscreen: tap
+  puts it down at --at, holds it 30 ms and lifts it; drag puts it down at
+  --at, moves it to --to along a straight line in --steps motions, each a
+  frame of its own with --step-ms after it (10 ms unless the line says
+  otherwise, so a drag is never written in one burst), and lifts it there.
+  Several fingers at once are not in the vocabulary: Every touch is one touch
+  point, whose number each step carries all the same (touch_id, 0). The steps
+  are touch_down, touch_motion and touch_up, and each is followed by the
+  route's own frame, as every step is. The command writes a capture: The
+  action, each step as it was sent with the instrument's time before the
+  request (requested) and after it was written (sent) and the protocol's own
+  time where it has one, and a keymap record that says whose keymap decides
+  what the keys produce. The steps are numbered, which is what `dsitell loop`
+  pairs with the events `dsisee input witness` records. The command does not
+  check that the desktop received or acted on anything. Exit code 2 for an
+  action that is not well formed. A touch goes where a route has a touchscreen
+  for it. `eis inject`: Through libei's ei_touchscreen. The portal session
+  then selects the touchscreen with the keyboard and the pointer (devices 7 in
+  the place of 3), the seat is asked for the touchscreen capability, and a
+  touch's position is laid over the device's regions, since the protocol's
+  text has a touch that goes down outside them discarded with its later
+  motions: --extent is scaled onto the bounding box of the regions
+  (regions_bounds of device_used), so a position keeps its share of the way
+  across, and a line whose --extent is that box's own size sends what it
+  names. Each touch_down and touch_motion record holds where it was sent
+  (sent_x, sent_y), whether that is inside a region (in_region) and which
+  (region), and how it was placed (placed); a device that announced no region
+  is sent the position as given and in_region is false. A position in no
+  region raises INPUT-013. An absolute pointer's position is sent as given, as
+  before; devices_granted records what Start answered with beside what was
+  selected. A session that was not granted the touchscreen, or among whose
+  devices none announced the interface within 10 seconds, ends as not
+  available and says which of the two it was; with no device resumed at all it
+  is a time-out, as for any other action. A session for any other action
+  selects and binds what it always did. A compositor gives its seat the touch
+  capability a little after the touchscreen device is resumed (on GNOME Shell
+  48.7, 5.3 ms after the first touch step was requested, so that step reached
+  no window), so the device starts emulating and is then given --settle-ms
+  (default 200, at most 5000) before the first touch step is requested; the
+  settle is a record of its own (settle, with settle_ms and two stamps,
+  settle_started and settle_ended). With --wait-witness it is not given the
+  settle: It waits instead, as below. `kernel inject`: Through a device of its
+  own kind that the helper creates, a touchscreen in the kernel's multitouch
+  protocol B with ten slots (ABS_MT_SLOT, ABS_MT_TRACKING_ID,
+  ABS_MT_POSITION_X and ABS_MT_POSITION_Y over the extent, BTN_TOUCH and the
+  property INPUT_PROP_DIRECT) and nothing of a keyboard or a pointer; a slot
+  is a touch point's number, and each contact gets a tracking id of its own.
+  The two position axes are made with a resolution of 4 units a millimeter, so
+  the device has a size, and device_created lists every absolute axis with its
+  lowest and highest value and its resolution (axes), which is what a reader
+  of the device is told. A touch needs an extent of at least 2 each way, since
+  an axis from 0 to 0 has no range. Each run of the command makes a device of
+  its own and removes it, and the first contact of every device is tracking id
+  0 in slot 0. A touch_mapping record follows device_created: The range the
+  two position axes advertise (advertised_x, advertised_y), each end of the
+  touch with its axis value, which is the position of --extent itself, and its
+  share of the way across each axis (x_share, y_share), and output as not
+  read, since which output a desktop maps a touchscreen to is the desktop's to
+  decide and a uinput device names none. The device is given --settle-ms
+  before the first step and --settle-after-ms after the last, and
+  device_destroyed holds four stamps of it (first_event, last_event,
+  destroy_requested, destroyed) with frames_written and
+  kept_after_last_event_ns, so a capture shows how long a reader had to find
+  the device and to take its last events. The settle is a record of its own
+  (settle, with settle_ms and two stamps, settle_started and settle_ended, the
+  helper's readings), and the first step is requested only after it, so that
+  neither the settle nor the device's creation is in any figure of a step. The
+  exchange with the helper is dsido-uinput-v4: A request of dsido-uinput-v1,
+  dsido-uinput-v2 or dsido-uinput-v3 is refused by its name, so a dsido and a
+  helper of two builds are not run together. `wlr inject`: Not at all. The
+  route's two protocols create a virtual keyboard and a virtual pointer and
+  neither sends a touch, so a touch is refused as not available before
+  anything is opened, with the action on record. A touch that had no
+  touchscreen to go through raises INPUT-012, and decides nothing about the
+  route as a way for keys and the pointer. With --wait-witness the command
+  first waits for a `dsisee input witness` window to say it has the keyboard
+  focus, by the note each leaves under XDG_RUNTIME_DIR/lamco-dsi-tools, looked
+  at every 50 ms, and opens nothing of its route before. The wait is recorded
+  as witness_wait with two stamps of its own, wait_started and observed, the
+  limit, how many witnesses left a note and whether one had the focus; it ends
+  before the action is recorded and before any step is requested, so no figure
+  of a step and no figure of `dsitell loop` holds it, and it does not count
+  against --timeout. When no witness has the focus by the end of the wait
+  nothing is sent, since keys sent then go to whatever has it: The capture
+  holds the wait, the injector is listed as not available with that reason,
+  the health summary raises INPUT-011 and says nothing of the route, and the
+  exit code is 1. For a touch through libei or the kernel route --wait-witness
+  also waits before the first touch step, for as long at most: On libei after
+  the touchscreen device starts emulating, and on the kernel route after the
+  device's settle, with the helper holding the first step until dsido gives it
+  the go-ahead. It waits until a witness's note says its seat has the touch
+  capability and the witness holds a wl_touch, which the witness writes anew
+  each time its seat says what it has, once the request for wl_touch is
+  flushed. That wait is recorded as touch_wait, with wait_started and
+  observed, the limit, how many witnesses left a note and whether one said so
+  (touch); the first touch step is requested after it, so no figure of a step
+  holds it. Steps are sent when it ends either way, and `dsitell loop` says
+  what the seat had. A replay takes no such wait.
+
+NEEDS:
+  A Wayland display whose compositor advertises
+  zwp_virtual_keyboard_manager_v1 (for key and text) or
+  zwlr_virtual_pointer_manager_v1 (for click, move and scroll), which wlroots
+  compositors such as Sway do and GNOME and KDE do not. Built with the input
+  feature.
+
+GATES:
+  Permission dialog:  no
+  Privilege:          no
+  Side effects:       yes, it changes the machine's state
+
+$ dsido help wlr replay
+dsido wlr replay
+
+  Send a recorded action again through the wlroots virtual keyboard and pointer
+
+SYNTAX:
+  dsido wlr replay <capture> [--out <file>]
+
+ARGUMENTS:
+  <capture>     The capture a `dsido <route> inject --out` wrote. Its action
+                is sent again.
+  --out <file>  Also write the capture to this file.
+
+EXAMPLES:
+  dsido wlr replay inject.json --out replayed.json
+  dsido --json wlr replay gnome-inject.json
+
+NOTES:
+  Reads the capture a `dsido eis inject`, `dsido wlr inject` or `dsido kernel
+  inject` wrote, takes the action its `action` record holds (the word, the key
+  or text or position, for a touch its gesture with both ends of a drag, its
+  count of motions and the time after each, and the extent) and sends that
+  action again through the wlroots virtual keyboard and pointer, as `wlr
+  inject` sends one, with the US keymap that command uploads. The capture may
+  come from any route and any machine: The steps of an action are planned from
+  the action alone, from the one table every route shares, so the same action
+  is the same steps, with the same pauses between them. What is replayed is
+  the stimulus. What the desktop does with it is whatever this desktop does,
+  and the times of the new capture are this run's own. The command reads
+  nothing else from the old capture: Not its steps, not its times, not its
+  keymap. It writes a capture exactly as `inject` does, whose `action` record
+  also has `replay_of`: The route the replayed capture came through, the
+  version that wrote it and when it was closed. The old file's name is not
+  recorded. Taken with `dsisee input witness`, the two captures of the
+  original and the two of the replay give `dsitell loop` two closed loops, and
+  `dsitell compare` and `dsitell matrix` set captures of the replay on several
+  desktops side by side. Exit code 2 for a file that is not a capture, holds
+  no injection, or holds more than one action.
+
+NEEDS:
+  An injection capture, and everything `wlr inject` needs: A Wayland display
+  whose compositor advertises the virtual keyboard or the virtual pointer
+  manager the action uses. Built with the input feature.
+
+GATES:
+  Permission dialog:  no
+  Privilege:          no
+  Side effects:       yes, it changes the machine's state
+
+$ dsido help kernel inject
+dsido kernel inject
+
+  Inject input through a kernel uinput device
+
+SYNTAX:
+  dsido kernel inject <key|text|click|move|scroll|touch> [value] [--at <x,y>] [--to <x,y>] [--steps <n>] [--step-ms <ms>] [--by <dx,dy>] [--button <b>] [--extent <w,h>] [--helper <path>] [--elevate-with <program>] [--settle-ms <ms>] [--settle-after-ms <ms>] [--wait-witness <duration>] [--out <file>]
+
+ARGUMENTS:
+  <key|text|click|move|scroll|touch>  What to inject. The words mean the same
+                                      on every route.
+  [value]                             key: The key's name, which is one
+                                      character of the US layout (a, A, ?, 5)
+                                      or one of esc, enter, tab, space,
+                                      backspace, delete, insert, home, end,
+                                      pageup, pagedown, up, down, left, right,
+                                      f1 to f12, leftshift, rightshift,
+                                      leftctrl, rightctrl, leftalt, rightalt,
+                                      leftmeta, rightmeta, capslock, menu,
+                                      pause, sysrq, scrolllock. text: The text
+                                      to type. touch: The gesture, tap or
+                                      drag. click, move and scroll take no
+                                      value.
+  --at <x,y>                          click: Move the pointer to this position
+                                      first. move: Move it there. Without --at
+                                      a click happens where the pointer is.
+                                      touch tap: Where the finger goes down
+                                      and comes up. touch drag: Where it goes
+                                      down.
+  --to <x,y>                          touch drag: Where the finger comes up,
+                                      inside --extent.
+  --steps <n>                         touch drag: How many motions the
+                                      straight way from --at to --to is sent
+                                      as, 1 to 1000 (default: 10).
+  --step-ms <ms>                      touch drag: How long after each motion
+                                      the next step is sent, 1 to 1000
+                                      (default: 10).
+  --by <dx,dy>                        move: A relative motion. scroll: Wheel
+                                      notches; positive is right and down.
+  --button <left|right|middle>        click: The button (default: left).
+  --extent <w,h>                      The area --at is in (default:
+                                      1920,1080). A position outside it is
+                                      refused.
+  --wait-witness <duration>           Send nothing until a `dsisee input
+                                      witness` window says it has the keyboard
+                                      focus, for this long at most, as 20s or
+                                      2m. When none has it by then nothing is
+                                      sent and the command exits 1.
+  --helper <path>                     The helper program (default:
+                                      dsido-uinput in the directory dsido is
+                                      in).
+  --elevate-with <program>            Start the helper with this program, for
+                                      example sudo. Without it the helper runs
+                                      as the user dsido runs as.
+  --settle-ms <ms>                    How long the new device is given before
+                                      the first step (default: 500, at most
+                                      5000). A desktop reads a device only
+                                      once udev has announced it.
+  --settle-after-ms <ms>              How long the device is kept after the
+                                      last step before it is removed (default:
+                                      250, at most 5000). A reader takes the
+                                      last events when it next reads the
+                                      device, and a device that is gone by
+                                      then has taken them with it.
+  --out <file>                        Also write the capture to this file.
+
+EXAMPLES:
+  dsido kernel inject key enter
+  dsido kernel inject text hello --elevate-with sudo
+  dsido kernel inject click --at 640,400 --extent 1920,1080
+  dsido kernel inject move --by 40,-10 --settle-ms 800
+  dsido kernel inject touch tap --at 640,400 --elevate-with sudo
+  dsido kernel inject touch drag --at 100,200 --to 500,100 --out drag.json
+  dsido kernel inject touch drag --at 100,200 --to 500,100 --steps 20 --step-ms 16 --settle-ms 1500 --settle-after-ms 500
+
+NOTES:
+  dsido opens nothing itself. It starts the helper dsido-uinput, hands it the
+  steps as one line of JSON, and records what the helper reports. The helper
+  is the only program of the toolkit that opens /dev/uinput. Privilege is
+  checked by trying: The helper first reports who it runs as and the node's
+  owner and mode, then opens the node, and the kernel decides. A user who may
+  not open it gets a refusal that names the user, the owner and the mode; a
+  machine with no /dev/uinput gets not available. The helper changes no
+  permission, loads no kernel module, asks for no password, takes no path or
+  command from its request, bounds everything in it, and refuses to run
+  set-user-ID. dsido never raises its own rights: --elevate-with names the
+  program that starts the helper, and that program asks whatever it asks. The
+  helper creates one device named `dsido virtual input` with only what the
+  steps need (a whole keyboard for keys; buttons with the relative axes, the
+  wheels or the absolute axes for the pointer), waits --settle-ms, writes each
+  step, waits --settle-after-ms, and removes the device. The input reaches
+  every program that reads input devices, the compositor among them, whose
+  active layout decides what a key produces; nothing on this route can read
+  that layout, and the keymap record says so. The two times of a step are the
+  helper's readings of the clock dsido reads; the kernel's own time for the
+  event does not come back to the writer. key presses and releases one key,
+  with Shift held when the name is a character that needs it. text types each
+  character as the key that produces it on a US layout, from one table every
+  route shares; a character with no key in it is skipped and reported, and a
+  text with no key at all is an error. click presses and releases a button,
+  after an absolute motion when --at is given. move is one absolute or one
+  relative motion. scroll is wheel notches on each axis that has any. touch is
+  one finger on a touchscreen: tap puts it down at --at, holds it 30 ms and
+  lifts it; drag puts it down at --at, moves it to --to along a straight line
+  in --steps motions, each a frame of its own with --step-ms after it (10 ms
+  unless the line says otherwise, so a drag is never written in one burst),
+  and lifts it there. Several fingers at once are not in the vocabulary: Every
+  touch is one touch point, whose number each step carries all the same
+  (touch_id, 0). The steps are touch_down, touch_motion and touch_up, and each
+  is followed by the route's own frame, as every step is. The command writes a
+  capture: The action, each step as it was sent with the instrument's time
+  before the request (requested) and after it was written (sent) and the
+  protocol's own time where it has one, and a keymap record that says whose
+  keymap decides what the keys produce. The steps are numbered, which is what
+  `dsitell loop` pairs with the events `dsisee input witness` records. The
+  command does not check that the desktop received or acted on anything. Exit
+  code 2 for an action that is not well formed. A touch goes where a route has
+  a touchscreen for it. `eis inject`: Through libei's ei_touchscreen. The
+  portal session then selects the touchscreen with the keyboard and the
+  pointer (devices 7 in the place of 3), the seat is asked for the touchscreen
+  capability, and a touch's position is laid over the device's regions, since
+  the protocol's text has a touch that goes down outside them discarded with
+  its later motions: --extent is scaled onto the bounding box of the regions
+  (regions_bounds of device_used), so a position keeps its share of the way
+  across, and a line whose --extent is that box's own size sends what it
+  names. Each touch_down and touch_motion record holds where it was sent
+  (sent_x, sent_y), whether that is inside a region (in_region) and which
+  (region), and how it was placed (placed); a device that announced no region
+  is sent the position as given and in_region is false. A position in no
+  region raises INPUT-013. An absolute pointer's position is sent as given, as
+  before; devices_granted records what Start answered with beside what was
+  selected. A session that was not granted the touchscreen, or among whose
+  devices none announced the interface within 10 seconds, ends as not
+  available and says which of the two it was; with no device resumed at all it
+  is a time-out, as for any other action. A session for any other action
+  selects and binds what it always did. A compositor gives its seat the touch
+  capability a little after the touchscreen device is resumed (on GNOME Shell
+  48.7, 5.3 ms after the first touch step was requested, so that step reached
+  no window), so the device starts emulating and is then given --settle-ms
+  (default 200, at most 5000) before the first touch step is requested; the
+  settle is a record of its own (settle, with settle_ms and two stamps,
+  settle_started and settle_ended). With --wait-witness it is not given the
+  settle: It waits instead, as below. `kernel inject`: Through a device of its
+  own kind that the helper creates, a touchscreen in the kernel's multitouch
+  protocol B with ten slots (ABS_MT_SLOT, ABS_MT_TRACKING_ID,
+  ABS_MT_POSITION_X and ABS_MT_POSITION_Y over the extent, BTN_TOUCH and the
+  property INPUT_PROP_DIRECT) and nothing of a keyboard or a pointer; a slot
+  is a touch point's number, and each contact gets a tracking id of its own.
+  The two position axes are made with a resolution of 4 units a millimeter, so
+  the device has a size, and device_created lists every absolute axis with its
+  lowest and highest value and its resolution (axes), which is what a reader
+  of the device is told. A touch needs an extent of at least 2 each way, since
+  an axis from 0 to 0 has no range. Each run of the command makes a device of
+  its own and removes it, and the first contact of every device is tracking id
+  0 in slot 0. A touch_mapping record follows device_created: The range the
+  two position axes advertise (advertised_x, advertised_y), each end of the
+  touch with its axis value, which is the position of --extent itself, and its
+  share of the way across each axis (x_share, y_share), and output as not
+  read, since which output a desktop maps a touchscreen to is the desktop's to
+  decide and a uinput device names none. The device is given --settle-ms
+  before the first step and --settle-after-ms after the last, and
+  device_destroyed holds four stamps of it (first_event, last_event,
+  destroy_requested, destroyed) with frames_written and
+  kept_after_last_event_ns, so a capture shows how long a reader had to find
+  the device and to take its last events. The settle is a record of its own
+  (settle, with settle_ms and two stamps, settle_started and settle_ended, the
+  helper's readings), and the first step is requested only after it, so that
+  neither the settle nor the device's creation is in any figure of a step. The
+  exchange with the helper is dsido-uinput-v4: A request of dsido-uinput-v1,
+  dsido-uinput-v2 or dsido-uinput-v3 is refused by its name, so a dsido and a
+  helper of two builds are not run together. `wlr inject`: Not at all. The
+  route's two protocols create a virtual keyboard and a virtual pointer and
+  neither sends a touch, so a touch is refused as not available before
+  anything is opened, with the action on record. A touch that had no
+  touchscreen to go through raises INPUT-012, and decides nothing about the
+  route as a way for keys and the pointer. With --wait-witness the command
+  first waits for a `dsisee input witness` window to say it has the keyboard
+  focus, by the note each leaves under XDG_RUNTIME_DIR/lamco-dsi-tools, looked
+  at every 50 ms, and opens nothing of its route before. The wait is recorded
+  as witness_wait with two stamps of its own, wait_started and observed, the
+  limit, how many witnesses left a note and whether one had the focus; it ends
+  before the action is recorded and before any step is requested, so no figure
+  of a step and no figure of `dsitell loop` holds it, and it does not count
+  against --timeout. When no witness has the focus by the end of the wait
+  nothing is sent, since keys sent then go to whatever has it: The capture
+  holds the wait, the injector is listed as not available with that reason,
+  the health summary raises INPUT-011 and says nothing of the route, and the
+  exit code is 1. For a touch through libei or the kernel route --wait-witness
+  also waits before the first touch step, for as long at most: On libei after
+  the touchscreen device starts emulating, and on the kernel route after the
+  device's settle, with the helper holding the first step until dsido gives it
+  the go-ahead. It waits until a witness's note says its seat has the touch
+  capability and the witness holds a wl_touch, which the witness writes anew
+  each time its seat says what it has, once the request for wl_touch is
+  flushed. That wait is recorded as touch_wait, with wait_started and
+  observed, the limit, how many witnesses left a note and whether one said so
+  (touch); the first touch step is requested after it, so no figure of a step
+  holds it. Steps are sent when it ends either way, and `dsitell loop` says
+  what the seat had. A replay takes no such wait.
+
+NEEDS:
+  The dsido-uinput helper, a kernel with uinput (/dev/uinput), and the right
+  to open that node for writing, which is root's by default. Built with the
+  kernel feature.
+
+GATES:
+  Permission dialog:  no
+  Privilege:          yes, more than the logged-in user has
+  Side effects:       yes, it changes the machine's state
+
+$ dsido help kernel replay
+dsido kernel replay
+
+  Send a recorded action again through a kernel uinput device
+
+SYNTAX:
+  dsido kernel replay <capture> [--helper <path>] [--elevate-with <program>] [--settle-ms <ms>] [--settle-after-ms <ms>] [--out <file>]
+
+ARGUMENTS:
+  <capture>                 The capture a `dsido <route> inject --out` wrote.
+                            Its action is sent again.
+  --helper <path>           The helper program (default: dsido-uinput in the
+                            directory dsido is in).
+  --elevate-with <program>  Start the helper with this program, for example
+                            sudo. Without it the helper runs as the user dsido
+                            runs as.
+  --settle-ms <ms>          How long the new device is given before the first
+                            step (default: 500, at most 5000).
+  --settle-after-ms <ms>    How long the device is kept after the last step
+                            before it is removed (default: 250, at most 5000).
+  --out <file>              Also write the capture to this file.
+
+EXAMPLES:
+  dsido kernel replay inject.json --elevate-with sudo --out replayed.json
+  dsido --json kernel replay inject.json
+
+NOTES:
+  Reads the capture a `dsido eis inject`, `dsido wlr inject` or `dsido kernel
+  inject` wrote, takes the action its `action` record holds (the word, the key
+  or text or position, for a touch its gesture with both ends of a drag, its
+  count of motions and the time after each, and the extent) and sends that
+  action again through a uinput device the dsido-uinput helper creates, as
+  `kernel inject` sends one. It reaches every program that reads input
+  devices, whatever session it is started from. The capture may come from any
+  route and any machine: The steps of an action are planned from the action
+  alone, from the one table every route shares, so the same action is the same
+  steps, with the same pauses between them. What is replayed is the stimulus.
+  What the desktop does with it is whatever this desktop does, and the times
+  of the new capture are this run's own. The command reads nothing else from
+  the old capture: Not its steps, not its times, not its keymap. It writes a
+  capture exactly as `inject` does, whose `action` record also has
+  `replay_of`: The route the replayed capture came through, the version that
+  wrote it and when it was closed. The old file's name is not recorded. Taken
+  with `dsisee input witness`, the two captures of the original and the two of
+  the replay give `dsitell loop` two closed loops, and `dsitell compare` and
+  `dsitell matrix` set captures of the replay on several desktops side by
+  side. Exit code 2 for a file that is not a capture, holds no injection, or
+  holds more than one action.
+
+NEEDS:
+  An injection capture, and everything `kernel inject` needs: The dsido-uinput
+  helper, a kernel with uinput (/dev/uinput), and the right to open that node
+  for writing, which is root's by default. Built with the kernel feature.
+
+GATES:
+  Permission dialog:  no
+  Privilege:          yes, more than the logged-in user has
+  Side effects:       yes, it changes the machine's state
+
+$ dsido help input-capture enable
+dsido input-capture enable
+
+  Open an InputCapture session, enable it, and record each activation
+
+SYNTAX:
+  dsido input-capture enable [--duration <seconds>] [--capabilities <list>] [--dialog-timeout <seconds>] [--out <file>]
+
+ARGUMENTS:
+  -d, --duration <seconds>    How long the session stays enabled (default:
+                              15).
+  --capabilities <list>       The kinds of input to ask for, of keyboard,
+                              pointer and touchscreen, separated by commas
+                              (default: keyboard,pointer).
+  --dialog-timeout <seconds>  Longest wait for the permission dialog to be
+                              answered (default: 120; 0 for no limit).
+  --out <file>                Also write the capture to this file.
+
+EXAMPLES:
+  dsido input-capture enable
+  dsido input-capture enable --duration 30 --out input-capture.json
+
+NOTES:
+  Input in the other direction: Toward a program. It opens the session `dsisee
+  input capture` opens, with the same records (the version, the capabilities,
+  the zones, a barrier on each edge of every zone and the portal's answer to
+  each), and then does what dsisee does not: It takes the session's libei
+  socket with ConnectToEIS and calls Enable. From then until the duration
+  ends, the pointer is taken from the desktop when it crosses a barrier. Each
+  time, the portal's Activated signal is recorded with its activation id, the
+  barrier that was crossed and the cursor position, and the command calls
+  Release at once, so the input is the desktop's again within one round trip
+  and nobody is left without a pointer. Enable, Release and the closing
+  Disable are each recorded with when they were asked and when the portal
+  answered, and Deactivated, Disabled and ZonesChanged as they arrive. The
+  libei socket is held and not read: The captured events themselves are not
+  recorded. The session is disabled and closed before the command returns.
+
+NEEDS:
+  The session bus, a portal that exports InputCapture (GNOME and KDE do;
+  wlroots compositors do not), and a person at the desktop to approve the
+  dialog and to move the pointer across an edge. Built with the eis feature.
+
+GATES:
+  Permission dialog:  yes, a person has to approve it on the desktop
+  Privilege:          no
+  Side effects:       yes, it changes the machine's state
+
+$ dsido help screen animate
+dsido screen animate
+
+  Open a window that presents a marked frame at a requested rate
+
+SYNTAX:
+  dsido screen animate [--duration <seconds>] [--rate <hz>] [--pattern <pattern>] [--fullscreen] [--out <file>] [--soak <duration>] [--soak-cap <size>] [--soak-progress <duration>] [--output <name>] [--inhibit-idle]
+
+ARGUMENTS:
+  -d, --duration <seconds>    How long the window stays open and presents
+                              (default: 10). It is the window asked for and
+                              does not count against the global --timeout.
+  --rate <hz>                 Frames to present in a second, 1 to 240
+                              (default: 60). Above the output's refresh rate
+                              the compositor replaces frames before it shows
+                              them, and says so in its feedback.
+  --pattern <marker|flash>    What changes from one frame to the next beside
+                              the marker. marker (the default): Nothing, so a
+                              commit damages the marker's 216 by 216 pixels.
+                              flash: The whole window, between two dark
+                              shades, so a commit damages all of it.
+  --fullscreen                Ask the compositor to make the window fill an
+                              output.
+  --out <file>                Also write the capture to this file.
+  --soak <duration>           A long run: Record for this long (as 90s, 30m or
+                              2h) in the place of --duration, and write the
+                              capture to --out as a stream while the run goes.
+                              Needs --out.
+  --soak-cap <size>           With --soak: End the run when its file reaches
+                              this size, as 500M or 4G in powers of 1024
+                              (default: 4G; 0 for no cap).
+  --soak-progress <duration>  With --soak: Say on standard error how far the
+                              run is, this often (default: 60s; 0 for never).
+                              Nothing is said with --json.
+  -o, --output <name>         Make the window fill this output, by the name
+                              wl_output gives it. A name no output has ends
+                              the command as not available, with the names
+                              there are.
+  --inhibit-idle              Hold the idle inhibitors of logind and of the
+                              session's screen saver service while the window
+                              presents, as `dsido session inhibit` does, so
+                              that a long run is not locked away by the
+                              desktop's idle timer. Each step is recorded.
+
+EXAMPLES:
+  dsido screen animate --soak 10m --inhibit-idle --out animate.jsonl
+  dsido screen animate --out animate.json
+  dsido screen animate --rate 30 --duration 20 --out animate.json
+  dsido screen animate --pattern flash --fullscreen --out animate.json
+  dsitell glass animate.json capture.json
+  dsido screen animate --soak 30m --out animate.jsonl
+  dsido screen animate --output HDMI-A-1 --out animate.json
+
+NOTES:
+  Changes what the screen shows, on its own initiative and for as long as it
+  runs, which is why it is here and not in dsisee. A capture route delivers a
+  frame when the screen changes: A screen cast's stream has a variable frame
+  rate by its own format, and a copy with damage waits for damage. So a
+  capture probe of an idle screen gets a handful of frames and no
+  distribution. This is the change such a probe needs: Run it, and run `dsisee
+  capture probe` beside it. It opens one ordinary window, titled `dsido screen
+  animate`, and commits a frame for each tick of a schedule: Tick n is due n
+  periods after the first, where a period is one second divided by --rate.
+  Each frame carries a screen marker in the window's top left corner, a block
+  that encodes the frame's number, so that a capture taken with --read-markers
+  can say which frame each of its buffers shows. The marker is 9 by 9 cells,
+  each one solid black or white and 24 pixels of the window's buffer wide and
+  high (smaller in a window with less room, down to 6): A quiet zone of one
+  light cell around a block of 7 by 7, whose first and last rows are the
+  finder (dark, light, three dark, light, dark), whose first and last columns
+  are dark rails, and whose 25 inner cells carry, row by row with light for 1,
+  one bit that says the animation drew it, the frame's number modulo 65536 in
+  16 bits, and a CRC-8 (polynomial 0x07, started at 0xFF) over the other 17
+  bits. Cells that large and of those two colors survive scaling, color
+  conversion and chroma subsampling. Recorded: What was asked for (action);
+  the window's own life as the witness records it (window_requested, each
+  configure with its states, surface_enter and surface_leave); each commit,
+  with the tick it is for, the marker's counter, and two stamps on the
+  instrument's clock, when the tick was due (deadline) and when the commit was
+  made (requested); each frame callback; and each presentation feedback,
+  presented with the time the compositor says the frame was shown, on the
+  clock the compositor names, and the refresh period, or discarded for a frame
+  a later commit replaced before it was shown. Its own missed deadlines are
+  records too (deadline_missed): A tick the instrument reached more than a
+  period late gets no frame, it and the ticks passed with it are counted with
+  the reason woke_late, and the schedule goes on from the tick that is due
+  next, so a late wake is never made up for with a burst; a tick for which
+  every buffer was still with the compositor is counted with the reason
+  no_free_buffer. The summary gives the commits, how many the compositor
+  presented and did not, the ticks missed by reason, the time from a tick
+  being due to its commit, the interval between presented frames on the
+  compositor's clock, and how many frames came more than one and a half
+  refresh periods after the one before. The window takes no input and binds no
+  seat. Keep the pointer and other windows off the marker while a capture
+  reads it. `dsitell glass` pairs the capture with one taken meanwhile with
+  `dsisee capture probe --read-markers`, and `dsitell timing` lists
+  animation.deadline_to_commit, animation.commit_interval and
+  animation.presented_interval. The window closes when the duration ends or
+  when it is closed; when the global --timeout, Ctrl-C or a termination signal
+  ends the command first, the capture of what was recorded until then is still
+  written. With --soak the run lasts as long as --soak says and its capture is
+  written to --out as a stream (one line of JSON for the header, one for each
+  record as it is handed over, and one that closes it;
+  docs/reference/capture-format.md), so that the command holds the records of
+  one frame and a 64 KiB buffer in front of the file that is flushed after
+  every hand-over. A run that is killed leaves the file without its closing
+  line, which every reader accepts and says. The machine's state is recorded
+  at the start and at the end as machine_state: The processors, load averages
+  and memory /proc lists, and each `dsido load` that was running. The run ends
+  itself when the file reaches --soak-cap, with the closing line written,
+  cut_short_by size_cap and exit code 1. In place of the command's summary it
+  prints how the run ended and how many records of each member were written,
+  since the records are in the file and not in memory; `dsitell timing <file>
+  --series <figure>` and `dsitell health <file>` read it. With --output the
+  window is made fullscreen on the output of that name: A client cannot place
+  a window any other way, since an output is named only in the request for
+  fullscreen. The outputs' names are read with one round trip before the
+  window is mapped, the placement is recorded as placed_on_output with the
+  output's name and global, and window_requested holds the name asked for.
+  With --inhibit-idle the command first takes the idle inhibitors `dsido
+  session inhibit` takes, logind's Inhibit for idle in block mode and
+  org.freedesktop.ScreenSaver.Inhibit where a service of the session owns that
+  name and its object declares the call, and gives them back when the window
+  has closed, also when a signal or the time limit ended it; `dsido help
+  session inhibit` says what each is and is not known to hold off. The records
+  of it (inhibitor, inhibitor_names, inhibitor_announced, inhibitor_released)
+  are in this capture under the animation's mechanism, in front of and behind
+  the window's own, and a capture taken meanwhile lists the inhibitor in its
+  display_session record. An inhibitor that could not be taken ends nothing:
+  The animation runs, and the records say what each service answered. While
+  the command runs the display session is followed, as for every command that
+  records for a window (session-state records: display_session at the start
+  and at the end, with how the session was found, and instrument_session where
+  the command's own session is another, session_changed for each
+  PropertiesChanged of the session, session_signal for Lock and Unlock, and
+  the outputs' power where the compositor advertises
+  wlr-output-power-management), so the capture says whether the session locked
+  all the same.
+
+NEEDS:
+  A Wayland display with wl_compositor, wl_shm and xdg_wm_base, which every
+  desktop compositor has. wp_presentation for the times frames were presented;
+  without it only the frame callbacks say a frame went out. Built with the
+  input feature.
+
+GATES:
+  Permission dialog:  no
+  Privilege:          no
+  Side effects:       yes, it changes the machine's state
+
+$ dsido help clipboard set
+dsido clipboard set
+
+  Make marked content the selection, hold it, and record each read of it
+
+SYNTAX:
+  dsido clipboard set [text] [--primary] [--size <bytes>] [--mime <type>]... [--hold <seconds>] [--route <route>] [--allow-dialogs] [--out <file>]
+
+ARGUMENTS:
+  [text]                                                   The text to put on
+                                                           the clipboard.
+                                                           Default: A marker
+                                                           this command makes
+                                                           up, different on
+                                                           every run.
+  --primary                                                Set the primary
+                                                           selection, which a
+                                                           middle click
+                                                           pastes, and not the
+                                                           clipboard. Not for
+                                                           the portal route.
+  --size <bytes>                                           Make the content
+                                                           this many bytes
+                                                           long, by repeating
+                                                           it, to time the
+                                                           transfer of a large
+                                                           selection (at most
+                                                           67108864).
+  --mime <type>                                            A mime type to
+                                                           offer the content
+                                                           as. May be given
+                                                           more than once.
+                                                           Default:
+                                                           text/plain;charset=utf-8,
+                                                           text/plain,
+                                                           UTF8_STRING, STRING
+                                                           and TEXT.
+  --hold <seconds>                                         How long to hold
+                                                           the selection
+                                                           (default: 10). It
+                                                           ends when the
+                                                           command does.
+  --keep-content <bytes>                                   Also store the
+                                                           first bytes of the
+                                                           content in the
+                                                           capture (default:
+                                                           0).
+  --route <auto|ext-data-control|wlr-data-control|portal>  The route to use.
+                                                           Default: auto, the
+                                                           data-control
+                                                           protocol the
+                                                           compositor
+                                                           advertises, and the
+                                                           portal when it
+                                                           advertises neither
+                                                           and --allow-dialogs
+                                                           is given.
+  --allow-dialogs                                          Let --route auto
+                                                           take the portal
+                                                           route, which shows
+                                                           a permission
+                                                           dialog.
+  --dialog-timeout <seconds>                               Portal route:
+                                                           Longest wait for
+                                                           the dialog to be
+                                                           answered (default:
+                                                           120; 0 for no
+                                                           limit). In a build
+                                                           with the eis
+                                                           feature.
+  --out <file>                                             Also write the
+                                                           capture to this
+                                                           file.
+
+EXAMPLES:
+  dsido clipboard set --out set.json
+  dsido clipboard set "Hello, world" --hold 30
+  dsido clipboard set --size 1048576 --hold 20 --out set.json
+  dsido clipboard set --route portal --allow-dialogs
+
+NOTES:
+  Replaces what the clipboard holds, which is why it is here and not in
+  dsisee. What was there belonged to another client and is not put back; the
+  action record says which mime types it offered. The command picks the route
+  as `dsisee clipboard observe` does and says which and why. Through a
+  data-control protocol it creates a source that offers the mime types, makes
+  it the first seat's selection (set_selection, with the time it was asked and
+  the time it was written to the display), and holds it for --hold seconds,
+  since a selection lives as long as the client that owns it. Each time a
+  reader asks for the content the compositor sends the source a pipe: That
+  send event is recorded with when it arrived, how many bytes were written and
+  when the write was done. cancelled is recorded when another client takes the
+  selection, and ends the hold. Through the portal route it opens a
+  RemoteDesktop session with the clipboard asked for, which shows a permission
+  dialog, calls SetSelection, and answers each SelectionTransfer by writing
+  the content into the pipe SelectionWrite hands out, waiting on the pipe
+  until the reader has taken all of it, closing it, and calling
+  SelectionWriteDone; each call has the time it was asked and the time the
+  portal answered. A session the portal starts with the clipboard not enabled
+  is reported as refused, with the records of the session up to there. The
+  capture holds the content's length and its SHA-256 and never the content,
+  unless --keep-content says how many bytes to keep. The fingerprint is what
+  `dsitell clipboard` finds the content by in the capture of `dsisee clipboard
+  observe --read`, which gives the time from the selection being asked for to
+  its content having arrived whole at a watcher. The hold is the window asked
+  for and does not count against the global --timeout. The selection is given
+  up when the command returns.
+
+NEEDS:
+  A Wayland session whose compositor offers ext_data_control_manager_v1 or
+  zwlr_data_control_manager_v1. Or, for the portal route, the session bus, a
+  portal that exports Clipboard and RemoteDesktop, a person at the desktop to
+  answer the dialog, and a build that also has the eis feature. Built with the
+  clipboard feature.
+
+GATES:
+  Permission dialog:  no
+  Privilege:          no
+  Side effects:       yes, it changes the machine's state
+
+$ dsido help output set
+dsido output set
+
+  Test a change of an output, apply it, hold it, and restore the state
+
+SYNTAX:
+  dsido output set [--output <name>] [--mode <WxH[@Hz]>] [--scale <factor>] [--transform <transform>] [--test-only] [--hold <seconds>] [--route <route>] [--persistent] [--out <file>]
+
+ARGUMENTS:
+  -o, --output <name>            The output to change, by the name its head,
+                                 monitor or device has (for example DP-1; on
+                                 GNOME the connector). Default: The first
+                                 enabled output.
+  --mode <WxH[@Hz]>              The mode to set, as WIDTHxHEIGHT or
+                                 WIDTHxHEIGHT@HZ. It has to be a mode the
+                                 output offers: With a rate, the mode of that
+                                 size within half a hertz of it; without one,
+                                 the preferred mode of that size, or the
+                                 fastest.
+  --scale <factor>               The scale to set, for example 1.5. On GNOME
+                                 it stands for the scale the mode supports
+                                 that is within 0.02 of it.
+  --transform <transform>        The transform to set: normal, 90, 180, 270,
+                                 flipped, flipped_90, flipped_180 or
+                                 flipped_270.
+  --test-only                    Ask the desktop whether it would take the
+                                 change, and apply nothing. KWin's protocol
+                                 has no test, so there the command ends as not
+                                 available.
+  --hold <seconds>               How long to hold the change before the prior
+                                 state is applied again (default: 5).
+  --route <auto|wlr|mutter|kde>  The interface to change the output through.
+                                 Default: auto, which is wlr-output-management
+                                 where the compositor advertises it,
+                                 kde_output_management_v2 where it advertises
+                                 that, and Mutter's DisplayConfig where
+                                 neither is advertised and its bus name has an
+                                 owner.
+  --persistent                   GNOME route: Apply and restore with Mutter's
+                                 method persistent (2), which writes the
+                                 user's monitor configuration, in the place of
+                                 temporary (1).
+  --out <file>                   Also write the capture to this file.
+
+EXAMPLES:
+  dsido output set --scale 1.5 --test-only
+  dsido output set --output DP-1 --mode 1920x1080@60 --out resize.json
+  dsido output set --scale 2 --hold 10 --out scale.json
+  dsido output set --route mutter --mode 1920x1080 --out gnome-resize.json
+  dsido output set --route kde --scale 1.25 --hold 3 --out kwin-scale.json
+
+NOTES:
+  Changes an output of the live desktop, which is why it is here and not in
+  dsisee; with --test-only it changes nothing. At least one of --mode, --scale
+  and --transform is needed, and a line that names none, or a mode that is not
+  well formed, is a usage error. No two desktops change an output the same
+  way, so the command has three routes and one contract: The state is read and
+  kept, the change is tested where the interface has a test and applied only
+  when the test succeeded, it is held for --hold seconds with every event it
+  causes recorded, and then the state that was read first is applied again,
+  whatever happened in between: When the apply failed, and when the hold was
+  ended by the global --timeout, Ctrl-C or a termination signal, which is why
+  those end the hold and not the command. The state is read once more and
+  recorded as state_after with whether it is the state that was there first.
+  The route is read from the session and said with why, in the text output and
+  under summary.route in JSON; with no route the command exits 1 and names all
+  three, and a route named with --route is taken as named, its driver saying
+  what is missing. Every route writes the same members for what it asks:
+  action, state_before, test and apply with a purpose (test, apply or
+  restore), each an operation with the time it was asked, and state_after. The
+  answers keep each interface's own words. wlr-output-management
+  (set-wlr-output): The command binds the output manager, reads every head and
+  mode up to the manager's done, builds a configuration against the serial it
+  was given that sets what was asked on one head and names every other head as
+  it is, and asks the compositor to test it. A test answered with failed ends
+  the command as refused, with nothing applied. A configuration the compositor
+  cancels, because the state changed under it, is built again once on the new
+  serial. The answers are configuration.succeeded, failed or cancelled, and
+  every head and mode event and the manager's done are recorded as they
+  arrive, which gives output.apply_to_head_event and output.apply_to_done.
+  Mutter's DisplayConfig (set-mutter-display-config): Nothing about the
+  interface is taken for granted. The command first reads the description the
+  running service gives of itself and holds the signatures of GetCurrentState
+  and ApplyMonitorsConfig in it against those of Mutter's published interface
+  file (recorded as interface_described); where they differ nothing is applied
+  and the command ends as refused (finding OUT-008). A bus name with no owner
+  is not called and nothing is started. It reads ApplyMonitorsConfigAllowed,
+  subscribes to MonitorsChanged, and calls GetCurrentState, whose answer is
+  recorded raw as current_state with its serial. The change is the whole
+  arrangement of logical monitors with one monitor's mode, or its logical
+  monitor's scale or transform, altered, and every other value as it was read,
+  each monitor's underscanning and color mode among them. It is sent with
+  ApplyMonitorsConfig and the method verify (0) first; an error in answer ends
+  the command as refused, with Mutter's own message and nothing applied. Then
+  it is sent with temporary (1), and never with persistent (2) unless
+  --persistent asks, in which case the restore uses it too. The answers are
+  configuration.returned or configuration.error, and every MonitorsChanged is
+  a monitors_changed record, which gives output.apply_to_monitors_changed. The
+  serial is read again before the restore, since it changes with every change.
+  A session that offers a monitor for lease is not changed. KWin
+  (set-kde-output): The command binds kde_output_management_v2 at the version
+  the compositor advertises and never above 22, and the output devices as
+  `dsisee output observe` does, since a configuration names an output and a
+  mode by their objects. kde_output_configuration_v2 has no request that
+  tests, so the change is applied untested and the action record says so;
+  --test-only ends as not available. The answers are configuration.applied or
+  configuration.failed, with KWin's configuration.failure_reason before a
+  failure from version 12 of the protocol, and a failed apply is the finding
+  OUT-009. Every device and mode event is recorded as it arrives, which gives
+  output.apply_to_device_event. The prior state is put back by what the output
+  showed, its mode's size and rate, scale, transform and position, since KWin
+  may announce the modes anew under other numbers. On every route the capture
+  gives output.test_to_answered where there is a test,
+  output.apply_to_answered and output.restore_to_answered. With `dsisee output
+  observe --duration` or a `dsisee capture observe` running meanwhile,
+  `dsitell timing` given the captures adds the time to the first wl_output or
+  xdg_output event an independent client received and to a capture stream
+  describing itself anew: A screen cast settling on a format again, or a
+  capture protocol asking for a buffer of another size. If the prior state
+  cannot be put back the command says so and exits 1, and state_before in the
+  capture holds what it was. A desktop that does not answer within 10 seconds
+  is reported as timed out. On the two Wayland routes the 10 seconds cover the
+  answer and the round trip after it, in which the events of the changed state
+  arrive: A compositor that answers and then goes quiet cannot hold the
+  command, and so cannot keep the restoring request from being written. Such a
+  round trip is recorded as round_trip_unanswered, and the answer stands. A
+  command that is ended while it waits for the answer to a test or an apply
+  stops waiting and sends the restoring request at once; it then waits for
+  that answer for 2 seconds at most, so the capture is always written. When
+  the answer has not come by then, state_after says the output is not known to
+  be restored, the command exits non-zero, and `dsitell health` raises OUT-004
+  on the capture. --persistent on a route other than GNOME's is refused.
+
+NEEDS:
+  One of three: A Wayland session whose compositor offers
+  zwlr_output_manager_v1, which wlroots compositors do; a session bus on which
+  org.gnome.Mutter.DisplayConfig has an owner, which is GNOME; or a compositor
+  that offers kde_output_management_v2 and its output devices, which is KWin.
+  Built with the outputs feature.
+
+GATES:
+  Permission dialog:  no
+  Privilege:          no
+  Side effects:       yes, it changes the machine's state
+
+$ dsido help audio play
+dsido audio play
+
+  Play a short marked sound into a sink and record each buffer written
+
+SYNTAX:
+  dsido audio play [--node <node>] [--level <dBFS>] [--repeat <count>] [--interval-ms <ms>] [--lead-ms <ms>] [--tail-ms <ms>] [--latency <frames>] [--out <file>]
+
+ARGUMENTS:
+  --node <node>       The sink to play into: A node id, as `dsisee audio
+                      observe` lists it, or a node name. Default: The default
+                      sink, as the session manager picks it.
+  --level <dBFS>      The marker's level in dB relative to full scale, from
+                      -90 to 0 (default: -40, a hundredth of full scale, which
+                      is faint at an ordinary volume).
+  --repeat <count>    How many markers to play, 1 to 1000 (default: 1).
+                      Several give `dsitell audio` a distribution.
+  --interval-ms <ms>  From the start of one marker to the start of the next
+                      (default: 1000; at least 171, which is two markers).
+  --lead-ms <ms>      Silence before the first marker, which lets the stream
+                      start (default: 500).
+  --tail-ms <ms>      Silence after the last marker, which lets it leave the
+                      graph before the stream is closed (default: 500).
+  --latency <frames>  The buffer size to ask the graph for, in frames at 48
+                      kHz (16 to 8192), as the stream's node.latency. Default:
+                      Not asked. A small one can change the graph's own cycle
+                      for every stream while this one is connected.
+  --out <file>        Also write the capture to this file.
+
+EXAMPLES:
+  dsido audio play --out play.json
+  dsido audio play --repeat 5 --out play.json
+  dsido audio play --level -60 --repeat 20 --interval-ms 500
+  dsitell audio play.json stream.json
+
+NOTES:
+  Makes a sound, which is why it is here and not in dsisee: An 85 ms hiss for
+  each marker, out of whatever the sink is, at the level given. What it plays
+  is a marker made to be found exactly and not guessed at: A maximum length
+  sequence, the 2047 bits an 11-bit shift register with the feedback
+  polynomial x^11 + x^2 + 1 puts out before it repeats, each bit one chip of
+  +level or -level held for two samples, 4094 samples at 48 kHz. It was chosen
+  over a tone or a chirp for four reasons. It is made with integer arithmetic,
+  so this command and the watcher's detector compute the same samples and
+  neither needs a file. Its correlation with itself has one peak one sample
+  wide, so its place in a stream is one sample and not a range. Its energy is
+  spread over the band, so it is a faint hiss and not a tone, and it is found
+  up to 12 dB below other sound. And holding each chip two samples keeps most
+  of it below a quarter of the sample rate, so a converter in the path does
+  not remove it. The command connects to the session's PipeWire daemon as any
+  player does and makes one playback stream that offers one format, 32-bit
+  float samples at 48 kHz, one channel, which the stream's own converter turns
+  into what the sink runs at. Recorded: What it set out to play (action); the
+  connection, with the format offered as its parameter object, the properties
+  and what it was pointed at; each format every sink enumerates; each change
+  of state; the format settled on; the link the session manager made, which
+  says which sink was played into; and every buffer the graph asked for
+  (buffer_written), with when it was asked for and when it was handed back
+  filled, both on the instrument's clock, how many frames the graph wanted and
+  how many were written, where in the stream its first frame is, the stream's
+  time report (pw_time: now, rate, ticks, delay, queued, buffered and the two
+  buffer counts), and which part of a marker it holds. A marker always begins
+  on the first frame of a buffer, so the time its first sample was handed to
+  the graph is the time that buffer was. Each marker's start is also a record
+  of its own (marker_played) with the frame, the buffer, both of that buffer's
+  times, and the delay the stream reported for itself at that moment. Silence
+  is written before, between and after the markers. The capture holds no
+  sound. `dsitell audio` pairs it with the capture of `dsisee audio stream`,
+  taken on the same sink while this ran, and reports the time from playing to
+  hearing. The health summary of the capture shows the playback route working
+  when the graph took the buffers of every marker, and broken with AUDIO-003
+  when the stream failed; whether the sound was heard is not something this
+  capture alone can say. The run is the window asked for and does not count
+  against the global --timeout. A run the graph does not ask for all the
+  buffers of, within its own length and five seconds more, ends as failed with
+  what was written until then.
+
+NEEDS:
+  A running PipeWire daemon with a session manager, and a sink. A build with
+  the pipewire feature, which links libpipewire and is in `full` and not in
+  `portable`: In any other build the command is there, takes the same
+  arguments, and ends as not available with exit code 1, naming the feature.
+
+GATES:
+  Permission dialog:  no
+  Privilege:          no
+  Side effects:       yes, it changes the machine's state
+
+$ dsido help load cpu
+dsido load cpu
+
+  Keep a number of threads busy for a time, and record what they got done
+
+SYNTAX:
+  dsido load cpu --workers <n> [--duration <duration>] [--out <file>]
+
+ARGUMENTS:
+  --workers <n>              How many threads to keep busy, 1 to 1024. One
+                             worker keeps one processor busy; as many as the
+                             machine has processors keep all of them busy.
+  -d, --duration <duration>  How long the load lasts, as 30s, 5m or 1h
+                             (default: 30s). It is the window asked for and
+                             does not count against the global --timeout.
+  --out <file>               Also write the capture to this file.
+
+EXAMPLES:
+  dsido load cpu --workers 4 --duration 10m --out load.json
+  dsido load cpu --workers 4 --duration 10m & dsisee capture observe --soak 5m --out loaded.jsonl
+  dsitell compare idle.jsonl loaded.jsonl
+
+NOTES:
+  Puts a load on the machine it runs on, which is why it is here and not in
+  dsisee: Every other program gets less of the processors while it runs. It
+  starts --workers threads, each of which counts in a plain loop and looks
+  every 65536 steps whether it is to stop. No stress tool is called and
+  nothing is installed. The capture holds the action; machine_state at the
+  start and at the end, read from /proc (the processors listed in
+  /proc/cpuinfo and those this process may use, the load averages and runnable
+  entities of /proc/loadavg, and MemTotal, MemAvailable, MemFree and SwapFree
+  of /proc/meminfo, each as it was read or with why it was not); load_started;
+  load_announced; one worker_ended for each worker with both of its stamps and
+  the steps it counted; and load_ended with both stamps of the whole load, how
+  it ended, the steps of all workers, and the processor time the instrument's
+  own process used for it (instrument_cpu_ns, from the process CPU time
+  clock). The steps say what the threads got done and compare two runs of one
+  build on one machine; they are no unit of work. While the load runs, a note
+  of it (its kind, workers, process and start) is kept as a file under
+  XDG_RUNTIME_DIR/lamco-dsi-tools and removed at the end; a run with --soak
+  taken meanwhile lists the notes whose process is still there in its own
+  machine_state records, which is how a capture states the load it was taken
+  under, and `dsitell compare` sets the two beside each other. Without
+  XDG_RUNTIME_DIR the load still runs, and load_announced says that no note
+  was written. Ctrl-C, a termination signal and the time limit end the load at
+  once, and the capture is written with how it ended. Exit code 0 when the
+  load ran its length.
+
+NEEDS:
+  Nothing but the machine: No display, no bus and no other program. /proc for
+  the machine's state, and XDG_RUNTIME_DIR for the note a capture taken
+  meanwhile reads. In every build.
+
+GATES:
+  Permission dialog:  no
+  Privilege:          no
+  Side effects:       yes, it changes the machine's state
+
+$ dsido help load memory
+dsido load memory
+
+  Allocate memory, write to all of it, and hold it for a time
+
+SYNTAX:
+  dsido load memory --mb <megabytes> [--duration <duration>] [--out <file>]
+
+ARGUMENTS:
+  --mb <megabytes>           How much memory to allocate and write to, in
+                             megabytes of 1024 by 1024 bytes.
+  -d, --duration <duration>  How long the memory is held, as 30s, 5m or 1h
+                             (default: 30s). It is the window asked for and
+                             does not count against the global --timeout.
+  --out <file>               Also write the capture to this file.
+
+EXAMPLES:
+  dsido load memory --mb 2048 --duration 5m --out memory.json
+
+NOTES:
+  Takes memory away from every other program on the machine for as long as it
+  runs, which is why it is here and not in dsisee. It allocates --mb megabytes
+  in one piece and writes one byte to every 4096 bytes of it, so that the
+  whole of it is resident and not only reserved. A size larger than
+  MemAvailable of /proc/meminfo is refused before anything is allocated (exit
+  code 1): Holding it would push the machine into swap or its out-of-memory
+  killer. A file that does not say what is available refuses nothing. The
+  capture holds the action; machine_state at the start and at the end, as
+  `load cpu` records it; load_started with the bytes and pages written and two
+  stamps, from asking for the memory to its last page having been written;
+  load_announced; and load_ended with both stamps of the whole, how it ended,
+  the pages read back at the end, and the processor time the instrument's own
+  process used. The note under XDG_RUNTIME_DIR/lamco-dsi-tools is kept and
+  removed as for `load cpu`. Nothing is locked into memory, so the kernel may
+  still swap the pages out; the machine_state at the end says what was then
+  free.
+
+NEEDS:
+  Nothing but the machine. /proc/meminfo, which is read before anything is
+  allocated. In every build.
+
+GATES:
+  Permission dialog:  no
+  Privilege:          no
+  Side effects:       yes, it changes the machine's state
+
+$ dsido help help
+dsido help
+
+  Show command help (this output)
+
+SYNTAX:
+  dsido help [command]
+
+ARGUMENTS:
+  [command]  A command ("eis inject") for its full help, or a group ("eis")
+             for that group's commands.
+
+EXAMPLES:
+  dsido help
+  dsido help wlr inject
+
+NOTES:
+  Without an argument, lists all commands grouped by category. With a command
+  name, shows its syntax, arguments, examples, notes, what it needs and its
+  gates. A command that this build was compiled without is not listed.
+
+NEEDS:
+  Nothing.
+
+GATES:
+  Permission dialog:  no
+  Privilege:          no
+  Side effects:       no
+

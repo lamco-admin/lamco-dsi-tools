@@ -1,0 +1,118 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH dsitell 1  "lamco-dsi-tools 0.4.0" "User Commands"
+.SH NAME
+dsitell \- Read captures written by dsisee and dsido: health, findings, timing, comparison, replay, and redacted copies
+.SH SYNOPSIS
+\fBdsitell\fR [\fB\-\-json\fR] [\fB\-h\fR|\fB\-\-help\fR] [\fB\-V\fR|\fB\-\-version\fR] <\fIsubcommands\fR>
+.SH DESCRIPTION
+Read captures written by dsisee and dsido: health, findings, timing, comparison, replay, and redacted copies
+.SH OPTIONS
+.TP
+\fB\-\-json\fR
+Output JSON instead of human\-readable text
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help
+.TP
+\fB\-V\fR, \fB\-\-version\fR
+Print version
+.SH SUBCOMMANDS
+.TP
+dsitell\-health(1)
+The health summary of a capture, by function, with findings
+.TP
+dsitell\-timing(1)
+Every duration a capture supports, in one form
+.TP
+dsitell\-loop(1)
+Pair an injection capture with a witness capture: The closed loop
+.TP
+dsitell\-glass(1)
+Pair marked frames with the captured buffers that show them: Input to pixels
+.TP
+dsitell\-clipboard(1)
+Pair a clipboard set capture with a watcher\*(Aqs: The clipboard loop
+.TP
+dsitell\-audio(1)
+Pair an audio play capture with a monitor stream\*(Aqs: The audio loop
+.TP
+dsitell\-compare(1)
+Compare two captures: A baseline and a candidate
+.TP
+dsitell\-matrix(1)
+Set several captures side by side, one column each
+.TP
+dsitell\-replay(1)
+Read a capture again with this build\*(Aqs lenses
+.TP
+dsitell\-bundle(1)
+Write a redacted copy of a capture, with its health summary
+.TP
+dsitell\-scrub(1)
+Write a redacted copy of a directory of captures, with a manifest
+.TP
+dsitell\-findings(1)
+List the catalog of findings, or explain one
+.TP
+dsitell\-help(1)
+Show command help: all commands or one command
+.SH EXTRA
+COMMANDS:
+  dsitell reads captures written by dsisee. It never touches the live system.
+  Run `dsitell help` for full documentation or `dsitell help <cmd>` for details.
+
+  Health and Findings
+    health               The health summary of a capture, by function, with findings
+    findings             List the catalog of findings, or explain one
+
+  Timing
+    timing               Every duration a capture supports, in one form
+    loop                 Pair an injection capture with a witness capture: The closed loop
+    glass                Pair marked frames with the captured buffers that show them: Input to pixels
+    clipboard            Pair a clipboard set capture with a watcher\*(Aqs: The clipboard loop
+    audio                Pair an audio play capture with a monitor stream\*(Aqs: The audio loop
+
+  Comparison and Replay
+    compare              Compare two captures: A baseline and a candidate
+    matrix               Set several captures side by side, one column each
+    replay               Read a capture again with this build\*(Aqs lenses
+
+  Redacted Copies (bug report bundle, publishable set)
+    bundle               Write a redacted copy of a capture, with its health summary
+    scrub                Write a redacted copy of a directory of captures, with a manifest
+
+  Info
+    help                 Show command help (this output)
+
+EXIT CODES:
+  0  the command ran; for `health` no examined function is broken, for
+     `loop` every injected step was seen by the witness, for `clipboard`
+     the content came back whole, for `audio` every marker played was
+     heard, and for `compare` no class named with \-\-fail\-on has a
+     regression
+  1  `health`: An examined function is broken (or absent, with
+     \-\-fail\-on\-absent). `loop`: A step was not seen by the witness.
+     `clipboard`: The content did not come back. `audio`: A marker played
+     was not heard. `compare`: The candidate regresses in a class named
+     with \-\-fail\-on
+  2  a file is not a capture, has a schema version this build does not
+     know, could not be read or written, captures could not be combined,
+     or the command line could not be parsed
+  With \-\-json, a failure also prints {"error": {"kind", "message"}} on
+  standard output.
+  141  the reader of standard output closed the pipe, as `| head` does
+
+EXAMPLES:
+  dsisee observe \-\-out capture.json
+  dsitell health capture.json
+  dsitell timing capture.json
+  dsitell loop inject.json witness.json
+  dsitell glass animate.json capture.json
+  dsitell audio play.json stream.json
+  dsitell compare before.json after.json \-\-fail\-on health,findings
+  dsitell matrix sway.json gnome.json kde.json
+  dsitell bundle capture.json \-\-out bundle.json
+  dsitell scrub captures/ \-\-out publishable/
+.SH VERSION
+v0.4.0

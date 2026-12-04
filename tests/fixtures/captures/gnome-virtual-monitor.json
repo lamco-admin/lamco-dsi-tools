@@ -1,0 +1,1289 @@
+{
+  "schema_version": "v1",
+  "tool": "dsisee",
+  "tool_version": "0.1.0",
+  "timestamp": "2026-11-28T09:14:02.310447911+00:00",
+  "host": "example-gnome-5",
+  "clock": {
+    "machine_id": "e4a6c8f0b2d14e3795a7c9e1b3d5f708",
+    "boot_id": "1f3a5c7e-9b0d-4e2f-8a6c-4e6f8a0b2c4d"
+  },
+  "window": {
+    "start": {
+      "clock": "instrument_arrival",
+      "value_ns": 8420000000000,
+      "role": "capture_start"
+    },
+    "end": {
+      "clock": "instrument_arrival",
+      "value_ns": 8428307853000,
+      "role": "capture_end"
+    },
+    "spans_two_clocks": false,
+    "uncertainty_ns": null
+  },
+  "instrument": {
+    "process_cpu_ns": 14900000
+  },
+  "environment": {
+    "wayland_display": "wayland-0",
+    "xdg_runtime_dir": "/run/user/1000",
+    "present": [
+      "wayland_socket",
+      "session_bus",
+      "system_bus",
+      "pw_dump",
+      "pw_profiler"
+    ]
+  },
+  "dissectors": [
+    {
+      "mechanism_id": "portal-screencast",
+      "finding_prefix": "capture.portal_screencast",
+      "function": "capture",
+      "transport": "pipewire",
+      "observability": "first-party",
+      "gates": {
+        "permission_dialog": true,
+        "needs_privilege": false,
+        "side_effects": false
+      },
+      "status": "ran",
+      "record_count": 24,
+      "detail": null,
+      "took": {
+        "start": {
+          "clock": "instrument_arrival",
+          "value_ns": 8420000040000,
+          "role": "dissector_start"
+        },
+        "end": {
+          "clock": "instrument_arrival",
+          "value_ns": 8428307828000,
+          "role": "dissector_end"
+        },
+        "spans_two_clocks": false,
+        "uncertainty_ns": null
+      }
+    }
+  ],
+  "records": [
+    {
+      "mechanism_id": "portal-screencast",
+      "finding_prefix": "capture.portal_screencast",
+      "member": "output_watch",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8420002440000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8420002440000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "interface",
+            {
+              "str": "wl_output"
+            }
+          ],
+          [
+            "outputs",
+            {
+              "list": [
+                {
+                  "map": [
+                    [
+                      "global",
+                      {
+                        "u32": 42
+                      }
+                    ],
+                    [
+                      "name",
+                      {
+                        "str": "Virtual-1"
+                      }
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal-screencast",
+      "finding_prefix": "capture.portal_screencast",
+      "member": "frontend_before",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8420002450000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8420002450000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "bus_name",
+            {
+              "str": "org.freedesktop.portal.Desktop"
+            }
+          ],
+          [
+            "had_owner",
+            {
+              "bool": true
+            }
+          ],
+          [
+            "start_requested",
+            {
+              "bool": false
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal-screencast",
+      "finding_prefix": "capture.portal_screencast",
+      "member": "portal_connect_portal",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8420002450000,
+          "role": "phase_start"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8420005750000,
+          "role": "phase_end"
+        }
+      ],
+      "instrument_arrival_ns": 8420005750000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "phase",
+            {
+              "str": "connect_portal"
+            }
+          ],
+          [
+            "awaits_person",
+            {
+              "bool": false
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal-screencast",
+      "finding_prefix": "capture.portal_screencast",
+      "member": "screen_cast_version",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8420005750000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8420005750000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "version",
+            {
+              "u32": 5
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal-screencast",
+      "finding_prefix": "capture.portal_screencast",
+      "member": "portal_read_available_source_types",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8420005758000,
+          "role": "phase_start"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8420006658000,
+          "role": "phase_end"
+        }
+      ],
+      "instrument_arrival_ns": 8420006658000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "phase",
+            {
+              "str": "read_available_source_types"
+            }
+          ],
+          [
+            "awaits_person",
+            {
+              "bool": false
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal-screencast",
+      "finding_prefix": "capture.portal_screencast",
+      "member": "source_types_available",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8420006658000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8420006658000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "types",
+            {
+              "map": [
+                [
+                  "raw",
+                  {
+                    "u32": 7
+                  }
+                ],
+                [
+                  "names",
+                  {
+                    "list": [
+                      {
+                        "str": "monitor"
+                      },
+                      {
+                        "str": "window"
+                      },
+                      {
+                        "str": "virtual"
+                      }
+                    ]
+                  }
+                ]
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal-screencast",
+      "finding_prefix": "capture.portal_screencast",
+      "member": "portal_connect_remote_desktop",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8420006666000,
+          "role": "phase_start"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8420008766000,
+          "role": "phase_end"
+        }
+      ],
+      "instrument_arrival_ns": 8420008766000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "phase",
+            {
+              "str": "connect_remote_desktop"
+            }
+          ],
+          [
+            "awaits_person",
+            {
+              "bool": false
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal-screencast",
+      "finding_prefix": "capture.portal_screencast",
+      "member": "remote_desktop_version",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8420008766000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8420008766000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "version",
+            {
+              "u32": 2
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal-screencast",
+      "finding_prefix": "capture.portal_screencast",
+      "member": "portal_create_session",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8420008774000,
+          "role": "phase_start"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8420014374000,
+          "role": "phase_end"
+        }
+      ],
+      "instrument_arrival_ns": 8420014374000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "phase",
+            {
+              "str": "create_session"
+            }
+          ],
+          [
+            "awaits_person",
+            {
+              "bool": false
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal-screencast",
+      "finding_prefix": "capture.portal_screencast",
+      "member": "devices_requested",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8420014382000,
+          "role": "requested"
+        }
+      ],
+      "instrument_arrival_ns": 8420014382000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "types",
+            {
+              "map": [
+                [
+                  "raw",
+                  {
+                    "u32": 3
+                  }
+                ],
+                [
+                  "names",
+                  {
+                    "list": [
+                      {
+                        "str": "keyboard"
+                      },
+                      {
+                        "str": "pointer"
+                      }
+                    ]
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "persist_mode",
+            {
+              "map": [
+                [
+                  "raw",
+                  {
+                    "u32": 2
+                  }
+                ],
+                [
+                  "name",
+                  {
+                    "str": "until_revoked"
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "restore_token_sent",
+            {
+              "bool": false
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal-screencast",
+      "finding_prefix": "capture.portal_screencast",
+      "member": "portal_select_devices",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8420014382000,
+          "role": "phase_start"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8420016782000,
+          "role": "phase_end"
+        }
+      ],
+      "instrument_arrival_ns": 8420016782000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "phase",
+            {
+              "str": "select_devices"
+            }
+          ],
+          [
+            "awaits_person",
+            {
+              "bool": false
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal-screencast",
+      "finding_prefix": "capture.portal_screencast",
+      "member": "sources_requested",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8420016790000,
+          "role": "requested"
+        }
+      ],
+      "instrument_arrival_ns": 8420016790000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "types",
+            {
+              "map": [
+                [
+                  "raw",
+                  {
+                    "u32": 4
+                  }
+                ],
+                [
+                  "names",
+                  {
+                    "list": [
+                      {
+                        "str": "virtual"
+                      }
+                    ]
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "cursor_mode",
+            {
+              "map": [
+                [
+                  "raw",
+                  {
+                    "u32": 2
+                  }
+                ],
+                [
+                  "name",
+                  {
+                    "str": "embedded"
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "multiple",
+            {
+              "bool": false
+            }
+          ],
+          [
+            "session",
+            {
+              "str": "remote_desktop"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal-screencast",
+      "finding_prefix": "capture.portal_screencast",
+      "member": "portal_select_sources",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8420016790000,
+          "role": "phase_start"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8420019490000,
+          "role": "phase_end"
+        }
+      ],
+      "instrument_arrival_ns": 8420019490000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "phase",
+            {
+              "str": "select_sources"
+            }
+          ],
+          [
+            "awaits_person",
+            {
+              "bool": false
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal-screencast",
+      "finding_prefix": "capture.portal_screencast",
+      "member": "portal_start",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8420019498000,
+          "role": "phase_start"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8426259498000,
+          "role": "phase_end"
+        }
+      ],
+      "instrument_arrival_ns": 8426259498000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "phase",
+            {
+              "str": "start"
+            }
+          ],
+          [
+            "awaits_person",
+            {
+              "bool": true
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal-screencast",
+      "finding_prefix": "capture.portal_screencast",
+      "member": "stream",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8426259498000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8426259498000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "stream",
+        "id": 104,
+        "phase": "created"
+      },
+      "payload": {
+        "map": [
+          [
+            "node_id",
+            {
+              "u32": 104
+            }
+          ],
+          [
+            "id",
+            {
+              "str": "0"
+            }
+          ],
+          [
+            "size",
+            {
+              "map": [
+                [
+                  "width",
+                  {
+                    "i32": 1920
+                  }
+                ],
+                [
+                  "height",
+                  {
+                    "i32": 1080
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "source_type",
+            {
+              "map": [
+                [
+                  "raw",
+                  {
+                    "u32": 4
+                  }
+                ],
+                [
+                  "names",
+                  {
+                    "list": [
+                      {
+                        "str": "virtual"
+                      }
+                    ]
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "mapping_id",
+            {
+              "str": "virt-0"
+            }
+          ],
+          [
+            "pipewire_serial",
+            {
+              "u64": 6104
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal-screencast",
+      "finding_prefix": "capture.portal_screencast",
+      "member": "devices_selected",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8426259498000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8426259498000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "devices",
+            {
+              "map": [
+                [
+                  "raw",
+                  {
+                    "u32": 3
+                  }
+                ],
+                [
+                  "names",
+                  {
+                    "list": [
+                      {
+                        "str": "keyboard"
+                      },
+                      {
+                        "str": "pointer"
+                      }
+                    ]
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "connect_to_eis",
+            {
+              "map": [
+                [
+                  "not_read",
+                  {
+                    "str": "ConnectToEIS was not called: This command reads the session's streams, and `dsisee eis probe` is what opens a libei connection"
+                  }
+                ]
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal-screencast",
+      "finding_prefix": "capture.portal_screencast",
+      "member": "restore_token_issued",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8426259498000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8426259498000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "issued",
+            {
+              "bool": true
+            }
+          ],
+          [
+            "restore_token",
+            {
+              "map": [
+                [
+                  "length",
+                  {
+                    "u64": 36
+                  }
+                ],
+                [
+                  "sha256",
+                  {
+                    "str": "9d4e1c7a3f6b8025e1d47a9c3b5f6082a4c6e8f01b3d5f7092a4b6c8d0e2f416"
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "stored",
+            {
+              "bool": true
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal-screencast",
+      "finding_prefix": "capture.portal_screencast",
+      "member": "portal_open_pipewire_remote",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8426259506000,
+          "role": "phase_start"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8426261006000,
+          "role": "phase_end"
+        }
+      ],
+      "instrument_arrival_ns": 8426261006000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "phase",
+            {
+              "str": "open_pipewire_remote"
+            }
+          ],
+          [
+            "awaits_person",
+            {
+              "bool": false
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal-screencast",
+      "finding_prefix": "capture.portal_screencast",
+      "member": "pipewire_remote",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8426261044000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8426261044000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "fd",
+            {
+              "opaque_res": {
+                "kind": "live_handle",
+                "meta": [
+                  [
+                    "from",
+                    {
+                      "str": "OpenPipeWireRemote"
+                    }
+                  ]
+                ]
+              }
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal-screencast",
+      "finding_prefix": "capture.portal_screencast",
+      "member": "pipewire_stream",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8426261064000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8426261064000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "stream",
+        "id": 104,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "node_id",
+            {
+              "u32": 104
+            }
+          ],
+          [
+            "buffers",
+            {
+              "map": [
+                [
+                  "not_read",
+                  {
+                    "str": "this build has no PipeWire client, which is the `pipewire` cargo feature and links libpipewire, so the stream was not connected to and no buffer was read"
+                  }
+                ]
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal-screencast",
+      "finding_prefix": "capture.portal_screencast",
+      "member": "output_appeared",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8426277898000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8426277898000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "output",
+        "id": 71,
+        "phase": "created"
+      },
+      "payload": {
+        "map": [
+          [
+            "global",
+            {
+              "u32": 71
+            }
+          ],
+          [
+            "interface",
+            {
+              "str": "wl_output"
+            }
+          ],
+          [
+            "version",
+            {
+              "u32": 4
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal-screencast",
+      "finding_prefix": "capture.portal_screencast",
+      "member": "output_described",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8426278998000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8426278998000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "output",
+        "id": 71,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "global",
+            {
+              "u32": 71
+            }
+          ],
+          [
+            "name",
+            {
+              "str": "Meta-0"
+            }
+          ],
+          [
+            "description",
+            {
+              "str": "Virtual remote monitor"
+            }
+          ],
+          [
+            "width",
+            {
+              "i32": 1920
+            }
+          ],
+          [
+            "height",
+            {
+              "i32": 1080
+            }
+          ],
+          [
+            "refresh",
+            {
+              "i32": 60000
+            }
+          ],
+          [
+            "scale",
+            {
+              "i32": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal-screencast",
+      "finding_prefix": "capture.portal_screencast",
+      "member": "output_removed",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8428307498000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8428307498000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "output",
+        "id": 71,
+        "phase": "removed"
+      },
+      "payload": {
+        "map": [
+          [
+            "global",
+            {
+              "u32": 71
+            }
+          ],
+          [
+            "was_there_at_start",
+            {
+              "bool": false
+            }
+          ],
+          [
+            "name",
+            {
+              "str": "Meta-0"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal-screencast",
+      "finding_prefix": "capture.portal_screencast",
+      "member": "output_watch_end",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8428282898000,
+          "role": "session_closed"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 8428307798000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 8428307798000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "appeared",
+            {
+              "list": [
+                {
+                  "map": [
+                    [
+                      "global",
+                      {
+                        "u32": 71
+                      }
+                    ],
+                    [
+                      "name",
+                      {
+                        "str": "Meta-0"
+                      }
+                    ]
+                  ]
+                }
+              ]
+            }
+          ],
+          [
+            "removed",
+            {
+              "list": [
+                {
+                  "map": [
+                    [
+                      "global",
+                      {
+                        "u32": 71
+                      }
+                    ],
+                    [
+                      "name",
+                      {
+                        "str": "Meta-0"
+                      }
+                    ]
+                  ]
+                }
+              ]
+            }
+          ],
+          [
+            "remaining",
+            {
+              "list": []
+            }
+          ],
+          [
+            "session_closed",
+            {
+              "bool": true
+            }
+          ],
+          [
+            "waited_after_close_ms",
+            {
+              "u64": 24
+            }
+          ],
+          [
+            "removal_wait_ms",
+            {
+              "u64": 3000
+            }
+          ]
+        ]
+      }
+    }
+  ]
+}

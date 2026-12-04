@@ -1,0 +1,180 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH dsisee 1  "lamco-dsi-tools 0.4.0" "User Commands"
+.SH NAME
+dsisee \- Watch how programs see and control a Linux desktop. Reads and records; never changes anything
+.SH SYNOPSIS
+\fBdsisee\fR [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-\-json\fR] [\fB\-\-timeout\fR] [\fB\-\-junit\fR] [\fB\-\-out\fR] [\fB\-h\fR|\fB\-\-help\fR] [\fB\-V\fR|\fB\-\-version\fR] <\fIsubcommands\fR>
+.SH DESCRIPTION
+Watch how programs see and control a Linux desktop. Reads and records; never changes anything
+.SH OPTIONS
+.TP
+\fB\-v\fR, \fB\-\-verbose\fR
+Enable verbose output
+.TP
+\fB\-\-json\fR
+Output JSON instead of human\-readable text
+.TP
+\fB\-\-timeout\fR \fI<TIMEOUT>\fR [default: 30]
+Limit on the command\*(Aqs working time in seconds, not counting a wait for a permission dialog or a \-\-duration window (0 = no limit)
+.TP
+\fB\-\-junit\fR \fI<JUNIT>\fR
+Write a JUnit XML test report after execution
+.TP
+\fB\-\-out\fR \fI<FILE>\fR
+Also write the command\*(Aqs capture, as JSON, to this file
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help
+.TP
+\fB\-V\fR, \fB\-\-version\fR
+Print version
+.SH SUBCOMMANDS
+.TP
+dsisee\-portal(1)
+XDG Desktop Portal: interfaces, backends, properties, name ownership
+.TP
+dsisee\-pipewire(1)
+PipeWire: object graph and driver timing
+.TP
+dsisee\-wayland(1)
+Compositor identity and Wayland protocol list
+.TP
+dsisee\-session(1)
+Login session state from systemd\-logind
+.TP
+dsisee\-eis(1)
+libei input, read\-only: what is installed, connection probe, event records
+.TP
+dsisee\-input(1)
+Input routes: What is advertised, a witness window, the InputCapture portal
+.TP
+dsisee\-capture(1)
+Screen capture, by Wayland protocol or the ScreenCast portal: Timing and records
+.TP
+dsisee\-clipboard(1)
+The clipboard: Which routes a desktop offers, and the selections seen
+.TP
+dsisee\-output(1)
+Outputs: Each screen as each interface describes it
+.TP
+dsisee\-audio(1)
+Audio: The audio part of the PipeWire graph, and a stream on a sink\*(Aqs monitor
+.TP
+dsisee\-observe(1)
+Run every dissector that may run and emit one capture
+.TP
+dsisee\-check(1)
+Run observe, then print the health summary of that capture
+.TP
+dsisee\-help(1)
+Show command help: all commands, one group, or one command
+.SH EXTRA
+COMMANDS:
+  dsisee reads and records. No command here injects input or changes a setting.
+  Run `dsisee help` for full documentation or `dsisee help <cmd>` for details.
+
+  XDG Desktop Portal
+    portal diagnose      Record the portal\*(Aqs interfaces, backends and properties
+    portal probe         Record the portal, then watch its bus names change owner
+
+  PipeWire
+    pipewire diagnose    Record the PipeWire object graph from pw\-dump
+    pipewire probe       Record pw\-profiler output and summarize driver cycle timing
+
+  Compositor and Wayland Protocols
+    wayland diagnose     Record the compositor\*(Aqs process and version, with each fact\*(Aqs source
+    wayland protocols    Record the Wayland globals, then sort them by a built\-in table
+
+  Login Session
+    session logind       Record each login session\*(Aqs state as a snapshot
+    session remote\-desktop Read the draft interface for remote desktop servers from the session bus
+
+  Input (libei, virtual devices, the kernel, InputCapture)
+    input routes         Say which input routes this desktop advertises, in both directions
+    input witness        Open a window and record the input events delivered to it
+    input capture        Open an InputCapture portal session and record what the portal reports [dialog]
+    eis diagnose         Record what of libei is installed and which compositor is running
+    eis probe            Open a libei connection through the portal and report its life [dialog]
+    eis observe          Record every libei event from a portal connection [dialog]
+
+  Screen Capture (ext\-image\-copy\-capture\-v1, wlr\-screencopy, ScreenCast portal)
+    capture probe        Capture frames and summarize their timing, with gaps
+    capture observe      Record every capture session and frame event
+
+  Clipboard (ext\-data\-control\-v1, wlr\-data\-control, Clipboard portal)
+    clipboard routes     Say which routes to the clipboard this desktop offers
+    clipboard observe    Record the selections through one route, and read content on request
+
+  Outputs (wl_output, xdg\-output, wlr\-output\-management, kde_output_device_v2, Mutter and KScreen D\-Bus)
+    output observe       Record every output through each interface that describes it
+
+  Audio (PipeWire)
+    audio observe        Record the PipeWire graph and say what of it is audio
+    audio stream         Listen on a sink\*(Aqs monitor: Formats, buffers, timing, markers heard
+
+  Combined Observation
+    observe              Run every dissector that may run and emit one capture
+    check                Run observe, then print the health summary of that capture
+
+  Info
+    help                 Show command help (this output)
+
+GATES:
+  [dialog]   the desktop asks a person for permission before the command
+             can continue. Every other command runs unattended.
+
+CAPTURES:
+  Every command here takes a capture: a header naming the clock, what the
+  session offered, each dissector\*(Aqs outcome, and the records. \-\-json prints
+  it on standard output; \-\-out <file> writes the same JSON to a file, with
+  or without \-\-json. `dsitell` reads captures and nothing else.
+
+THE SESSION DURING A RUN:
+  A command that records for a window, makes a long run with \-\-soak or drives
+  the machine has the display session followed meanwhile: logind\*(Aqs
+  LockedHint, IdleHint, Active and State as they were at the start and at the
+  end, each change between, the Lock and Unlock signals, and the outputs\*(Aq
+  power where the compositor advertises wlr\-output\-power\-management (not read
+  otherwise, and the capture says so). They are session\-state records in the
+  capture, and `dsitell` sets a stall and a rate that fell against them. The
+  display session is the one the compositor runs in, looked for in this
+  order: The session logind names for the process on the other end of the
+  Wayland socket (GetSessionByPID), the Display session of the user\*(Aqs object,
+  a session of the user on a seat with the type wayland or x11 and the class
+  user, and last the session of the command\*(Aqs own process. The capture says
+  which found it, why, and every session that was a candidate. A command
+  started from a remote shell is in another session than the display\*(Aqs: That
+  session is then read at the start and at the end and recorded as
+  instrument_session, and is not followed. Nothing is called that changes a
+  session. `observe` and `check`, which read once, follow none.
+
+TIME LIMITS:
+  \-\-timeout bounds the command\*(Aqs working time (default 30 seconds, 0 for none).
+  It does not count the window a command was asked to keep open with
+  \-\-duration, nor a wait for a permission dialog, which a command that opens
+  one bounds with its own \-\-dialog\-timeout. A command that the limit, Ctrl\-C
+  or a termination signal ends while it records writes the capture of what it
+  had, with the dissector marked cut_short_by.
+
+EXIT CODES:
+  0  the command ran
+  1  the command failed
+  2  a time limit ran out, or the command line could not be parsed
+  With \-\-json, a failure also prints {"error": {"kind", "message"}} on
+  standard output. The kind is not_available, refused, failed or timed_out.
+  An error a D\-Bus peer answered with is there too, as "bus_error" with its
+  name and message.
+  130, 143  an interrupt (Ctrl\-C) or a termination signal ended a command that
+     was recording. Its capture is written first, marked as cut short
+  141  the reader of standard output closed the pipe, as `| head` does
+
+EXAMPLES:
+  dsisee portal diagnose
+  dsisee \-\-json pipewire diagnose
+  dsisee session logind
+  dsisee input routes
+  dsisee observe \-\-out capture.json
+  dsisee check
+.SH VERSION
+v0.4.0

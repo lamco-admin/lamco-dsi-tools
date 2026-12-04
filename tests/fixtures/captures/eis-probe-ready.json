@@ -1,0 +1,809 @@
+{
+  "schema_version": "v1",
+  "tool": "dsisee",
+  "tool_version": "0.1.0",
+  "timestamp": "2026-12-03T11:02:17.640218553+00:00",
+  "host": "example-ready",
+  "clock": {
+    "machine_id": "5c0e7a3914d84b6fa2b19d6e08f3c471",
+    "boot_id": "c2a9e6d4-7b31-4f08-9e5a-3d1b8c60f247"
+  },
+  "window": {
+    "start": {
+      "clock": "instrument_arrival",
+      "value_ns": 9310000000000,
+      "role": "capture_start"
+    },
+    "end": {
+      "clock": "instrument_arrival",
+      "value_ns": 9317889472000,
+      "role": "capture_end"
+    },
+    "spans_two_clocks": false,
+    "uncertainty_ns": null
+  },
+  "instrument": {
+    "process_cpu_ns": 12400000
+  },
+  "environment": {
+    "wayland_display": "wayland-0",
+    "xdg_runtime_dir": "/run/user/1000",
+    "present": [
+      "wayland_socket",
+      "session_bus",
+      "system_bus",
+      "pw_dump",
+      "pw_profiler"
+    ]
+  },
+  "dissectors": [
+    {
+      "mechanism_id": "eis",
+      "finding_prefix": "input.eis",
+      "function": "input",
+      "transport": "libei",
+      "observability": "first-party",
+      "gates": {
+        "permission_dialog": true,
+        "needs_privilege": false,
+        "side_effects": false
+      },
+      "status": "ran",
+      "record_count": 16,
+      "detail": null,
+      "took": {
+        "start": {
+          "clock": "instrument_arrival",
+          "value_ns": 9310000040000,
+          "role": "dissector_start"
+        },
+        "end": {
+          "clock": "instrument_arrival",
+          "value_ns": 9317889447000,
+          "role": "dissector_end"
+        },
+        "spans_two_clocks": false,
+        "uncertainty_ns": null
+      }
+    }
+  ],
+  "records": [
+    {
+      "mechanism_id": "eis",
+      "finding_prefix": "input.eis",
+      "member": "frontend_before",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 9310000050000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 9310000050000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "bus_name",
+            {
+              "str": "org.freedesktop.portal.Desktop"
+            }
+          ],
+          [
+            "had_owner",
+            {
+              "bool": true
+            }
+          ],
+          [
+            "start_requested",
+            {
+              "bool": false
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "eis",
+      "finding_prefix": "input.eis",
+      "member": "portal_connect_portal",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 9310000050000,
+          "role": "phase_start"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 9310003050000,
+          "role": "phase_end"
+        }
+      ],
+      "instrument_arrival_ns": 9310003050000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "phase",
+            {
+              "str": "connect_portal"
+            }
+          ],
+          [
+            "awaits_person",
+            {
+              "bool": false
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "eis",
+      "finding_prefix": "input.eis",
+      "member": "portal_create_session",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 9310003058000,
+          "role": "phase_start"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 9310007358000,
+          "role": "phase_end"
+        }
+      ],
+      "instrument_arrival_ns": 9310007358000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "phase",
+            {
+              "str": "create_session"
+            }
+          ],
+          [
+            "awaits_person",
+            {
+              "bool": false
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "eis",
+      "finding_prefix": "input.eis",
+      "member": "portal_select_devices",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 9310007366000,
+          "role": "phase_start"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 9310010466000,
+          "role": "phase_end"
+        }
+      ],
+      "instrument_arrival_ns": 9310010466000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "phase",
+            {
+              "str": "select_devices"
+            }
+          ],
+          [
+            "awaits_person",
+            {
+              "bool": false
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "eis",
+      "finding_prefix": "input.eis",
+      "member": "portal_start",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 9310010474000,
+          "role": "phase_start"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 9312880474000,
+          "role": "phase_end"
+        }
+      ],
+      "instrument_arrival_ns": 9312880474000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "phase",
+            {
+              "str": "start"
+            }
+          ],
+          [
+            "awaits_person",
+            {
+              "bool": true
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "eis",
+      "finding_prefix": "input.eis",
+      "member": "portal_connect_to_eis",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 9312880482000,
+          "role": "phase_start"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 9312882282000,
+          "role": "phase_end"
+        }
+      ],
+      "instrument_arrival_ns": 9312882282000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "phase",
+            {
+              "str": "connect_to_eis"
+            }
+          ],
+          [
+            "awaits_person",
+            {
+              "bool": false
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "eis",
+      "finding_prefix": "input.eis",
+      "member": "portal_handshake",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 9312882290000,
+          "role": "phase_start"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 9312884890000,
+          "role": "phase_end"
+        }
+      ],
+      "instrument_arrival_ns": 9312884890000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "phase",
+            {
+              "str": "handshake"
+            }
+          ],
+          [
+            "awaits_person",
+            {
+              "bool": false
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "eis",
+      "finding_prefix": "input.eis",
+      "member": "remote_desktop_version",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 9312884903000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 9312884903000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "version",
+            {
+              "u32": 2
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "eis",
+      "finding_prefix": "input.eis",
+      "member": "seat_added",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 9312886703000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 9312886703000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "seat",
+        "id": 0,
+        "phase": "created"
+      },
+      "payload": {
+        "map": [
+          [
+            "name",
+            {
+              "str": "default"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "eis",
+      "finding_prefix": "input.eis",
+      "member": "seat_bound",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 9312886763000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 9312886763000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "seat",
+        "id": 0,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "bound_capabilities",
+            {
+              "list": [
+                {
+                  "str": "pointer"
+                },
+                {
+                  "str": "pointer_absolute"
+                },
+                {
+                  "str": "keyboard"
+                },
+                {
+                  "str": "button"
+                },
+                {
+                  "str": "scroll"
+                },
+                {
+                  "str": "touch"
+                }
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "eis",
+      "finding_prefix": "input.eis",
+      "member": "device_added",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 9312887663000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 9312887663000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "device",
+        "id": 0,
+        "phase": "created"
+      },
+      "payload": {
+        "map": [
+          [
+            "name",
+            {
+              "str": "virtual pointer"
+            }
+          ],
+          [
+            "device_type",
+            {
+              "str": "Virtual"
+            }
+          ],
+          [
+            "ei_device_version",
+            {
+              "u32": 3
+            }
+          ],
+          [
+            "interfaces",
+            {
+              "map": [
+                [
+                  "pointer",
+                  {
+                    "bool": true
+                  }
+                ],
+                [
+                  "pointer_absolute",
+                  {
+                    "bool": true
+                  }
+                ],
+                [
+                  "keyboard",
+                  {
+                    "bool": false
+                  }
+                ],
+                [
+                  "button",
+                  {
+                    "bool": true
+                  }
+                ],
+                [
+                  "scroll",
+                  {
+                    "bool": true
+                  }
+                ],
+                [
+                  "touch",
+                  {
+                    "bool": false
+                  }
+                ]
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "eis",
+      "finding_prefix": "input.eis",
+      "member": "device_ready_sent",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 9312887669000,
+          "role": "requested"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 9312887690000,
+          "role": "sent"
+        }
+      ],
+      "instrument_arrival_ns": 9312887690000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "device",
+        "id": 0,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "name",
+            {
+              "str": "virtual pointer"
+            }
+          ],
+          [
+            "request",
+            {
+              "str": "ei_device.ready"
+            }
+          ],
+          [
+            "ei_device_version",
+            {
+              "u32": 3
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "eis",
+      "finding_prefix": "input.eis",
+      "member": "device_added",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 9312888590000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 9312888590000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "device",
+        "id": 1,
+        "phase": "created"
+      },
+      "payload": {
+        "map": [
+          [
+            "name",
+            {
+              "str": "virtual keyboard"
+            }
+          ],
+          [
+            "device_type",
+            {
+              "str": "Virtual"
+            }
+          ],
+          [
+            "ei_device_version",
+            {
+              "u32": 3
+            }
+          ],
+          [
+            "interfaces",
+            {
+              "map": [
+                [
+                  "pointer",
+                  {
+                    "bool": false
+                  }
+                ],
+                [
+                  "pointer_absolute",
+                  {
+                    "bool": false
+                  }
+                ],
+                [
+                  "keyboard",
+                  {
+                    "bool": true
+                  }
+                ],
+                [
+                  "button",
+                  {
+                    "bool": false
+                  }
+                ],
+                [
+                  "scroll",
+                  {
+                    "bool": false
+                  }
+                ],
+                [
+                  "touch",
+                  {
+                    "bool": false
+                  }
+                ]
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "eis",
+      "finding_prefix": "input.eis",
+      "member": "device_ready_sent",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 9312888596000,
+          "role": "requested"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 9312888617000,
+          "role": "sent"
+        }
+      ],
+      "instrument_arrival_ns": 9312888617000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "device",
+        "id": 1,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "name",
+            {
+              "str": "virtual keyboard"
+            }
+          ],
+          [
+            "request",
+            {
+              "str": "ei_device.ready"
+            }
+          ],
+          [
+            "ei_device_version",
+            {
+              "u32": 3
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "eis",
+      "finding_prefix": "input.eis",
+      "member": "device_resumed",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 9312889017000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 9312889017000,
+      "batch_ref": null,
+      "correlation": {
+        "id": 4
+      },
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "serial",
+            {
+              "u64": 4
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "eis",
+      "finding_prefix": "input.eis",
+      "member": "device_resumed",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 9312889417000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 9312889417000,
+      "batch_ref": null,
+      "correlation": {
+        "id": 5
+      },
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "serial",
+            {
+              "u64": 5
+            }
+          ]
+        ]
+      }
+    }
+  ]
+}

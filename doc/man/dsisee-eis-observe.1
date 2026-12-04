@@ -1,0 +1,52 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH dsisee-eis-observe 1  "lamco-dsi-tools 0.4.0" "User Commands"
+.SH NAME
+dsisee\-eis\-observe \- Record every libei event from a portal connection
+.SH SYNOPSIS
+\fBdsisee eis observe\fR [\fB\-d\fR|\fB\-\-duration\fR] [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-\-dialog\-timeout\fR] [\fB\-\-json\fR] [\fB\-\-persist\fR] [\fB\-\-timeout\fR] [\fB\-\-junit\fR] [\fB\-\-restore\-token\fR] [\fB\-\-out\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+Record every libei event from a portal connection
+.SH OPTIONS
+.TP
+\fB\-d\fR, \fB\-\-duration\fR \fI<DURATION>\fR [default: 5]
+Duration to observe the EIS stream (seconds)
+.TP
+\fB\-v\fR, \fB\-\-verbose\fR
+Enable verbose output
+.TP
+\fB\-\-dialog\-timeout\fR \fI<DIALOG_TIMEOUT>\fR [default: 120]
+Longest wait for the permission dialog to be answered, in seconds (0 = no limit)
+.TP
+\fB\-\-json\fR
+Output JSON instead of human\-readable text
+.TP
+\fB\-\-persist\fR \fI<MODE>\fR [default: none]
+Portal session: Ask the portal to keep the permission, which has it issue a restore token (needs \-\-restore\-token)
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+none: Not at all: The session is opened the way a first\-time caller opens it
+.IP \(bu 2
+transient: For as long as the program that asked is running
+.IP \(bu 2
+permanent: Until a person revokes it
+.RE
+.TP
+\fB\-\-timeout\fR \fI<TIMEOUT>\fR [default: 30]
+Limit on the command\*(Aqs working time in seconds, not counting a wait for a permission dialog or a \-\-duration window (0 = no limit)
+.TP
+\fB\-\-junit\fR \fI<JUNIT>\fR
+Write a JUnit XML test report after execution
+.TP
+\fB\-\-restore\-token\fR \fI<FILE>\fR
+Portal session: The file a restore token is read from and sent when it holds one, and a token the portal issues is written to (mode 0600)
+.TP
+\fB\-\-out\fR \fI<FILE>\fR
+Also write the command\*(Aqs capture, as JSON, to this file
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)

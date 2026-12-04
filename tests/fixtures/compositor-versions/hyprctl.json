@@ -1,0 +1,13 @@
+{
+    "branch": "",
+    "commit": "0000000000000000000000000000000000000000",
+    "version": "0.52.1",
+    "dirty": false,
+    "commit_message": "version: bump to 0.52.1",
+    "commit_date": "Sun Nov 9 12:00:00 2025",
+    "tag": "v0.52.1",
+    "commits": "6590",
+    "buildAquamarine": "0.9.5",
+    "buildHyprlang": "0.6.4",
+    "flags": []
+}

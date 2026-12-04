@@ -1,0 +1,4667 @@
+{
+  "schema_version": "v1",
+  "tool": "dsisee",
+  "tool_version": "0.1.0",
+  "timestamp": "2026-11-28T17:20:31.447102885+00:00",
+  "host": "example-sway",
+  "clock": {
+    "machine_id": "6d1f0a9c3e5b47d2a8c4e7f1b2d3a495",
+    "boot_id": "0c7a1e52-93b4-4d6f-8a21-5e9b7c3d1f04",
+    "instrument_clock_id": 1
+  },
+  "window": {
+    "start": {
+      "clock": "instrument_arrival",
+      "value_ns": 6600000000000,
+      "role": "capture_start"
+    },
+    "end": {
+      "clock": "instrument_arrival",
+      "value_ns": 6605714615000,
+      "role": "capture_end"
+    },
+    "spans_two_clocks": false,
+    "uncertainty_ns": null
+  },
+  "instrument": {
+    "process_cpu_ns": 22600000
+  },
+  "environment": {
+    "wayland_display": "wayland-1",
+    "xdg_runtime_dir": "/run/user/1000",
+    "present": [
+      "wayland_socket",
+      "session_bus",
+      "system_bus",
+      "pw_dump",
+      "pw_profiler"
+    ]
+  },
+  "dissectors": [
+    {
+      "mechanism_id": "portal-screencast",
+      "finding_prefix": "capture.portal_screencast",
+      "function": "capture",
+      "transport": "pipewire",
+      "observability": "first-party",
+      "gates": {
+        "permission_dialog": true,
+        "needs_privilege": false,
+        "side_effects": false
+      },
+      "status": "ran",
+      "record_count": 23,
+      "detail": null,
+      "took": {
+        "start": {
+          "clock": "instrument_arrival",
+          "value_ns": 6600000040000,
+          "role": "dissector_start"
+        },
+        "end": {
+          "clock": "instrument_arrival",
+          "value_ns": 6605714590000,
+          "role": "dissector_end"
+        },
+        "spans_two_clocks": false,
+        "uncertainty_ns": null
+      }
+    }
+  ],
+  "records": [
+    {
+      "mechanism_id": "portal-screencast",
+      "finding_prefix": "capture.portal_screencast",
+      "member": "frontend_before",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 6600000050000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 6600000050000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "bus_name",
+            {
+              "str": "org.freedesktop.portal.Desktop"
+            }
+          ],
+          [
+            "had_owner",
+            {
+              "bool": true
+            }
+          ],
+          [
+            "start_requested",
+            {
+              "bool": false
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal-screencast",
+      "finding_prefix": "capture.portal_screencast",
+      "member": "portal_connect_portal",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 6600000050000,
+          "role": "phase_start"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 6600003150000,
+          "role": "phase_end"
+        }
+      ],
+      "instrument_arrival_ns": 6600003150000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "phase",
+            {
+              "str": "connect_portal"
+            }
+          ],
+          [
+            "awaits_person",
+            {
+              "bool": false
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal-screencast",
+      "finding_prefix": "capture.portal_screencast",
+      "member": "screen_cast_version",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 6600003150000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 6600003150000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "version",
+            {
+              "u32": 5
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal-screencast",
+      "finding_prefix": "capture.portal_screencast",
+      "member": "portal_create_session",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 6600003158000,
+          "role": "phase_start"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 6600008358000,
+          "role": "phase_end"
+        }
+      ],
+      "instrument_arrival_ns": 6600008358000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "phase",
+            {
+              "str": "create_session"
+            }
+          ],
+          [
+            "awaits_person",
+            {
+              "bool": false
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal-screencast",
+      "finding_prefix": "capture.portal_screencast",
+      "member": "sources_requested",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 6600008366000,
+          "role": "requested"
+        }
+      ],
+      "instrument_arrival_ns": 6600008366000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "types",
+            {
+              "map": [
+                [
+                  "raw",
+                  {
+                    "u32": 1
+                  }
+                ],
+                [
+                  "names",
+                  {
+                    "list": [
+                      {
+                        "str": "monitor"
+                      }
+                    ]
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "cursor_mode",
+            {
+              "map": [
+                [
+                  "raw",
+                  {
+                    "u32": 4
+                  }
+                ],
+                [
+                  "name",
+                  {
+                    "str": "metadata"
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "multiple",
+            {
+              "bool": false
+            }
+          ],
+          [
+            "persist_mode",
+            {
+              "map": [
+                [
+                  "raw",
+                  {
+                    "u32": 0
+                  }
+                ],
+                [
+                  "name",
+                  {
+                    "str": "do_not_persist"
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "restore_token_sent",
+            {
+              "bool": false
+            }
+          ],
+          [
+            "session",
+            {
+              "str": "screen_cast"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal-screencast",
+      "finding_prefix": "capture.portal_screencast",
+      "member": "portal_select_sources",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 6600008366000,
+          "role": "phase_start"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 6600011166000,
+          "role": "phase_end"
+        }
+      ],
+      "instrument_arrival_ns": 6600011166000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "phase",
+            {
+              "str": "select_sources"
+            }
+          ],
+          [
+            "awaits_person",
+            {
+              "bool": false
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal-screencast",
+      "finding_prefix": "capture.portal_screencast",
+      "member": "portal_start",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 6600011174000,
+          "role": "phase_start"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 6604191174000,
+          "role": "phase_end"
+        }
+      ],
+      "instrument_arrival_ns": 6604191174000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "phase",
+            {
+              "str": "start"
+            }
+          ],
+          [
+            "awaits_person",
+            {
+              "bool": true
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal-screencast",
+      "finding_prefix": "capture.portal_screencast",
+      "member": "stream",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 6604191174000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 6604191174000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "stream",
+        "id": 71,
+        "phase": "created"
+      },
+      "payload": {
+        "map": [
+          [
+            "node_id",
+            {
+              "u32": 71
+            }
+          ],
+          [
+            "id",
+            {
+              "str": "0"
+            }
+          ],
+          [
+            "position",
+            {
+              "map": [
+                [
+                  "x",
+                  {
+                    "i32": 0
+                  }
+                ],
+                [
+                  "y",
+                  {
+                    "i32": 0
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "size",
+            {
+              "map": [
+                [
+                  "width",
+                  {
+                    "i32": 1920
+                  }
+                ],
+                [
+                  "height",
+                  {
+                    "i32": 1080
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "source_type",
+            {
+              "map": [
+                [
+                  "raw",
+                  {
+                    "u32": 1
+                  }
+                ],
+                [
+                  "names",
+                  {
+                    "list": [
+                      {
+                        "str": "monitor"
+                      }
+                    ]
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "mapping_id",
+            {
+              "str": "DP-1"
+            }
+          ],
+          [
+            "pipewire_serial",
+            {
+              "u64": 3120
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal-screencast",
+      "finding_prefix": "capture.portal_screencast",
+      "member": "portal_open_pipewire_remote",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 6604191182000,
+          "role": "phase_start"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 6604192582000,
+          "role": "phase_end"
+        }
+      ],
+      "instrument_arrival_ns": 6604192582000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "phase",
+            {
+              "str": "open_pipewire_remote"
+            }
+          ],
+          [
+            "awaits_person",
+            {
+              "bool": false
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal-screencast",
+      "finding_prefix": "capture.portal_screencast",
+      "member": "pipewire_remote",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 6604192620000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 6604192620000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "fd",
+            {
+              "opaque_res": {
+                "kind": "live_handle",
+                "meta": [
+                  [
+                    "from",
+                    {
+                      "str": "OpenPipeWireRemote"
+                    }
+                  ]
+                ]
+              }
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal-screencast",
+      "finding_prefix": "capture.portal_screencast",
+      "member": "stream_connect",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 6604193020000,
+          "role": "requested"
+        }
+      ],
+      "instrument_arrival_ns": 6604193020000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "stream",
+        "id": 71,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "node_id",
+            {
+              "u32": 71
+            }
+          ],
+          [
+            "accepted_formats",
+            {
+              "list": [
+                {
+                  "map": [
+                    [
+                      "object_type",
+                      {
+                        "map": [
+                          [
+                            "raw",
+                            {
+                              "u32": 262147
+                            }
+                          ],
+                          [
+                            "name",
+                            {
+                              "str": "Format"
+                            }
+                          ]
+                        ]
+                      }
+                    ],
+                    [
+                      "object_id",
+                      {
+                        "map": [
+                          [
+                            "raw",
+                            {
+                              "u32": 3
+                            }
+                          ],
+                          [
+                            "name",
+                            {
+                              "str": "EnumFormat"
+                            }
+                          ]
+                        ]
+                      }
+                    ],
+                    [
+                      "properties",
+                      {
+                        "list": [
+                          {
+                            "map": [
+                              [
+                                "key",
+                                {
+                                  "map": [
+                                    [
+                                      "raw",
+                                      {
+                                        "u32": 1
+                                      }
+                                    ],
+                                    [
+                                      "name",
+                                      {
+                                        "str": "mediaType"
+                                      }
+                                    ]
+                                  ]
+                                }
+                              ],
+                              [
+                                "flags",
+                                {
+                                  "map": [
+                                    [
+                                      "raw",
+                                      {
+                                        "u32": 0
+                                      }
+                                    ],
+                                    [
+                                      "names",
+                                      {
+                                        "list": []
+                                      }
+                                    ]
+                                  ]
+                                }
+                              ],
+                              [
+                                "value",
+                                {
+                                  "map": [
+                                    [
+                                      "id",
+                                      {
+                                        "u32": 2
+                                      }
+                                    ],
+                                    [
+                                      "name",
+                                      {
+                                        "str": "video"
+                                      }
+                                    ]
+                                  ]
+                                }
+                              ]
+                            ]
+                          },
+                          {
+                            "map": [
+                              [
+                                "key",
+                                {
+                                  "map": [
+                                    [
+                                      "raw",
+                                      {
+                                        "u32": 2
+                                      }
+                                    ],
+                                    [
+                                      "name",
+                                      {
+                                        "str": "mediaSubtype"
+                                      }
+                                    ]
+                                  ]
+                                }
+                              ],
+                              [
+                                "flags",
+                                {
+                                  "map": [
+                                    [
+                                      "raw",
+                                      {
+                                        "u32": 0
+                                      }
+                                    ],
+                                    [
+                                      "names",
+                                      {
+                                        "list": []
+                                      }
+                                    ]
+                                  ]
+                                }
+                              ],
+                              [
+                                "value",
+                                {
+                                  "map": [
+                                    [
+                                      "id",
+                                      {
+                                        "u32": 1
+                                      }
+                                    ],
+                                    [
+                                      "name",
+                                      {
+                                        "str": "raw"
+                                      }
+                                    ]
+                                  ]
+                                }
+                              ]
+                            ]
+                          },
+                          {
+                            "map": [
+                              [
+                                "key",
+                                {
+                                  "map": [
+                                    [
+                                      "raw",
+                                      {
+                                        "u32": 131073
+                                      }
+                                    ],
+                                    [
+                                      "name",
+                                      {
+                                        "str": "format"
+                                      }
+                                    ]
+                                  ]
+                                }
+                              ],
+                              [
+                                "flags",
+                                {
+                                  "map": [
+                                    [
+                                      "raw",
+                                      {
+                                        "u32": 0
+                                      }
+                                    ],
+                                    [
+                                      "names",
+                                      {
+                                        "list": []
+                                      }
+                                    ]
+                                  ]
+                                }
+                              ],
+                              [
+                                "value",
+                                {
+                                  "map": [
+                                    [
+                                      "id",
+                                      {
+                                        "u32": 8
+                                      }
+                                    ],
+                                    [
+                                      "name",
+                                      {
+                                        "str": "BGRx"
+                                      }
+                                    ]
+                                  ]
+                                }
+                              ]
+                            ]
+                          },
+                          {
+                            "map": [
+                              [
+                                "key",
+                                {
+                                  "map": [
+                                    [
+                                      "raw",
+                                      {
+                                        "u32": 131075
+                                      }
+                                    ],
+                                    [
+                                      "name",
+                                      {
+                                        "str": "size"
+                                      }
+                                    ]
+                                  ]
+                                }
+                              ],
+                              [
+                                "flags",
+                                {
+                                  "map": [
+                                    [
+                                      "raw",
+                                      {
+                                        "u32": 0
+                                      }
+                                    ],
+                                    [
+                                      "names",
+                                      {
+                                        "list": []
+                                      }
+                                    ]
+                                  ]
+                                }
+                              ],
+                              [
+                                "value",
+                                {
+                                  "map": [
+                                    [
+                                      "width",
+                                      {
+                                        "u32": 1920
+                                      }
+                                    ],
+                                    [
+                                      "height",
+                                      {
+                                        "u32": 1080
+                                      }
+                                    ]
+                                  ]
+                                }
+                              ]
+                            ]
+                          },
+                          {
+                            "map": [
+                              [
+                                "key",
+                                {
+                                  "map": [
+                                    [
+                                      "raw",
+                                      {
+                                        "u32": 131076
+                                      }
+                                    ],
+                                    [
+                                      "name",
+                                      {
+                                        "str": "framerate"
+                                      }
+                                    ]
+                                  ]
+                                }
+                              ],
+                              [
+                                "flags",
+                                {
+                                  "map": [
+                                    [
+                                      "raw",
+                                      {
+                                        "u32": 0
+                                      }
+                                    ],
+                                    [
+                                      "names",
+                                      {
+                                        "list": []
+                                      }
+                                    ]
+                                  ]
+                                }
+                              ],
+                              [
+                                "value",
+                                {
+                                  "map": [
+                                    [
+                                      "num",
+                                      {
+                                        "u32": 0
+                                      }
+                                    ],
+                                    [
+                                      "denom",
+                                      {
+                                        "u32": 1
+                                      }
+                                    ]
+                                  ]
+                                }
+                              ]
+                            ]
+                          },
+                          {
+                            "map": [
+                              [
+                                "key",
+                                {
+                                  "map": [
+                                    [
+                                      "raw",
+                                      {
+                                        "u32": 131077
+                                      }
+                                    ],
+                                    [
+                                      "name",
+                                      {
+                                        "str": "maxFramerate"
+                                      }
+                                    ]
+                                  ]
+                                }
+                              ],
+                              [
+                                "flags",
+                                {
+                                  "map": [
+                                    [
+                                      "raw",
+                                      {
+                                        "u32": 0
+                                      }
+                                    ],
+                                    [
+                                      "names",
+                                      {
+                                        "list": []
+                                      }
+                                    ]
+                                  ]
+                                }
+                              ],
+                              [
+                                "value",
+                                {
+                                  "map": [
+                                    [
+                                      "choice",
+                                      {
+                                        "map": [
+                                          [
+                                            "raw",
+                                            {
+                                              "u32": 1
+                                            }
+                                          ],
+                                          [
+                                            "name",
+                                            {
+                                              "str": "Range"
+                                            }
+                                          ]
+                                        ]
+                                      }
+                                    ],
+                                    [
+                                      "flags",
+                                      {
+                                        "u32": 0
+                                      }
+                                    ],
+                                    [
+                                      "values",
+                                      {
+                                        "list": [
+                                          {
+                                            "map": [
+                                              [
+                                                "num",
+                                                {
+                                                  "u32": 60
+                                                }
+                                              ],
+                                              [
+                                                "denom",
+                                                {
+                                                  "u32": 1
+                                                }
+                                              ]
+                                            ]
+                                          },
+                                          {
+                                            "map": [
+                                              [
+                                                "num",
+                                                {
+                                                  "u32": 1
+                                                }
+                                              ],
+                                              [
+                                                "denom",
+                                                {
+                                                  "u32": 1
+                                                }
+                                              ]
+                                            ]
+                                          },
+                                          {
+                                            "map": [
+                                              [
+                                                "num",
+                                                {
+                                                  "u32": 240
+                                                }
+                                              ],
+                                              [
+                                                "denom",
+                                                {
+                                                  "u32": 1
+                                                }
+                                              ]
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  ]
+                                }
+                              ]
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  ]
+                }
+              ]
+            }
+          ],
+          [
+            "modifiers",
+            {
+              "map": [
+                [
+                  "asked",
+                  {
+                    "str": "auto"
+                  }
+                ],
+                [
+                  "offered",
+                  {
+                    "list": []
+                  }
+                ]
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal-screencast",
+      "finding_prefix": "capture.portal_screencast",
+      "member": "node_param",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 6604193170000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 6604193170000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "stream",
+        "id": 71,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "id",
+            {
+              "map": [
+                [
+                  "raw",
+                  {
+                    "u32": 3
+                  }
+                ],
+                [
+                  "name",
+                  {
+                    "str": "EnumFormat"
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "index",
+            {
+              "u32": 0
+            }
+          ],
+          [
+            "param",
+            {
+              "map": [
+                [
+                  "object_type",
+                  {
+                    "map": [
+                      [
+                        "raw",
+                        {
+                          "u32": 262147
+                        }
+                      ],
+                      [
+                        "name",
+                        {
+                          "str": "Format"
+                        }
+                      ]
+                    ]
+                  }
+                ],
+                [
+                  "object_id",
+                  {
+                    "map": [
+                      [
+                        "raw",
+                        {
+                          "u32": 3
+                        }
+                      ],
+                      [
+                        "name",
+                        {
+                          "str": "EnumFormat"
+                        }
+                      ]
+                    ]
+                  }
+                ],
+                [
+                  "properties",
+                  {
+                    "list": [
+                      {
+                        "map": [
+                          [
+                            "key",
+                            {
+                              "map": [
+                                [
+                                  "raw",
+                                  {
+                                    "u32": 1
+                                  }
+                                ],
+                                [
+                                  "name",
+                                  {
+                                    "str": "mediaType"
+                                  }
+                                ]
+                              ]
+                            }
+                          ],
+                          [
+                            "flags",
+                            {
+                              "map": [
+                                [
+                                  "raw",
+                                  {
+                                    "u32": 0
+                                  }
+                                ],
+                                [
+                                  "names",
+                                  {
+                                    "list": []
+                                  }
+                                ]
+                              ]
+                            }
+                          ],
+                          [
+                            "value",
+                            {
+                              "map": [
+                                [
+                                  "id",
+                                  {
+                                    "u32": 2
+                                  }
+                                ],
+                                [
+                                  "name",
+                                  {
+                                    "str": "video"
+                                  }
+                                ]
+                              ]
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "map": [
+                          [
+                            "key",
+                            {
+                              "map": [
+                                [
+                                  "raw",
+                                  {
+                                    "u32": 2
+                                  }
+                                ],
+                                [
+                                  "name",
+                                  {
+                                    "str": "mediaSubtype"
+                                  }
+                                ]
+                              ]
+                            }
+                          ],
+                          [
+                            "flags",
+                            {
+                              "map": [
+                                [
+                                  "raw",
+                                  {
+                                    "u32": 0
+                                  }
+                                ],
+                                [
+                                  "names",
+                                  {
+                                    "list": []
+                                  }
+                                ]
+                              ]
+                            }
+                          ],
+                          [
+                            "value",
+                            {
+                              "map": [
+                                [
+                                  "id",
+                                  {
+                                    "u32": 1
+                                  }
+                                ],
+                                [
+                                  "name",
+                                  {
+                                    "str": "raw"
+                                  }
+                                ]
+                              ]
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "map": [
+                          [
+                            "key",
+                            {
+                              "map": [
+                                [
+                                  "raw",
+                                  {
+                                    "u32": 131073
+                                  }
+                                ],
+                                [
+                                  "name",
+                                  {
+                                    "str": "format"
+                                  }
+                                ]
+                              ]
+                            }
+                          ],
+                          [
+                            "flags",
+                            {
+                              "map": [
+                                [
+                                  "raw",
+                                  {
+                                    "u32": 0
+                                  }
+                                ],
+                                [
+                                  "names",
+                                  {
+                                    "list": []
+                                  }
+                                ]
+                              ]
+                            }
+                          ],
+                          [
+                            "value",
+                            {
+                              "map": [
+                                [
+                                  "id",
+                                  {
+                                    "u32": 8
+                                  }
+                                ],
+                                [
+                                  "name",
+                                  {
+                                    "str": "BGRx"
+                                  }
+                                ]
+                              ]
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "map": [
+                          [
+                            "key",
+                            {
+                              "map": [
+                                [
+                                  "raw",
+                                  {
+                                    "u32": 131075
+                                  }
+                                ],
+                                [
+                                  "name",
+                                  {
+                                    "str": "size"
+                                  }
+                                ]
+                              ]
+                            }
+                          ],
+                          [
+                            "flags",
+                            {
+                              "map": [
+                                [
+                                  "raw",
+                                  {
+                                    "u32": 0
+                                  }
+                                ],
+                                [
+                                  "names",
+                                  {
+                                    "list": []
+                                  }
+                                ]
+                              ]
+                            }
+                          ],
+                          [
+                            "value",
+                            {
+                              "map": [
+                                [
+                                  "width",
+                                  {
+                                    "u32": 1920
+                                  }
+                                ],
+                                [
+                                  "height",
+                                  {
+                                    "u32": 1080
+                                  }
+                                ]
+                              ]
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "map": [
+                          [
+                            "key",
+                            {
+                              "map": [
+                                [
+                                  "raw",
+                                  {
+                                    "u32": 131076
+                                  }
+                                ],
+                                [
+                                  "name",
+                                  {
+                                    "str": "framerate"
+                                  }
+                                ]
+                              ]
+                            }
+                          ],
+                          [
+                            "flags",
+                            {
+                              "map": [
+                                [
+                                  "raw",
+                                  {
+                                    "u32": 0
+                                  }
+                                ],
+                                [
+                                  "names",
+                                  {
+                                    "list": []
+                                  }
+                                ]
+                              ]
+                            }
+                          ],
+                          [
+                            "value",
+                            {
+                              "map": [
+                                [
+                                  "num",
+                                  {
+                                    "u32": 0
+                                  }
+                                ],
+                                [
+                                  "denom",
+                                  {
+                                    "u32": 1
+                                  }
+                                ]
+                              ]
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "map": [
+                          [
+                            "key",
+                            {
+                              "map": [
+                                [
+                                  "raw",
+                                  {
+                                    "u32": 131077
+                                  }
+                                ],
+                                [
+                                  "name",
+                                  {
+                                    "str": "maxFramerate"
+                                  }
+                                ]
+                              ]
+                            }
+                          ],
+                          [
+                            "flags",
+                            {
+                              "map": [
+                                [
+                                  "raw",
+                                  {
+                                    "u32": 0
+                                  }
+                                ],
+                                [
+                                  "names",
+                                  {
+                                    "list": []
+                                  }
+                                ]
+                              ]
+                            }
+                          ],
+                          [
+                            "value",
+                            {
+                              "map": [
+                                [
+                                  "choice",
+                                  {
+                                    "map": [
+                                      [
+                                        "raw",
+                                        {
+                                          "u32": 1
+                                        }
+                                      ],
+                                      [
+                                        "name",
+                                        {
+                                          "str": "Range"
+                                        }
+                                      ]
+                                    ]
+                                  }
+                                ],
+                                [
+                                  "flags",
+                                  {
+                                    "u32": 0
+                                  }
+                                ],
+                                [
+                                  "values",
+                                  {
+                                    "list": [
+                                      {
+                                        "map": [
+                                          [
+                                            "num",
+                                            {
+                                              "u32": 60
+                                            }
+                                          ],
+                                          [
+                                            "denom",
+                                            {
+                                              "u32": 1
+                                            }
+                                          ]
+                                        ]
+                                      },
+                                      {
+                                        "map": [
+                                          [
+                                            "num",
+                                            {
+                                              "u32": 1
+                                            }
+                                          ],
+                                          [
+                                            "denom",
+                                            {
+                                              "u32": 1
+                                            }
+                                          ]
+                                        ]
+                                      },
+                                      {
+                                        "map": [
+                                          [
+                                            "num",
+                                            {
+                                              "u32": 60
+                                            }
+                                          ],
+                                          [
+                                            "denom",
+                                            {
+                                              "u32": 1
+                                            }
+                                          ]
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              ]
+                            }
+                          ]
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal-screencast",
+      "finding_prefix": "capture.portal_screencast",
+      "member": "state_changed",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 6604193260000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 6604193260000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "stream",
+        "id": 71,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "old",
+            {
+              "str": "unconnected"
+            }
+          ],
+          [
+            "new",
+            {
+              "str": "connecting"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal-screencast",
+      "finding_prefix": "capture.portal_screencast",
+      "member": "state_changed",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 6604195860000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 6604195860000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "stream",
+        "id": 71,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "old",
+            {
+              "str": "connecting"
+            }
+          ],
+          [
+            "new",
+            {
+              "str": "paused"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal-screencast",
+      "finding_prefix": "capture.portal_screencast",
+      "member": "param_changed",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 6604196560000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 6604196560000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "stream",
+        "id": 71,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "id",
+            {
+              "map": [
+                [
+                  "raw",
+                  {
+                    "u32": 4
+                  }
+                ],
+                [
+                  "name",
+                  {
+                    "str": "Format"
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "param",
+            {
+              "map": [
+                [
+                  "object_type",
+                  {
+                    "map": [
+                      [
+                        "raw",
+                        {
+                          "u32": 262147
+                        }
+                      ],
+                      [
+                        "name",
+                        {
+                          "str": "Format"
+                        }
+                      ]
+                    ]
+                  }
+                ],
+                [
+                  "object_id",
+                  {
+                    "map": [
+                      [
+                        "raw",
+                        {
+                          "u32": 4
+                        }
+                      ],
+                      [
+                        "name",
+                        {
+                          "str": "Format"
+                        }
+                      ]
+                    ]
+                  }
+                ],
+                [
+                  "properties",
+                  {
+                    "list": [
+                      {
+                        "map": [
+                          [
+                            "key",
+                            {
+                              "map": [
+                                [
+                                  "raw",
+                                  {
+                                    "u32": 1
+                                  }
+                                ],
+                                [
+                                  "name",
+                                  {
+                                    "str": "mediaType"
+                                  }
+                                ]
+                              ]
+                            }
+                          ],
+                          [
+                            "flags",
+                            {
+                              "map": [
+                                [
+                                  "raw",
+                                  {
+                                    "u32": 0
+                                  }
+                                ],
+                                [
+                                  "names",
+                                  {
+                                    "list": []
+                                  }
+                                ]
+                              ]
+                            }
+                          ],
+                          [
+                            "value",
+                            {
+                              "map": [
+                                [
+                                  "choice",
+                                  {
+                                    "map": [
+                                      [
+                                        "raw",
+                                        {
+                                          "u32": 0
+                                        }
+                                      ],
+                                      [
+                                        "name",
+                                        {
+                                          "str": "None"
+                                        }
+                                      ]
+                                    ]
+                                  }
+                                ],
+                                [
+                                  "flags",
+                                  {
+                                    "u32": 0
+                                  }
+                                ],
+                                [
+                                  "values",
+                                  {
+                                    "list": [
+                                      {
+                                        "map": [
+                                          [
+                                            "id",
+                                            {
+                                              "u32": 2
+                                            }
+                                          ],
+                                          [
+                                            "name",
+                                            {
+                                              "str": "video"
+                                            }
+                                          ]
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              ]
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "map": [
+                          [
+                            "key",
+                            {
+                              "map": [
+                                [
+                                  "raw",
+                                  {
+                                    "u32": 2
+                                  }
+                                ],
+                                [
+                                  "name",
+                                  {
+                                    "str": "mediaSubtype"
+                                  }
+                                ]
+                              ]
+                            }
+                          ],
+                          [
+                            "flags",
+                            {
+                              "map": [
+                                [
+                                  "raw",
+                                  {
+                                    "u32": 0
+                                  }
+                                ],
+                                [
+                                  "names",
+                                  {
+                                    "list": []
+                                  }
+                                ]
+                              ]
+                            }
+                          ],
+                          [
+                            "value",
+                            {
+                              "map": [
+                                [
+                                  "choice",
+                                  {
+                                    "map": [
+                                      [
+                                        "raw",
+                                        {
+                                          "u32": 0
+                                        }
+                                      ],
+                                      [
+                                        "name",
+                                        {
+                                          "str": "None"
+                                        }
+                                      ]
+                                    ]
+                                  }
+                                ],
+                                [
+                                  "flags",
+                                  {
+                                    "u32": 0
+                                  }
+                                ],
+                                [
+                                  "values",
+                                  {
+                                    "list": [
+                                      {
+                                        "map": [
+                                          [
+                                            "id",
+                                            {
+                                              "u32": 1
+                                            }
+                                          ],
+                                          [
+                                            "name",
+                                            {
+                                              "str": "raw"
+                                            }
+                                          ]
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              ]
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "map": [
+                          [
+                            "key",
+                            {
+                              "map": [
+                                [
+                                  "raw",
+                                  {
+                                    "u32": 131073
+                                  }
+                                ],
+                                [
+                                  "name",
+                                  {
+                                    "str": "format"
+                                  }
+                                ]
+                              ]
+                            }
+                          ],
+                          [
+                            "flags",
+                            {
+                              "map": [
+                                [
+                                  "raw",
+                                  {
+                                    "u32": 0
+                                  }
+                                ],
+                                [
+                                  "names",
+                                  {
+                                    "list": []
+                                  }
+                                ]
+                              ]
+                            }
+                          ],
+                          [
+                            "value",
+                            {
+                              "map": [
+                                [
+                                  "choice",
+                                  {
+                                    "map": [
+                                      [
+                                        "raw",
+                                        {
+                                          "u32": 0
+                                        }
+                                      ],
+                                      [
+                                        "name",
+                                        {
+                                          "str": "None"
+                                        }
+                                      ]
+                                    ]
+                                  }
+                                ],
+                                [
+                                  "flags",
+                                  {
+                                    "u32": 0
+                                  }
+                                ],
+                                [
+                                  "values",
+                                  {
+                                    "list": [
+                                      {
+                                        "map": [
+                                          [
+                                            "id",
+                                            {
+                                              "u32": 8
+                                            }
+                                          ],
+                                          [
+                                            "name",
+                                            {
+                                              "str": "BGRx"
+                                            }
+                                          ]
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              ]
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "map": [
+                          [
+                            "key",
+                            {
+                              "map": [
+                                [
+                                  "raw",
+                                  {
+                                    "u32": 131075
+                                  }
+                                ],
+                                [
+                                  "name",
+                                  {
+                                    "str": "size"
+                                  }
+                                ]
+                              ]
+                            }
+                          ],
+                          [
+                            "flags",
+                            {
+                              "map": [
+                                [
+                                  "raw",
+                                  {
+                                    "u32": 0
+                                  }
+                                ],
+                                [
+                                  "names",
+                                  {
+                                    "list": []
+                                  }
+                                ]
+                              ]
+                            }
+                          ],
+                          [
+                            "value",
+                            {
+                              "map": [
+                                [
+                                  "choice",
+                                  {
+                                    "map": [
+                                      [
+                                        "raw",
+                                        {
+                                          "u32": 0
+                                        }
+                                      ],
+                                      [
+                                        "name",
+                                        {
+                                          "str": "None"
+                                        }
+                                      ]
+                                    ]
+                                  }
+                                ],
+                                [
+                                  "flags",
+                                  {
+                                    "u32": 0
+                                  }
+                                ],
+                                [
+                                  "values",
+                                  {
+                                    "list": [
+                                      {
+                                        "map": [
+                                          [
+                                            "width",
+                                            {
+                                              "u32": 1920
+                                            }
+                                          ],
+                                          [
+                                            "height",
+                                            {
+                                              "u32": 1080
+                                            }
+                                          ]
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              ]
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "map": [
+                          [
+                            "key",
+                            {
+                              "map": [
+                                [
+                                  "raw",
+                                  {
+                                    "u32": 131076
+                                  }
+                                ],
+                                [
+                                  "name",
+                                  {
+                                    "str": "framerate"
+                                  }
+                                ]
+                              ]
+                            }
+                          ],
+                          [
+                            "flags",
+                            {
+                              "map": [
+                                [
+                                  "raw",
+                                  {
+                                    "u32": 0
+                                  }
+                                ],
+                                [
+                                  "names",
+                                  {
+                                    "list": []
+                                  }
+                                ]
+                              ]
+                            }
+                          ],
+                          [
+                            "value",
+                            {
+                              "map": [
+                                [
+                                  "choice",
+                                  {
+                                    "map": [
+                                      [
+                                        "raw",
+                                        {
+                                          "u32": 0
+                                        }
+                                      ],
+                                      [
+                                        "name",
+                                        {
+                                          "str": "None"
+                                        }
+                                      ]
+                                    ]
+                                  }
+                                ],
+                                [
+                                  "flags",
+                                  {
+                                    "u32": 0
+                                  }
+                                ],
+                                [
+                                  "values",
+                                  {
+                                    "list": [
+                                      {
+                                        "map": [
+                                          [
+                                            "num",
+                                            {
+                                              "u32": 0
+                                            }
+                                          ],
+                                          [
+                                            "denom",
+                                            {
+                                              "u32": 1
+                                            }
+                                          ]
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              ]
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "map": [
+                          [
+                            "key",
+                            {
+                              "map": [
+                                [
+                                  "raw",
+                                  {
+                                    "u32": 131077
+                                  }
+                                ],
+                                [
+                                  "name",
+                                  {
+                                    "str": "maxFramerate"
+                                  }
+                                ]
+                              ]
+                            }
+                          ],
+                          [
+                            "flags",
+                            {
+                              "map": [
+                                [
+                                  "raw",
+                                  {
+                                    "u32": 0
+                                  }
+                                ],
+                                [
+                                  "names",
+                                  {
+                                    "list": []
+                                  }
+                                ]
+                              ]
+                            }
+                          ],
+                          [
+                            "value",
+                            {
+                              "map": [
+                                [
+                                  "choice",
+                                  {
+                                    "map": [
+                                      [
+                                        "raw",
+                                        {
+                                          "u32": 0
+                                        }
+                                      ],
+                                      [
+                                        "name",
+                                        {
+                                          "str": "None"
+                                        }
+                                      ]
+                                    ]
+                                  }
+                                ],
+                                [
+                                  "flags",
+                                  {
+                                    "u32": 0
+                                  }
+                                ],
+                                [
+                                  "values",
+                                  {
+                                    "list": [
+                                      {
+                                        "map": [
+                                          [
+                                            "num",
+                                            {
+                                              "u32": 60
+                                            }
+                                          ],
+                                          [
+                                            "denom",
+                                            {
+                                              "u32": 1
+                                            }
+                                          ]
+                                        ]
+                                      },
+                                      {
+                                        "map": [
+                                          [
+                                            "num",
+                                            {
+                                              "u32": 1
+                                            }
+                                          ],
+                                          [
+                                            "denom",
+                                            {
+                                              "u32": 1
+                                            }
+                                          ]
+                                        ]
+                                      },
+                                      {
+                                        "map": [
+                                          [
+                                            "num",
+                                            {
+                                              "u32": 60
+                                            }
+                                          ],
+                                          [
+                                            "denom",
+                                            {
+                                              "u32": 1
+                                            }
+                                          ]
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              ]
+                            }
+                          ]
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal-screencast",
+      "finding_prefix": "capture.portal_screencast",
+      "member": "state_changed",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 6604198460000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 6604198460000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "stream",
+        "id": 71,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "old",
+            {
+              "str": "paused"
+            }
+          ],
+          [
+            "new",
+            {
+              "str": "streaming"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal-screencast",
+      "finding_prefix": "capture.portal_screencast",
+      "member": "buffer",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 6604250560000,
+          "role": "observed"
+        },
+        {
+          "clock": "compositor_monotonic",
+          "value_ns": 6604300000000,
+          "role": "pts"
+        }
+      ],
+      "instrument_arrival_ns": 6604250560000,
+      "batch_ref": 0,
+      "correlation": null,
+      "resource": {
+        "kind": "stream",
+        "id": 71,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "datas",
+            {
+              "list": [
+                {
+                  "map": [
+                    [
+                      "type",
+                      {
+                        "map": [
+                          [
+                            "raw",
+                            {
+                              "u32": 2
+                            }
+                          ],
+                          [
+                            "name",
+                            {
+                              "str": "MemFd"
+                            }
+                          ]
+                        ]
+                      }
+                    ],
+                    [
+                      "flags",
+                      {
+                        "map": [
+                          [
+                            "raw",
+                            {
+                              "u32": 9
+                            }
+                          ],
+                          [
+                            "names",
+                            {
+                              "list": [
+                                {
+                                  "str": "READABLE"
+                                },
+                                {
+                                  "str": "MAPPABLE"
+                                }
+                              ]
+                            }
+                          ]
+                        ]
+                      }
+                    ],
+                    [
+                      "fd",
+                      {
+                        "i64": 27
+                      }
+                    ],
+                    [
+                      "mapoffset",
+                      {
+                        "u32": 0
+                      }
+                    ],
+                    [
+                      "maxsize",
+                      {
+                        "u32": 8294400
+                      }
+                    ],
+                    [
+                      "chunk",
+                      {
+                        "map": [
+                          [
+                            "offset",
+                            {
+                              "u32": 0
+                            }
+                          ],
+                          [
+                            "size",
+                            {
+                              "u32": 8294400
+                            }
+                          ],
+                          [
+                            "stride",
+                            {
+                              "i32": 7680
+                            }
+                          ],
+                          [
+                            "flags",
+                            {
+                              "map": [
+                                [
+                                  "raw",
+                                  {
+                                    "u32": 0
+                                  }
+                                ],
+                                [
+                                  "names",
+                                  {
+                                    "list": []
+                                  }
+                                ]
+                              ]
+                            }
+                          ]
+                        ]
+                      }
+                    ]
+                  ]
+                }
+              ]
+            }
+          ],
+          [
+            "metas",
+            {
+              "map": [
+                [
+                  "Header",
+                  {
+                    "map": [
+                      [
+                        "flags",
+                        {
+                          "map": [
+                            [
+                              "raw",
+                              {
+                                "u32": 0
+                              }
+                            ],
+                            [
+                              "names",
+                              {
+                                "list": []
+                              }
+                            ]
+                          ]
+                        }
+                      ],
+                      [
+                        "offset",
+                        {
+                          "u32": 0
+                        }
+                      ],
+                      [
+                        "pts",
+                        {
+                          "i64": 6604300000000
+                        }
+                      ],
+                      [
+                        "dts_offset",
+                        {
+                          "i64": 0
+                        }
+                      ],
+                      [
+                        "seq",
+                        {
+                          "u64": 300
+                        }
+                      ]
+                    ]
+                  }
+                ],
+                [
+                  "VideoDamage",
+                  {
+                    "list": [
+                      {
+                        "map": [
+                          [
+                            "x",
+                            {
+                              "i32": 0
+                            }
+                          ],
+                          [
+                            "y",
+                            {
+                              "i32": 0
+                            }
+                          ],
+                          [
+                            "width",
+                            {
+                              "u32": 1920
+                            }
+                          ],
+                          [
+                            "height",
+                            {
+                              "u32": 1080
+                            }
+                          ]
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                [
+                  "Cursor",
+                  {
+                    "map": [
+                      [
+                        "id",
+                        {
+                          "u32": 1
+                        }
+                      ],
+                      [
+                        "flags",
+                        {
+                          "u32": 0
+                        }
+                      ],
+                      [
+                        "position",
+                        {
+                          "map": [
+                            [
+                              "x",
+                              {
+                                "i32": 600
+                              }
+                            ],
+                            [
+                              "y",
+                              {
+                                "i32": 400
+                              }
+                            ]
+                          ]
+                        }
+                      ],
+                      [
+                        "hotspot",
+                        {
+                          "map": [
+                            [
+                              "x",
+                              {
+                                "i32": 4
+                              }
+                            ],
+                            [
+                              "y",
+                              {
+                                "i32": 4
+                              }
+                            ]
+                          ]
+                        }
+                      ],
+                      [
+                        "bitmap_offset",
+                        {
+                          "u32": 28
+                        }
+                      ],
+                      [
+                        "bitmap",
+                        {
+                          "map": [
+                            [
+                              "format",
+                              {
+                                "map": [
+                                  [
+                                    "raw",
+                                    {
+                                      "u32": 11
+                                    }
+                                  ],
+                                  [
+                                    "name",
+                                    {
+                                      "str": "RGBA"
+                                    }
+                                  ]
+                                ]
+                              }
+                            ],
+                            [
+                              "width",
+                              {
+                                "u32": 24
+                              }
+                            ],
+                            [
+                              "height",
+                              {
+                                "u32": 24
+                              }
+                            ],
+                            [
+                              "stride",
+                              {
+                                "i32": 96
+                              }
+                            ],
+                            [
+                              "offset",
+                              {
+                                "u32": 20
+                              }
+                            ],
+                            [
+                              "image",
+                              {
+                                "map": [
+                                  [
+                                    "length",
+                                    {
+                                      "u64": 2304
+                                    }
+                                  ],
+                                  [
+                                    "sha256",
+                                    {
+                                      "str": "864ea39fe7e2b27155a29e46fb9458d05e2ccade4151d02b7c851b10257eda7a"
+                                    }
+                                  ]
+                                ]
+                              }
+                            ],
+                            [
+                              "image_hashed_in_ns",
+                              {
+                                "u64": 61000
+                              }
+                            ]
+                          ]
+                        }
+                      ]
+                    ]
+                  }
+                ]
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal-screencast",
+      "finding_prefix": "capture.portal_screencast",
+      "member": "buffer",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 6604258560000,
+          "role": "observed"
+        },
+        {
+          "clock": "compositor_monotonic",
+          "value_ns": 6604308000000,
+          "role": "pts"
+        }
+      ],
+      "instrument_arrival_ns": 6604258560000,
+      "batch_ref": 1,
+      "correlation": null,
+      "resource": {
+        "kind": "stream",
+        "id": 71,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "datas",
+            {
+              "list": [
+                {
+                  "map": [
+                    [
+                      "type",
+                      {
+                        "map": [
+                          [
+                            "raw",
+                            {
+                              "u32": 2
+                            }
+                          ],
+                          [
+                            "name",
+                            {
+                              "str": "MemFd"
+                            }
+                          ]
+                        ]
+                      }
+                    ],
+                    [
+                      "flags",
+                      {
+                        "map": [
+                          [
+                            "raw",
+                            {
+                              "u32": 9
+                            }
+                          ],
+                          [
+                            "names",
+                            {
+                              "list": [
+                                {
+                                  "str": "READABLE"
+                                },
+                                {
+                                  "str": "MAPPABLE"
+                                }
+                              ]
+                            }
+                          ]
+                        ]
+                      }
+                    ],
+                    [
+                      "fd",
+                      {
+                        "i64": 27
+                      }
+                    ],
+                    [
+                      "mapoffset",
+                      {
+                        "u32": 0
+                      }
+                    ],
+                    [
+                      "maxsize",
+                      {
+                        "u32": 8294400
+                      }
+                    ],
+                    [
+                      "chunk",
+                      {
+                        "map": [
+                          [
+                            "offset",
+                            {
+                              "u32": 0
+                            }
+                          ],
+                          [
+                            "size",
+                            {
+                              "u32": 8294400
+                            }
+                          ],
+                          [
+                            "stride",
+                            {
+                              "i32": 7680
+                            }
+                          ],
+                          [
+                            "flags",
+                            {
+                              "map": [
+                                [
+                                  "raw",
+                                  {
+                                    "u32": 0
+                                  }
+                                ],
+                                [
+                                  "names",
+                                  {
+                                    "list": []
+                                  }
+                                ]
+                              ]
+                            }
+                          ]
+                        ]
+                      }
+                    ]
+                  ]
+                }
+              ]
+            }
+          ],
+          [
+            "metas",
+            {
+              "map": [
+                [
+                  "Header",
+                  {
+                    "map": [
+                      [
+                        "flags",
+                        {
+                          "map": [
+                            [
+                              "raw",
+                              {
+                                "u32": 0
+                              }
+                            ],
+                            [
+                              "names",
+                              {
+                                "list": []
+                              }
+                            ]
+                          ]
+                        }
+                      ],
+                      [
+                        "offset",
+                        {
+                          "u32": 0
+                        }
+                      ],
+                      [
+                        "pts",
+                        {
+                          "i64": 6604308000000
+                        }
+                      ],
+                      [
+                        "dts_offset",
+                        {
+                          "i64": 0
+                        }
+                      ],
+                      [
+                        "seq",
+                        {
+                          "u64": 301
+                        }
+                      ]
+                    ]
+                  }
+                ],
+                [
+                  "VideoDamage",
+                  {
+                    "list": [
+                      {
+                        "map": [
+                          [
+                            "x",
+                            {
+                              "i32": 0
+                            }
+                          ],
+                          [
+                            "y",
+                            {
+                              "i32": 0
+                            }
+                          ],
+                          [
+                            "width",
+                            {
+                              "u32": 1920
+                            }
+                          ],
+                          [
+                            "height",
+                            {
+                              "u32": 1080
+                            }
+                          ]
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                [
+                  "Cursor",
+                  {
+                    "map": [
+                      [
+                        "id",
+                        {
+                          "u32": 1
+                        }
+                      ],
+                      [
+                        "flags",
+                        {
+                          "u32": 0
+                        }
+                      ],
+                      [
+                        "position",
+                        {
+                          "map": [
+                            [
+                              "x",
+                              {
+                                "i32": 600
+                              }
+                            ],
+                            [
+                              "y",
+                              {
+                                "i32": 400
+                              }
+                            ]
+                          ]
+                        }
+                      ],
+                      [
+                        "hotspot",
+                        {
+                          "map": [
+                            [
+                              "x",
+                              {
+                                "i32": 4
+                              }
+                            ],
+                            [
+                              "y",
+                              {
+                                "i32": 4
+                              }
+                            ]
+                          ]
+                        }
+                      ],
+                      [
+                        "bitmap_offset",
+                        {
+                          "u32": 0
+                        }
+                      ]
+                    ]
+                  }
+                ]
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal-screencast",
+      "finding_prefix": "capture.portal_screencast",
+      "member": "buffer",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 6604282560000,
+          "role": "observed"
+        },
+        {
+          "clock": "compositor_monotonic",
+          "value_ns": 6604316000000,
+          "role": "pts"
+        }
+      ],
+      "instrument_arrival_ns": 6604282560000,
+      "batch_ref": 2,
+      "correlation": null,
+      "resource": {
+        "kind": "stream",
+        "id": 71,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "datas",
+            {
+              "list": [
+                {
+                  "map": [
+                    [
+                      "type",
+                      {
+                        "map": [
+                          [
+                            "raw",
+                            {
+                              "u32": 2
+                            }
+                          ],
+                          [
+                            "name",
+                            {
+                              "str": "MemFd"
+                            }
+                          ]
+                        ]
+                      }
+                    ],
+                    [
+                      "flags",
+                      {
+                        "map": [
+                          [
+                            "raw",
+                            {
+                              "u32": 9
+                            }
+                          ],
+                          [
+                            "names",
+                            {
+                              "list": [
+                                {
+                                  "str": "READABLE"
+                                },
+                                {
+                                  "str": "MAPPABLE"
+                                }
+                              ]
+                            }
+                          ]
+                        ]
+                      }
+                    ],
+                    [
+                      "fd",
+                      {
+                        "i64": 27
+                      }
+                    ],
+                    [
+                      "mapoffset",
+                      {
+                        "u32": 0
+                      }
+                    ],
+                    [
+                      "maxsize",
+                      {
+                        "u32": 0
+                      }
+                    ],
+                    [
+                      "chunk",
+                      {
+                        "map": [
+                          [
+                            "offset",
+                            {
+                              "u32": 0
+                            }
+                          ],
+                          [
+                            "size",
+                            {
+                              "u32": 0
+                            }
+                          ],
+                          [
+                            "stride",
+                            {
+                              "i32": 7680
+                            }
+                          ],
+                          [
+                            "flags",
+                            {
+                              "map": [
+                                [
+                                  "raw",
+                                  {
+                                    "u32": 0
+                                  }
+                                ],
+                                [
+                                  "names",
+                                  {
+                                    "list": []
+                                  }
+                                ]
+                              ]
+                            }
+                          ]
+                        ]
+                      }
+                    ]
+                  ]
+                }
+              ]
+            }
+          ],
+          [
+            "metas",
+            {
+              "map": [
+                [
+                  "Header",
+                  {
+                    "map": [
+                      [
+                        "flags",
+                        {
+                          "map": [
+                            [
+                              "raw",
+                              {
+                                "u32": 0
+                              }
+                            ],
+                            [
+                              "names",
+                              {
+                                "list": []
+                              }
+                            ]
+                          ]
+                        }
+                      ],
+                      [
+                        "offset",
+                        {
+                          "u32": 0
+                        }
+                      ],
+                      [
+                        "pts",
+                        {
+                          "i64": 6604316000000
+                        }
+                      ],
+                      [
+                        "dts_offset",
+                        {
+                          "i64": 0
+                        }
+                      ],
+                      [
+                        "seq",
+                        {
+                          "u64": 302
+                        }
+                      ]
+                    ]
+                  }
+                ],
+                [
+                  "Cursor",
+                  {
+                    "map": [
+                      [
+                        "id",
+                        {
+                          "u32": 1
+                        }
+                      ],
+                      [
+                        "flags",
+                        {
+                          "u32": 0
+                        }
+                      ],
+                      [
+                        "position",
+                        {
+                          "map": [
+                            [
+                              "x",
+                              {
+                                "i32": 640
+                              }
+                            ],
+                            [
+                              "y",
+                              {
+                                "i32": 400
+                              }
+                            ]
+                          ]
+                        }
+                      ],
+                      [
+                        "hotspot",
+                        {
+                          "map": [
+                            [
+                              "x",
+                              {
+                                "i32": 4
+                              }
+                            ],
+                            [
+                              "y",
+                              {
+                                "i32": 4
+                              }
+                            ]
+                          ]
+                        }
+                      ],
+                      [
+                        "bitmap_offset",
+                        {
+                          "u32": 0
+                        }
+                      ]
+                    ]
+                  }
+                ]
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal-screencast",
+      "finding_prefix": "capture.portal_screencast",
+      "member": "buffer",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 6604290560000,
+          "role": "observed"
+        },
+        {
+          "clock": "compositor_monotonic",
+          "value_ns": 6604324000000,
+          "role": "pts"
+        }
+      ],
+      "instrument_arrival_ns": 6604290560000,
+      "batch_ref": 3,
+      "correlation": null,
+      "resource": {
+        "kind": "stream",
+        "id": 71,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "datas",
+            {
+              "list": [
+                {
+                  "map": [
+                    [
+                      "type",
+                      {
+                        "map": [
+                          [
+                            "raw",
+                            {
+                              "u32": 2
+                            }
+                          ],
+                          [
+                            "name",
+                            {
+                              "str": "MemFd"
+                            }
+                          ]
+                        ]
+                      }
+                    ],
+                    [
+                      "flags",
+                      {
+                        "map": [
+                          [
+                            "raw",
+                            {
+                              "u32": 9
+                            }
+                          ],
+                          [
+                            "names",
+                            {
+                              "list": [
+                                {
+                                  "str": "READABLE"
+                                },
+                                {
+                                  "str": "MAPPABLE"
+                                }
+                              ]
+                            }
+                          ]
+                        ]
+                      }
+                    ],
+                    [
+                      "fd",
+                      {
+                        "i64": 27
+                      }
+                    ],
+                    [
+                      "mapoffset",
+                      {
+                        "u32": 0
+                      }
+                    ],
+                    [
+                      "maxsize",
+                      {
+                        "u32": 0
+                      }
+                    ],
+                    [
+                      "chunk",
+                      {
+                        "map": [
+                          [
+                            "offset",
+                            {
+                              "u32": 0
+                            }
+                          ],
+                          [
+                            "size",
+                            {
+                              "u32": 0
+                            }
+                          ],
+                          [
+                            "stride",
+                            {
+                              "i32": 7680
+                            }
+                          ],
+                          [
+                            "flags",
+                            {
+                              "map": [
+                                [
+                                  "raw",
+                                  {
+                                    "u32": 0
+                                  }
+                                ],
+                                [
+                                  "names",
+                                  {
+                                    "list": []
+                                  }
+                                ]
+                              ]
+                            }
+                          ]
+                        ]
+                      }
+                    ]
+                  ]
+                }
+              ]
+            }
+          ],
+          [
+            "metas",
+            {
+              "map": [
+                [
+                  "Header",
+                  {
+                    "map": [
+                      [
+                        "flags",
+                        {
+                          "map": [
+                            [
+                              "raw",
+                              {
+                                "u32": 0
+                              }
+                            ],
+                            [
+                              "names",
+                              {
+                                "list": []
+                              }
+                            ]
+                          ]
+                        }
+                      ],
+                      [
+                        "offset",
+                        {
+                          "u32": 0
+                        }
+                      ],
+                      [
+                        "pts",
+                        {
+                          "i64": 6604324000000
+                        }
+                      ],
+                      [
+                        "dts_offset",
+                        {
+                          "i64": 0
+                        }
+                      ],
+                      [
+                        "seq",
+                        {
+                          "u64": 303
+                        }
+                      ]
+                    ]
+                  }
+                ],
+                [
+                  "Cursor",
+                  {
+                    "map": [
+                      [
+                        "id",
+                        {
+                          "u32": 1
+                        }
+                      ],
+                      [
+                        "flags",
+                        {
+                          "u32": 0
+                        }
+                      ],
+                      [
+                        "position",
+                        {
+                          "map": [
+                            [
+                              "x",
+                              {
+                                "i32": 660
+                              }
+                            ],
+                            [
+                              "y",
+                              {
+                                "i32": 400
+                              }
+                            ]
+                          ]
+                        }
+                      ],
+                      [
+                        "hotspot",
+                        {
+                          "map": [
+                            [
+                              "x",
+                              {
+                                "i32": 4
+                              }
+                            ],
+                            [
+                              "y",
+                              {
+                                "i32": 4
+                              }
+                            ]
+                          ]
+                        }
+                      ],
+                      [
+                        "bitmap_offset",
+                        {
+                          "u32": 0
+                        }
+                      ]
+                    ]
+                  }
+                ]
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal-screencast",
+      "finding_prefix": "capture.portal_screencast",
+      "member": "buffer",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 6604298560000,
+          "role": "observed"
+        },
+        {
+          "clock": "compositor_monotonic",
+          "value_ns": 6604332000000,
+          "role": "pts"
+        }
+      ],
+      "instrument_arrival_ns": 6604298560000,
+      "batch_ref": 4,
+      "correlation": null,
+      "resource": {
+        "kind": "stream",
+        "id": 71,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "datas",
+            {
+              "list": [
+                {
+                  "map": [
+                    [
+                      "type",
+                      {
+                        "map": [
+                          [
+                            "raw",
+                            {
+                              "u32": 2
+                            }
+                          ],
+                          [
+                            "name",
+                            {
+                              "str": "MemFd"
+                            }
+                          ]
+                        ]
+                      }
+                    ],
+                    [
+                      "flags",
+                      {
+                        "map": [
+                          [
+                            "raw",
+                            {
+                              "u32": 9
+                            }
+                          ],
+                          [
+                            "names",
+                            {
+                              "list": [
+                                {
+                                  "str": "READABLE"
+                                },
+                                {
+                                  "str": "MAPPABLE"
+                                }
+                              ]
+                            }
+                          ]
+                        ]
+                      }
+                    ],
+                    [
+                      "fd",
+                      {
+                        "i64": 27
+                      }
+                    ],
+                    [
+                      "mapoffset",
+                      {
+                        "u32": 0
+                      }
+                    ],
+                    [
+                      "maxsize",
+                      {
+                        "u32": 8294400
+                      }
+                    ],
+                    [
+                      "chunk",
+                      {
+                        "map": [
+                          [
+                            "offset",
+                            {
+                              "u32": 0
+                            }
+                          ],
+                          [
+                            "size",
+                            {
+                              "u32": 8294400
+                            }
+                          ],
+                          [
+                            "stride",
+                            {
+                              "i32": 7680
+                            }
+                          ],
+                          [
+                            "flags",
+                            {
+                              "map": [
+                                [
+                                  "raw",
+                                  {
+                                    "u32": 0
+                                  }
+                                ],
+                                [
+                                  "names",
+                                  {
+                                    "list": []
+                                  }
+                                ]
+                              ]
+                            }
+                          ]
+                        ]
+                      }
+                    ]
+                  ]
+                }
+              ]
+            }
+          ],
+          [
+            "metas",
+            {
+              "map": [
+                [
+                  "Header",
+                  {
+                    "map": [
+                      [
+                        "flags",
+                        {
+                          "map": [
+                            [
+                              "raw",
+                              {
+                                "u32": 0
+                              }
+                            ],
+                            [
+                              "names",
+                              {
+                                "list": []
+                              }
+                            ]
+                          ]
+                        }
+                      ],
+                      [
+                        "offset",
+                        {
+                          "u32": 0
+                        }
+                      ],
+                      [
+                        "pts",
+                        {
+                          "i64": 6604332000000
+                        }
+                      ],
+                      [
+                        "dts_offset",
+                        {
+                          "i64": 0
+                        }
+                      ],
+                      [
+                        "seq",
+                        {
+                          "u64": 304
+                        }
+                      ]
+                    ]
+                  }
+                ],
+                [
+                  "VideoDamage",
+                  {
+                    "list": [
+                      {
+                        "map": [
+                          [
+                            "x",
+                            {
+                              "i32": 0
+                            }
+                          ],
+                          [
+                            "y",
+                            {
+                              "i32": 0
+                            }
+                          ],
+                          [
+                            "width",
+                            {
+                              "u32": 1920
+                            }
+                          ],
+                          [
+                            "height",
+                            {
+                              "u32": 1080
+                            }
+                          ]
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                [
+                  "Cursor",
+                  {
+                    "map": [
+                      [
+                        "id",
+                        {
+                          "u32": 1
+                        }
+                      ],
+                      [
+                        "flags",
+                        {
+                          "u32": 0
+                        }
+                      ],
+                      [
+                        "position",
+                        {
+                          "map": [
+                            [
+                              "x",
+                              {
+                                "i32": 680
+                              }
+                            ],
+                            [
+                              "y",
+                              {
+                                "i32": 400
+                              }
+                            ]
+                          ]
+                        }
+                      ],
+                      [
+                        "hotspot",
+                        {
+                          "map": [
+                            [
+                              "x",
+                              {
+                                "i32": 4
+                              }
+                            ],
+                            [
+                              "y",
+                              {
+                                "i32": 4
+                              }
+                            ]
+                          ]
+                        }
+                      ],
+                      [
+                        "bitmap_offset",
+                        {
+                          "u32": 0
+                        }
+                      ]
+                    ]
+                  }
+                ]
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal-screencast",
+      "finding_prefix": "capture.portal_screencast",
+      "member": "buffer",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 6604306560000,
+          "role": "observed"
+        },
+        {
+          "clock": "compositor_monotonic",
+          "value_ns": 6604340000000,
+          "role": "pts"
+        }
+      ],
+      "instrument_arrival_ns": 6604306560000,
+      "batch_ref": 5,
+      "correlation": null,
+      "resource": {
+        "kind": "stream",
+        "id": 71,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "datas",
+            {
+              "list": [
+                {
+                  "map": [
+                    [
+                      "type",
+                      {
+                        "map": [
+                          [
+                            "raw",
+                            {
+                              "u32": 2
+                            }
+                          ],
+                          [
+                            "name",
+                            {
+                              "str": "MemFd"
+                            }
+                          ]
+                        ]
+                      }
+                    ],
+                    [
+                      "flags",
+                      {
+                        "map": [
+                          [
+                            "raw",
+                            {
+                              "u32": 9
+                            }
+                          ],
+                          [
+                            "names",
+                            {
+                              "list": [
+                                {
+                                  "str": "READABLE"
+                                },
+                                {
+                                  "str": "MAPPABLE"
+                                }
+                              ]
+                            }
+                          ]
+                        ]
+                      }
+                    ],
+                    [
+                      "fd",
+                      {
+                        "i64": 27
+                      }
+                    ],
+                    [
+                      "mapoffset",
+                      {
+                        "u32": 0
+                      }
+                    ],
+                    [
+                      "maxsize",
+                      {
+                        "u32": 0
+                      }
+                    ],
+                    [
+                      "chunk",
+                      {
+                        "map": [
+                          [
+                            "offset",
+                            {
+                              "u32": 0
+                            }
+                          ],
+                          [
+                            "size",
+                            {
+                              "u32": 0
+                            }
+                          ],
+                          [
+                            "stride",
+                            {
+                              "i32": 7680
+                            }
+                          ],
+                          [
+                            "flags",
+                            {
+                              "map": [
+                                [
+                                  "raw",
+                                  {
+                                    "u32": 0
+                                  }
+                                ],
+                                [
+                                  "names",
+                                  {
+                                    "list": []
+                                  }
+                                ]
+                              ]
+                            }
+                          ]
+                        ]
+                      }
+                    ]
+                  ]
+                }
+              ]
+            }
+          ],
+          [
+            "metas",
+            {
+              "map": [
+                [
+                  "Header",
+                  {
+                    "map": [
+                      [
+                        "flags",
+                        {
+                          "map": [
+                            [
+                              "raw",
+                              {
+                                "u32": 0
+                              }
+                            ],
+                            [
+                              "names",
+                              {
+                                "list": []
+                              }
+                            ]
+                          ]
+                        }
+                      ],
+                      [
+                        "offset",
+                        {
+                          "u32": 0
+                        }
+                      ],
+                      [
+                        "pts",
+                        {
+                          "i64": 6604340000000
+                        }
+                      ],
+                      [
+                        "dts_offset",
+                        {
+                          "i64": 0
+                        }
+                      ],
+                      [
+                        "seq",
+                        {
+                          "u64": 305
+                        }
+                      ]
+                    ]
+                  }
+                ],
+                [
+                  "Cursor",
+                  {
+                    "map": [
+                      [
+                        "id",
+                        {
+                          "u32": 1
+                        }
+                      ],
+                      [
+                        "flags",
+                        {
+                          "u32": 0
+                        }
+                      ],
+                      [
+                        "position",
+                        {
+                          "map": [
+                            [
+                              "x",
+                              {
+                                "i32": 700
+                              }
+                            ],
+                            [
+                              "y",
+                              {
+                                "i32": 400
+                              }
+                            ]
+                          ]
+                        }
+                      ],
+                      [
+                        "hotspot",
+                        {
+                          "map": [
+                            [
+                              "x",
+                              {
+                                "i32": 12
+                              }
+                            ],
+                            [
+                              "y",
+                              {
+                                "i32": 12
+                              }
+                            ]
+                          ]
+                        }
+                      ],
+                      [
+                        "bitmap_offset",
+                        {
+                          "u32": 28
+                        }
+                      ],
+                      [
+                        "bitmap",
+                        {
+                          "map": [
+                            [
+                              "format",
+                              {
+                                "map": [
+                                  [
+                                    "raw",
+                                    {
+                                      "u32": 11
+                                    }
+                                  ],
+                                  [
+                                    "name",
+                                    {
+                                      "str": "RGBA"
+                                    }
+                                  ]
+                                ]
+                              }
+                            ],
+                            [
+                              "width",
+                              {
+                                "u32": 24
+                              }
+                            ],
+                            [
+                              "height",
+                              {
+                                "u32": 24
+                              }
+                            ],
+                            [
+                              "stride",
+                              {
+                                "i32": 96
+                              }
+                            ],
+                            [
+                              "offset",
+                              {
+                                "u32": 20
+                              }
+                            ],
+                            [
+                              "image",
+                              {
+                                "map": [
+                                  [
+                                    "length",
+                                    {
+                                      "u64": 2304
+                                    }
+                                  ],
+                                  [
+                                    "sha256",
+                                    {
+                                      "str": "982d9e3eb996f559e633f4d194def3761d909f5a3b647d1a851fead67c32c9d1"
+                                    }
+                                  ]
+                                ]
+                              }
+                            ],
+                            [
+                              "image_hashed_in_ns",
+                              {
+                                "u64": 58000
+                              }
+                            ]
+                          ]
+                        }
+                      ]
+                    ]
+                  }
+                ]
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "portal-screencast",
+      "finding_prefix": "capture.portal_screencast",
+      "member": "buffer",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 6604314560000,
+          "role": "observed"
+        },
+        {
+          "clock": "compositor_monotonic",
+          "value_ns": 6604348000000,
+          "role": "pts"
+        }
+      ],
+      "instrument_arrival_ns": 6604314560000,
+      "batch_ref": 6,
+      "correlation": null,
+      "resource": {
+        "kind": "stream",
+        "id": 71,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "datas",
+            {
+              "list": [
+                {
+                  "map": [
+                    [
+                      "type",
+                      {
+                        "map": [
+                          [
+                            "raw",
+                            {
+                              "u32": 2
+                            }
+                          ],
+                          [
+                            "name",
+                            {
+                              "str": "MemFd"
+                            }
+                          ]
+                        ]
+                      }
+                    ],
+                    [
+                      "flags",
+                      {
+                        "map": [
+                          [
+                            "raw",
+                            {
+                              "u32": 9
+                            }
+                          ],
+                          [
+                            "names",
+                            {
+                              "list": [
+                                {
+                                  "str": "READABLE"
+                                },
+                                {
+                                  "str": "MAPPABLE"
+                                }
+                              ]
+                            }
+                          ]
+                        ]
+                      }
+                    ],
+                    [
+                      "fd",
+                      {
+                        "i64": 27
+                      }
+                    ],
+                    [
+                      "mapoffset",
+                      {
+                        "u32": 0
+                      }
+                    ],
+                    [
+                      "maxsize",
+                      {
+                        "u32": 8294400
+                      }
+                    ],
+                    [
+                      "chunk",
+                      {
+                        "map": [
+                          [
+                            "offset",
+                            {
+                              "u32": 0
+                            }
+                          ],
+                          [
+                            "size",
+                            {
+                              "u32": 8294400
+                            }
+                          ],
+                          [
+                            "stride",
+                            {
+                              "i32": 7680
+                            }
+                          ],
+                          [
+                            "flags",
+                            {
+                              "map": [
+                                [
+                                  "raw",
+                                  {
+                                    "u32": 0
+                                  }
+                                ],
+                                [
+                                  "names",
+                                  {
+                                    "list": []
+                                  }
+                                ]
+                              ]
+                            }
+                          ]
+                        ]
+                      }
+                    ]
+                  ]
+                }
+              ]
+            }
+          ],
+          [
+            "metas",
+            {
+              "map": [
+                [
+                  "Header",
+                  {
+                    "map": [
+                      [
+                        "flags",
+                        {
+                          "map": [
+                            [
+                              "raw",
+                              {
+                                "u32": 0
+                              }
+                            ],
+                            [
+                              "names",
+                              {
+                                "list": []
+                              }
+                            ]
+                          ]
+                        }
+                      ],
+                      [
+                        "offset",
+                        {
+                          "u32": 0
+                        }
+                      ],
+                      [
+                        "pts",
+                        {
+                          "i64": 6604348000000
+                        }
+                      ],
+                      [
+                        "dts_offset",
+                        {
+                          "i64": 0
+                        }
+                      ],
+                      [
+                        "seq",
+                        {
+                          "u64": 306
+                        }
+                      ]
+                    ]
+                  }
+                ],
+                [
+                  "VideoDamage",
+                  {
+                    "list": [
+                      {
+                        "map": [
+                          [
+                            "x",
+                            {
+                              "i32": 0
+                            }
+                          ],
+                          [
+                            "y",
+                            {
+                              "i32": 0
+                            }
+                          ],
+                          [
+                            "width",
+                            {
+                              "u32": 1920
+                            }
+                          ],
+                          [
+                            "height",
+                            {
+                              "u32": 1080
+                            }
+                          ]
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                [
+                  "Cursor",
+                  {
+                    "map": [
+                      [
+                        "id",
+                        {
+                          "u32": 0
+                        }
+                      ],
+                      [
+                        "flags",
+                        {
+                          "u32": 0
+                        }
+                      ],
+                      [
+                        "position",
+                        {
+                          "map": [
+                            [
+                              "x",
+                              {
+                                "i32": 0
+                              }
+                            ],
+                            [
+                              "y",
+                              {
+                                "i32": 0
+                              }
+                            ]
+                          ]
+                        }
+                      ],
+                      [
+                        "hotspot",
+                        {
+                          "map": [
+                            [
+                              "x",
+                              {
+                                "i32": 4
+                              }
+                            ],
+                            [
+                              "y",
+                              {
+                                "i32": 4
+                              }
+                            ]
+                          ]
+                        }
+                      ],
+                      [
+                        "bitmap_offset",
+                        {
+                          "u32": 0
+                        }
+                      ]
+                    ]
+                  }
+                ]
+              ]
+            }
+          ]
+        ]
+      }
+    }
+  ]
+}

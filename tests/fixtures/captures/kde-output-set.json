@@ -1,0 +1,1439 @@
+{
+  "schema_version": "v1",
+  "tool": "dsido",
+  "tool_version": "0.1.0",
+  "timestamp": "2026-11-28T10:02:41.550318207+00:00",
+  "host": "example-plasma-new",
+  "clock": {
+    "machine_id": "7d15b3f08c2a4e69a1d4f6c8e0b29a37",
+    "boot_id": "c92a4e16-8d3b-47f5-a0c6-5e7f9b1d3a48"
+  },
+  "window": {
+    "start": {
+      "clock": "instrument_arrival",
+      "value_ns": 912400000000,
+      "role": "capture_start"
+    },
+    "end": {
+      "clock": "instrument_arrival",
+      "value_ns": 915452774000,
+      "role": "capture_end"
+    },
+    "spans_two_clocks": false,
+    "uncertainty_ns": null
+  },
+  "instrument": {
+    "process_cpu_ns": 5900000
+  },
+  "environment": {
+    "wayland_display": "wayland-0",
+    "xdg_runtime_dir": "/run/user/1000",
+    "present": [
+      "wayland_socket",
+      "session_bus",
+      "system_bus",
+      "pw_dump",
+      "pw_profiler"
+    ]
+  },
+  "dissectors": [
+    {
+      "mechanism_id": "set-kde-output",
+      "finding_prefix": "output.set_kde_output",
+      "function": "outputs",
+      "transport": "wayland",
+      "observability": "first-party",
+      "gates": {
+        "permission_dialog": false,
+        "needs_privilege": false,
+        "side_effects": true
+      },
+      "status": "ran",
+      "record_count": 26,
+      "detail": null,
+      "took": {
+        "start": {
+          "clock": "instrument_arrival",
+          "value_ns": 912400040000,
+          "role": "dissector_start"
+        },
+        "end": {
+          "clock": "instrument_arrival",
+          "value_ns": 915452749000,
+          "role": "dissector_end"
+        },
+        "spans_two_clocks": false,
+        "uncertainty_ns": null
+      }
+    }
+  ],
+  "records": [
+    {
+      "mechanism_id": "set-kde-output",
+      "finding_prefix": "output.set_kde_output",
+      "member": "global_bound",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 912400060000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 912400060000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "interface",
+            {
+              "str": "kde_output_management_v2"
+            }
+          ],
+          [
+            "version",
+            {
+              "u32": 22
+            }
+          ],
+          [
+            "advertised_version",
+            {
+              "u32": 22
+            }
+          ],
+          [
+            "global",
+            {
+              "u32": 30
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "set-kde-output",
+      "finding_prefix": "output.set_kde_output",
+      "member": "global_bound",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 912400080000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 912400080000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "interface",
+            {
+              "str": "kde_output_device_registry_v2"
+            }
+          ],
+          [
+            "version",
+            {
+              "u32": 26
+            }
+          ],
+          [
+            "advertised_version",
+            {
+              "u32": 26
+            }
+          ],
+          [
+            "global",
+            {
+              "u32": 31
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "set-kde-output",
+      "finding_prefix": "output.set_kde_output",
+      "member": "registry.output",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 912400083000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 912400083000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "output",
+        "id": 4278190080,
+        "phase": "created"
+      },
+      "payload": {
+        "map": [
+          [
+            "device",
+            {
+              "u32": 4278190080
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "set-kde-output",
+      "finding_prefix": "output.set_kde_output",
+      "member": "device.geometry",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 912400086000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 912400086000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "output",
+        "id": 4278190080,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "device",
+            {
+              "u32": 4278190080
+            }
+          ],
+          [
+            "x",
+            {
+              "i32": 0
+            }
+          ],
+          [
+            "y",
+            {
+              "i32": 0
+            }
+          ],
+          [
+            "physical_width",
+            {
+              "i32": 340
+            }
+          ],
+          [
+            "physical_height",
+            {
+              "i32": 210
+            }
+          ],
+          [
+            "subpixel",
+            {
+              "map": [
+                [
+                  "raw",
+                  {
+                    "u32": 0
+                  }
+                ],
+                [
+                  "name",
+                  {
+                    "str": "unknown"
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "make",
+            {
+              "str": "Example Displays"
+            }
+          ],
+          [
+            "model",
+            {
+              "str": "Panel 15"
+            }
+          ],
+          [
+            "transform",
+            {
+              "map": [
+                [
+                  "raw",
+                  {
+                    "u32": 0
+                  }
+                ],
+                [
+                  "name",
+                  {
+                    "str": "normal"
+                  }
+                ]
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "set-kde-output",
+      "finding_prefix": "output.set_kde_output",
+      "member": "device.scale",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 912400089000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 912400089000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "output",
+        "id": 4278190080,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "device",
+            {
+              "u32": 4278190080
+            }
+          ],
+          [
+            "factor",
+            {
+              "f64": 1.0
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "set-kde-output",
+      "finding_prefix": "output.set_kde_output",
+      "member": "device.name",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 912400092000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 912400092000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "output",
+        "id": 4278190080,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "device",
+            {
+              "u32": 4278190080
+            }
+          ],
+          [
+            "name",
+            {
+              "str": "Virtual-1"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "set-kde-output",
+      "finding_prefix": "output.set_kde_output",
+      "member": "device.mode",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 912400095000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 912400095000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "output",
+        "id": 4278190080,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "device",
+            {
+              "u32": 4278190080
+            }
+          ],
+          [
+            "mode",
+            {
+              "u64": 4278190081
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "set-kde-output",
+      "finding_prefix": "output.set_kde_output",
+      "member": "mode.size",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 912400098000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 912400098000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "output",
+        "id": 4278190080,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "mode",
+            {
+              "u64": 4278190081
+            }
+          ],
+          [
+            "device",
+            {
+              "u32": 4278190080
+            }
+          ],
+          [
+            "width",
+            {
+              "i32": 1280
+            }
+          ],
+          [
+            "height",
+            {
+              "i32": 800
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "set-kde-output",
+      "finding_prefix": "output.set_kde_output",
+      "member": "mode.refresh",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 912400101000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 912400101000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "output",
+        "id": 4278190080,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "mode",
+            {
+              "u64": 4278190081
+            }
+          ],
+          [
+            "device",
+            {
+              "u32": 4278190080
+            }
+          ],
+          [
+            "refresh",
+            {
+              "i32": 74994
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "set-kde-output",
+      "finding_prefix": "output.set_kde_output",
+      "member": "device.mode",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 912400104000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 912400104000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "output",
+        "id": 4278190080,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "device",
+            {
+              "u32": 4278190080
+            }
+          ],
+          [
+            "mode",
+            {
+              "u64": 4278190082
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "set-kde-output",
+      "finding_prefix": "output.set_kde_output",
+      "member": "mode.size",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 912400107000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 912400107000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "output",
+        "id": 4278190080,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "mode",
+            {
+              "u64": 4278190082
+            }
+          ],
+          [
+            "device",
+            {
+              "u32": 4278190080
+            }
+          ],
+          [
+            "width",
+            {
+              "i32": 1024
+            }
+          ],
+          [
+            "height",
+            {
+              "i32": 768
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "set-kde-output",
+      "finding_prefix": "output.set_kde_output",
+      "member": "mode.refresh",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 912400110000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 912400110000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "output",
+        "id": 4278190080,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "mode",
+            {
+              "u64": 4278190082
+            }
+          ],
+          [
+            "device",
+            {
+              "u32": 4278190080
+            }
+          ],
+          [
+            "refresh",
+            {
+              "i32": 60004
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "set-kde-output",
+      "finding_prefix": "output.set_kde_output",
+      "member": "device.current_mode",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 912400113000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 912400113000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "output",
+        "id": 4278190080,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "device",
+            {
+              "u32": 4278190080
+            }
+          ],
+          [
+            "mode",
+            {
+              "u64": 4278190081
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "set-kde-output",
+      "finding_prefix": "output.set_kde_output",
+      "member": "device.enabled",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 912400116000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 912400116000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "output",
+        "id": 4278190080,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "device",
+            {
+              "u32": 4278190080
+            }
+          ],
+          [
+            "enabled",
+            {
+              "i32": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "set-kde-output",
+      "finding_prefix": "output.set_kde_output",
+      "member": "device.done",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 912400119000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 912400119000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "output",
+        "id": 4278190080,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "device",
+            {
+              "u32": 4278190080
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "set-kde-output",
+      "finding_prefix": "output.set_kde_output",
+      "member": "action",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 912400119000,
+          "role": "requested"
+        }
+      ],
+      "instrument_arrival_ns": 912400139000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "action",
+            {
+              "str": "set_output"
+            }
+          ],
+          [
+            "output",
+            {
+              "str": "Virtual-1"
+            }
+          ],
+          [
+            "device",
+            {
+              "u64": 4278190080
+            }
+          ],
+          [
+            "set",
+            {
+              "map": [
+                [
+                  "scale",
+                  {
+                    "f64": 1.25
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "test_only",
+            {
+              "bool": false
+            }
+          ],
+          [
+            "tested",
+            {
+              "map": [
+                [
+                  "not_read",
+                  {
+                    "str": "kde_output_configuration_v2 has no request that tests a configuration, so the change is applied without one"
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "hold_ms",
+            {
+              "u64": 3000
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "set-kde-output",
+      "finding_prefix": "output.set_kde_output",
+      "member": "state_before",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 912400159000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 912400159000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "device",
+            {
+              "u64": 4278190080
+            }
+          ],
+          [
+            "name",
+            {
+              "str": "Virtual-1"
+            }
+          ],
+          [
+            "enabled",
+            {
+              "bool": true
+            }
+          ],
+          [
+            "mode",
+            {
+              "map": [
+                [
+                  "mode",
+                  {
+                    "u64": 4278190081
+                  }
+                ],
+                [
+                  "width",
+                  {
+                    "i32": 1280
+                  }
+                ],
+                [
+                  "height",
+                  {
+                    "i32": 800
+                  }
+                ],
+                [
+                  "refresh",
+                  {
+                    "i32": 74994
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "scale",
+            {
+              "f64": 1.0
+            }
+          ],
+          [
+            "transform",
+            {
+              "map": [
+                [
+                  "raw",
+                  {
+                    "u32": 0
+                  }
+                ],
+                [
+                  "name",
+                  {
+                    "str": "normal"
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "position",
+            {
+              "map": [
+                [
+                  "x",
+                  {
+                    "i32": 0
+                  }
+                ],
+                [
+                  "y",
+                  {
+                    "i32": 0
+                  }
+                ]
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "set-kde-output",
+      "finding_prefix": "output.set_kde_output",
+      "member": "apply",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 912400179000,
+          "role": "requested"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 912400211000,
+          "role": "sent"
+        }
+      ],
+      "instrument_arrival_ns": 912400211000,
+      "batch_ref": null,
+      "correlation": {
+        "positional": 0
+      },
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "configuration",
+            {
+              "u64": 0
+            }
+          ],
+          [
+            "purpose",
+            {
+              "str": "apply"
+            }
+          ],
+          [
+            "device",
+            {
+              "u64": 4278190080
+            }
+          ],
+          [
+            "set",
+            {
+              "map": [
+                [
+                  "scale",
+                  {
+                    "f64": 1.25
+                  }
+                ]
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "set-kde-output",
+      "finding_prefix": "output.set_kde_output",
+      "member": "device.scale",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 912426682000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 912426682000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "output",
+        "id": 4278190080,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "device",
+            {
+              "u32": 4278190080
+            }
+          ],
+          [
+            "factor",
+            {
+              "f64": 1.25
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "set-kde-output",
+      "finding_prefix": "output.set_kde_output",
+      "member": "device.done",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 912426685000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 912426685000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "output",
+        "id": 4278190080,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "device",
+            {
+              "u32": 4278190080
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "set-kde-output",
+      "finding_prefix": "output.set_kde_output",
+      "member": "configuration.applied",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 912427579000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 912427579000,
+      "batch_ref": null,
+      "correlation": {
+        "positional": 0
+      },
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "configuration",
+            {
+              "u64": 0
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "set-kde-output",
+      "finding_prefix": "output.set_kde_output",
+      "member": "apply",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 915427599000,
+          "role": "requested"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 915427631000,
+          "role": "sent"
+        }
+      ],
+      "instrument_arrival_ns": 915427631000,
+      "batch_ref": null,
+      "correlation": {
+        "positional": 1
+      },
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "configuration",
+            {
+              "u64": 1
+            }
+          ],
+          [
+            "purpose",
+            {
+              "str": "restore"
+            }
+          ],
+          [
+            "device",
+            {
+              "u64": 4278190080
+            }
+          ],
+          [
+            "set",
+            {
+              "map": [
+                [
+                  "mode",
+                  {
+                    "map": [
+                      [
+                        "mode",
+                        {
+                          "u64": 4278190081
+                        }
+                      ],
+                      [
+                        "width",
+                        {
+                          "i32": 1280
+                        }
+                      ],
+                      [
+                        "height",
+                        {
+                          "i32": 800
+                        }
+                      ],
+                      [
+                        "refresh",
+                        {
+                          "i32": 74994
+                        }
+                      ]
+                    ]
+                  }
+                ],
+                [
+                  "scale",
+                  {
+                    "f64": 1.0
+                  }
+                ],
+                [
+                  "transform",
+                  {
+                    "map": [
+                      [
+                        "raw",
+                        {
+                          "u32": 0
+                        }
+                      ],
+                      [
+                        "name",
+                        {
+                          "str": "normal"
+                        }
+                      ]
+                    ]
+                  }
+                ],
+                [
+                  "position",
+                  {
+                    "map": [
+                      [
+                        "x",
+                        {
+                          "i32": 0
+                        }
+                      ],
+                      [
+                        "y",
+                        {
+                          "i32": 0
+                        }
+                      ]
+                    ]
+                  }
+                ]
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "set-kde-output",
+      "finding_prefix": "output.set_kde_output",
+      "member": "device.scale",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 915451802000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 915451802000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "output",
+        "id": 4278190080,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "device",
+            {
+              "u32": 4278190080
+            }
+          ],
+          [
+            "factor",
+            {
+              "f64": 1.0
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "set-kde-output",
+      "finding_prefix": "output.set_kde_output",
+      "member": "device.done",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 915451805000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 915451805000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "output",
+        "id": 4278190080,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "device",
+            {
+              "u32": 4278190080
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "set-kde-output",
+      "finding_prefix": "output.set_kde_output",
+      "member": "configuration.applied",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 915452699000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 915452699000,
+      "batch_ref": null,
+      "correlation": {
+        "positional": 1
+      },
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "configuration",
+            {
+              "u64": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "set-kde-output",
+      "finding_prefix": "output.set_kde_output",
+      "member": "state_after",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 915452719000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 915452719000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "device",
+            {
+              "u64": 4278190080
+            }
+          ],
+          [
+            "name",
+            {
+              "str": "Virtual-1"
+            }
+          ],
+          [
+            "enabled",
+            {
+              "bool": true
+            }
+          ],
+          [
+            "mode",
+            {
+              "map": [
+                [
+                  "mode",
+                  {
+                    "u64": 4278190081
+                  }
+                ],
+                [
+                  "width",
+                  {
+                    "i32": 1280
+                  }
+                ],
+                [
+                  "height",
+                  {
+                    "i32": 800
+                  }
+                ],
+                [
+                  "refresh",
+                  {
+                    "i32": 74994
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "scale",
+            {
+              "f64": 1.0
+            }
+          ],
+          [
+            "transform",
+            {
+              "map": [
+                [
+                  "raw",
+                  {
+                    "u32": 0
+                  }
+                ],
+                [
+                  "name",
+                  {
+                    "str": "normal"
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "position",
+            {
+              "map": [
+                [
+                  "x",
+                  {
+                    "i32": 0
+                  }
+                ],
+                [
+                  "y",
+                  {
+                    "i32": 0
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "restored",
+            {
+              "bool": true
+            }
+          ]
+        ]
+      }
+    }
+  ]
+}

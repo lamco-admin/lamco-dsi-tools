@@ -1,0 +1,100 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH dsido-kernel-inject 1  "lamco-dsi-tools 0.4.0" "User Commands"
+.SH NAME
+dsido\-kernel\-inject \- Inject a key, text, a click, a pointer motion or a scroll
+.SH SYNOPSIS
+\fBdsido kernel inject\fR [\fB\-\-at\fR] [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-\-json\fR] [\fB\-\-to\fR] [\fB\-\-steps\fR] [\fB\-\-timeout\fR] [\fB\-\-junit\fR] [\fB\-\-step\-ms\fR] [\fB\-\-by\fR] [\fB\-\-out\fR] [\fB\-\-button\fR] [\fB\-\-extent\fR] [\fB\-\-wait\-witness\fR] [\fB\-\-helper\fR] [\fB\-\-elevate\-with\fR] [\fB\-\-settle\-ms\fR] [\fB\-\-settle\-after\-ms\fR] [\fB\-h\fR|\fB\-\-help\fR] <\fIACTION\fR> [\fIVALUE\fR] 
+.SH DESCRIPTION
+Inject a key, text, a click, a pointer motion or a scroll
+.SH OPTIONS
+.TP
+\fB\-\-at\fR \fI<x,y>\fR
+click, move, touch: An absolute position, as x,y inside \-\-extent. touch drag: Where the finger goes down
+.TP
+\fB\-v\fR, \fB\-\-verbose\fR
+Enable verbose output
+.TP
+\fB\-\-json\fR
+Output JSON instead of human\-readable text
+.TP
+\fB\-\-to\fR \fI<x,y>\fR
+touch drag: Where the finger comes up, as x,y inside \-\-extent
+.TP
+\fB\-\-steps\fR \fI<n>\fR
+touch drag: How many motions the way from \-\-at to \-\-to is sent as (default: 10)
+.TP
+\fB\-\-timeout\fR \fI<TIMEOUT>\fR [default: 30]
+Limit on the command\*(Aqs working time in seconds, not counting a wait for a permission dialog or a \-\-duration window (0 = no limit)
+.TP
+\fB\-\-junit\fR \fI<JUNIT>\fR
+Write a JUnit XML test report after execution
+.TP
+\fB\-\-step\-ms\fR \fI<ms>\fR
+touch drag: How long after each motion the next is sent, in milliseconds (default: 10)
+.TP
+\fB\-\-by\fR \fI<dx,dy>\fR
+move: A relative motion, as dx,dy. scroll: Wheel notches, as dx,dy (positive is right and down)
+.TP
+\fB\-\-out\fR \fI<FILE>\fR
+Also write the command\*(Aqs capture, as JSON, to this file
+.TP
+\fB\-\-button\fR \fI<BUTTON>\fR [default: left]
+click: The button
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+left
+.IP \(bu 2
+right
+.IP \(bu 2
+middle
+.RE
+.TP
+\fB\-\-extent\fR \fI<w,h>\fR [default: 1920,1080]
+The area absolute positions are in, as width,height
+.TP
+\fB\-\-wait\-witness\fR \fI<DURATION>\fR
+Send nothing until a `dsisee input witness` window says it has the keyboard focus, for this long at most (as 20s), and nothing at all when none has it by then
+.TP
+\fB\-\-helper\fR \fI<path>\fR
+The helper program (default: dsido\-uinput in the directory dsido is in)
+.TP
+\fB\-\-elevate\-with\fR \fI<program>\fR
+A program to start the helper with, which is how the helper gets rights the user lacks (for example sudo)
+.TP
+\fB\-\-settle\-ms\fR \fI<SETTLE_MS>\fR [default: 500]
+How long the new device is given before the first step, in milliseconds
+.TP
+\fB\-\-settle\-after\-ms\fR \fI<SETTLE_AFTER_MS>\fR [default: 250]
+How long the device is kept after the last step before it is removed, in milliseconds
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)
+.TP
+<\fIACTION\fR>
+What to inject: One of key, text, click, move and scroll
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+key: One key, pressed and released
+.IP \(bu 2
+text: Text, as the keys that produce it on a US layout
+.IP \(bu 2
+click: A button, pressed and released
+.IP \(bu 2
+move: A pointer motion, to a position or by an amount
+.IP \(bu 2
+scroll: Turns of the wheel
+.IP \(bu 2
+touch: One finger on a touchscreen: A tap, or a drag from one position to another
+.RE
+.TP
+[\fIVALUE\fR]
+key: The key\*(Aqs name (enter, tab, f5, a, ...). text: The text to type. touch: tap or drag

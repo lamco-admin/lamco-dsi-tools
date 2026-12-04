@@ -1,0 +1,69 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH dsisee-clipboard-observe 1  "lamco-dsi-tools 0.4.0" "User Commands"
+.SH NAME
+dsisee\-clipboard\-observe \- Record the selections through one route, and read content on request
+.SH SYNOPSIS
+\fBdsisee clipboard observe\fR [\fB\-d\fR|\fB\-\-duration\fR] [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-\-json\fR] [\fB\-\-read\fR] [\fB\-\-mime\fR] [\fB\-\-timeout\fR] [\fB\-\-junit\fR] [\fB\-\-max\-bytes\fR] [\fB\-\-out\fR] [\fB\-\-read\-timeout\fR] [\fB\-\-keep\-content\fR] [\fB\-\-route\fR] [\fB\-\-allow\-dialogs\fR] [\fB\-\-dialog\-timeout\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+Record the selections through one route, and read content on request
+.SH OPTIONS
+.TP
+\fB\-d\fR, \fB\-\-duration\fR \fI<DURATION>\fR [default: 0]
+How long to go on recording changes of the selections, in seconds (0 records the present state)
+.TP
+\fB\-v\fR, \fB\-\-verbose\fR
+Enable verbose output
+.TP
+\fB\-\-json\fR
+Output JSON instead of human\-readable text
+.TP
+\fB\-\-read\fR
+Read the content of each selection that is seen, and record its length and SHA\-256
+.TP
+\fB\-\-mime\fR \fI<TYPE>\fR
+A mime type to read a selection as; may be given more than once, in order of preference (default: the text types)
+.TP
+\fB\-\-timeout\fR \fI<TIMEOUT>\fR [default: 30]
+Limit on the command\*(Aqs working time in seconds, not counting a wait for a permission dialog or a \-\-duration window (0 = no limit)
+.TP
+\fB\-\-junit\fR \fI<JUNIT>\fR
+Write a JUnit XML test report after execution
+.TP
+\fB\-\-max\-bytes\fR \fI<BYTES>\fR [default: 67108864]
+Stop a read at this many bytes
+.TP
+\fB\-\-out\fR \fI<FILE>\fR
+Also write the command\*(Aqs capture, as JSON, to this file
+.TP
+\fB\-\-read\-timeout\fR \fI<SECONDS>\fR [default: 5]
+Longest a source may take to deliver a selection\*(Aqs content, in seconds
+.TP
+\fB\-\-keep\-content\fR \fI<BYTES>\fR [default: 0]
+Also store the first bytes of each content read in the capture (default: none; a clipboard can hold a password)
+.TP
+\fB\-\-route\fR \fI<ROUTE>\fR [default: auto]
+The clipboard route to use
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+auto: The route that is there: A data\-control protocol the compositor advertises, or the portal with \-\-allow\-dialogs
+.IP \(bu 2
+ext\-data\-control: ext\-data\-control\-v1
+.IP \(bu 2
+wlr\-data\-control: wlr\-data\-control\-unstable\-v1
+.IP \(bu 2
+portal: The portal\*(Aqs Clipboard interface, which shows a permission dialog
+.RE
+.TP
+\fB\-\-allow\-dialogs\fR
+Let \-\-route auto take the portal route, which shows a permission dialog
+.TP
+\fB\-\-dialog\-timeout\fR \fI<DIALOG_TIMEOUT>\fR [default: 120]
+Longest wait for the permission dialog to be answered, in seconds (0 = no limit)
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)

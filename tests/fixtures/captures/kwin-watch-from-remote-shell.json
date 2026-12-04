@@ -1,0 +1,879 @@
+{
+  "schema_version": "v1",
+  "tool": "dsisee",
+  "tool_version": "0.1.0",
+  "timestamp": "2026-11-28T15:41:07.902114556+00:00",
+  "host": "example-plasma-new",
+  "clock": {
+    "machine_id": "9c41e07a5d2b4f86a3e1c7b90d52f648",
+    "boot_id": "3e8b1d60-7a4c-4f29-9b15-0c6d2e8f4a71",
+    "instrument_clock_id": 1
+  },
+  "window": {
+    "start": {
+      "clock": "instrument_arrival",
+      "value_ns": 6200000000000,
+      "role": "capture_start"
+    },
+    "end": {
+      "clock": "instrument_arrival",
+      "value_ns": 6620160205000,
+      "role": "capture_end"
+    },
+    "spans_two_clocks": false,
+    "uncertainty_ns": null
+  },
+  "instrument": {
+    "process_cpu_ns": 21000000
+  },
+  "environment": {
+    "wayland_display": null,
+    "xdg_runtime_dir": "/run/user/1000",
+    "present": [
+      "session_bus",
+      "system_bus"
+    ]
+  },
+  "dissectors": [
+    {
+      "mechanism_id": "session-state",
+      "finding_prefix": "session.state",
+      "function": "session",
+      "transport": "dbus",
+      "observability": "polled",
+      "gates": {
+        "permission_dialog": false,
+        "needs_privilege": false,
+        "side_effects": false
+      },
+      "status": "ran",
+      "record_count": 7,
+      "detail": null,
+      "took": null
+    }
+  ],
+  "records": [
+    {
+      "mechanism_id": "session-state",
+      "finding_prefix": "session.state",
+      "member": "display_session",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 6200000030000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 6200000030000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "when",
+            {
+              "str": "start"
+            }
+          ],
+          [
+            "found_by",
+            {
+              "str": "display_session"
+            }
+          ],
+          [
+            "chosen_because",
+            {
+              "str": "the Display property of the user object names it, and logind named no session for a compositor's process"
+            }
+          ],
+          [
+            "object_path",
+            {
+              "str": "/org/freedesktop/login1/session/_31"
+            }
+          ],
+          [
+            "asked",
+            {
+              "list": [
+                {
+                  "map": [
+                    [
+                      "what",
+                      {
+                        "str": "GetNameOwner"
+                      }
+                    ],
+                    [
+                      "answered",
+                      {
+                        "str": ":1.6"
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "map": [
+                    [
+                      "what",
+                      {
+                        "str": "SO_PEERCRED of the Wayland socket"
+                      }
+                    ],
+                    [
+                      "answered",
+                      {
+                        "map": [
+                          [
+                            "not_read",
+                            {
+                              "str": "not available: no Wayland display: WAYLAND_DISPLAY is not set"
+                            }
+                          ]
+                        ]
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "map": [
+                    [
+                      "what",
+                      {
+                        "str": "GetUserByPID"
+                      }
+                    ],
+                    [
+                      "answered",
+                      {
+                        "str": "/org/freedesktop/login1/user/_1000"
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "map": [
+                    [
+                      "what",
+                      {
+                        "str": "User.Display"
+                      }
+                    ],
+                    [
+                      "answered",
+                      {
+                        "str": "/org/freedesktop/login1/session/_31"
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "map": [
+                    [
+                      "what",
+                      {
+                        "str": "User.Sessions"
+                      }
+                    ],
+                    [
+                      "answered",
+                      {
+                        "str": "/org/freedesktop/login1/session/_37 /org/freedesktop/login1/session/_31"
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "map": [
+                    [
+                      "what",
+                      {
+                        "str": "GetSessionByPID of the instrument"
+                      }
+                    ],
+                    [
+                      "answered",
+                      {
+                        "str": "/org/freedesktop/login1/session/_37"
+                      }
+                    ]
+                  ]
+                }
+              ]
+            }
+          ],
+          [
+            "candidates",
+            {
+              "list": [
+                {
+                  "map": [
+                    [
+                      "object_path",
+                      {
+                        "str": "/org/freedesktop/login1/session/_31"
+                      }
+                    ],
+                    [
+                      "named_by",
+                      {
+                        "list": [
+                          {
+                            "str": "User.Display"
+                          },
+                          {
+                            "str": "User.Sessions"
+                          }
+                        ]
+                      }
+                    ],
+                    [
+                      "session_id",
+                      {
+                        "str": "1"
+                      }
+                    ],
+                    [
+                      "type",
+                      {
+                        "str": "wayland"
+                      }
+                    ],
+                    [
+                      "class",
+                      {
+                        "str": "user"
+                      }
+                    ],
+                    [
+                      "seat",
+                      {
+                        "str": "seat0"
+                      }
+                    ],
+                    [
+                      "state",
+                      {
+                        "str": "active"
+                      }
+                    ],
+                    [
+                      "active",
+                      {
+                        "bool": true
+                      }
+                    ],
+                    [
+                      "remote",
+                      {
+                        "bool": false
+                      }
+                    ],
+                    [
+                      "chosen",
+                      {
+                        "bool": true
+                      }
+                    ],
+                    [
+                      "instruments_own",
+                      {
+                        "bool": false
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "map": [
+                    [
+                      "object_path",
+                      {
+                        "str": "/org/freedesktop/login1/session/_37"
+                      }
+                    ],
+                    [
+                      "named_by",
+                      {
+                        "list": [
+                          {
+                            "str": "User.Sessions"
+                          },
+                          {
+                            "str": "GetSessionByPID of the instrument"
+                          }
+                        ]
+                      }
+                    ],
+                    [
+                      "session_id",
+                      {
+                        "str": "7"
+                      }
+                    ],
+                    [
+                      "type",
+                      {
+                        "str": "tty"
+                      }
+                    ],
+                    [
+                      "class",
+                      {
+                        "str": "user"
+                      }
+                    ],
+                    [
+                      "seat",
+                      {
+                        "str": ""
+                      }
+                    ],
+                    [
+                      "state",
+                      {
+                        "str": "active"
+                      }
+                    ],
+                    [
+                      "active",
+                      {
+                        "bool": true
+                      }
+                    ],
+                    [
+                      "remote",
+                      {
+                        "bool": true
+                      }
+                    ],
+                    [
+                      "chosen",
+                      {
+                        "bool": false
+                      }
+                    ],
+                    [
+                      "instruments_own",
+                      {
+                        "bool": true
+                      }
+                    ]
+                  ]
+                }
+              ]
+            }
+          ],
+          [
+            "instrument_in_display_session",
+            {
+              "bool": false
+            }
+          ],
+          [
+            "session_id",
+            {
+              "str": "1"
+            }
+          ],
+          [
+            "type",
+            {
+              "str": "wayland"
+            }
+          ],
+          [
+            "class",
+            {
+              "str": "user"
+            }
+          ],
+          [
+            "seat",
+            {
+              "str": "seat0"
+            }
+          ],
+          [
+            "remote",
+            {
+              "bool": false
+            }
+          ],
+          [
+            "state",
+            {
+              "str": "active"
+            }
+          ],
+          [
+            "active",
+            {
+              "bool": true
+            }
+          ],
+          [
+            "idle_hint",
+            {
+              "bool": false
+            }
+          ],
+          [
+            "locked_hint",
+            {
+              "bool": false
+            }
+          ],
+          [
+            "idle_since_monotonic_us",
+            {
+              "u64": 0
+            }
+          ],
+          [
+            "watching",
+            {
+              "bool": true
+            }
+          ],
+          [
+            "inhibitors_running",
+            {
+              "list": []
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "session-state",
+      "finding_prefix": "session.state",
+      "member": "instrument_session",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 6200000060000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 6200000060000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "when",
+            {
+              "str": "start"
+            }
+          ],
+          [
+            "object_path",
+            {
+              "str": "/org/freedesktop/login1/session/_37"
+            }
+          ],
+          [
+            "display_session",
+            {
+              "str": "/org/freedesktop/login1/session/_31"
+            }
+          ],
+          [
+            "what",
+            {
+              "str": "the session of the instrument's own process, which is another than the display session: The command was started from outside it"
+            }
+          ],
+          [
+            "session_id",
+            {
+              "str": "7"
+            }
+          ],
+          [
+            "type",
+            {
+              "str": "tty"
+            }
+          ],
+          [
+            "class",
+            {
+              "str": "user"
+            }
+          ],
+          [
+            "seat",
+            {
+              "str": ""
+            }
+          ],
+          [
+            "remote",
+            {
+              "bool": true
+            }
+          ],
+          [
+            "state",
+            {
+              "str": "active"
+            }
+          ],
+          [
+            "active",
+            {
+              "bool": true
+            }
+          ],
+          [
+            "idle_hint",
+            {
+              "bool": false
+            }
+          ],
+          [
+            "locked_hint",
+            {
+              "bool": false
+            }
+          ],
+          [
+            "idle_since_monotonic_us",
+            {
+              "u64": 0
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "session-state",
+      "finding_prefix": "session.state",
+      "member": "output_power_watch",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 6200000090000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 6200000090000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "interface",
+            {
+              "str": "zwlr_output_power_manager_v1"
+            }
+          ],
+          [
+            "outputs_watched",
+            {
+              "map": [
+                [
+                  "not_read",
+                  {
+                    "str": "there is no Wayland display: WAYLAND_DISPLAY is not set"
+                  }
+                ]
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "session-state",
+      "finding_prefix": "session.state",
+      "member": "session_signal",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 6500000120000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 6500000120000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "signal",
+            {
+              "str": "Lock"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "session-state",
+      "finding_prefix": "session.state",
+      "member": "session_changed",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 6500160120000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 6500160120000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "changed",
+            {
+              "map": [
+                [
+                  "LockedHint",
+                  {
+                    "bool": true
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "invalidated",
+            {
+              "list": []
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "session-state",
+      "finding_prefix": "session.state",
+      "member": "display_session",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 6620160150000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 6620160150000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "when",
+            {
+              "str": "end"
+            }
+          ],
+          [
+            "object_path",
+            {
+              "str": "/org/freedesktop/login1/session/_31"
+            }
+          ],
+          [
+            "session_id",
+            {
+              "str": "1"
+            }
+          ],
+          [
+            "type",
+            {
+              "str": "wayland"
+            }
+          ],
+          [
+            "class",
+            {
+              "str": "user"
+            }
+          ],
+          [
+            "seat",
+            {
+              "str": "seat0"
+            }
+          ],
+          [
+            "remote",
+            {
+              "bool": false
+            }
+          ],
+          [
+            "state",
+            {
+              "str": "active"
+            }
+          ],
+          [
+            "active",
+            {
+              "bool": true
+            }
+          ],
+          [
+            "idle_hint",
+            {
+              "bool": false
+            }
+          ],
+          [
+            "locked_hint",
+            {
+              "bool": true
+            }
+          ],
+          [
+            "idle_since_monotonic_us",
+            {
+              "u64": 0
+            }
+          ],
+          [
+            "watching",
+            {
+              "bool": true
+            }
+          ],
+          [
+            "inhibitors_running",
+            {
+              "list": []
+            }
+          ],
+          [
+            "signals_recorded",
+            {
+              "u64": 2
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "session-state",
+      "finding_prefix": "session.state",
+      "member": "instrument_session",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 6620160180000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 6620160180000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "when",
+            {
+              "str": "end"
+            }
+          ],
+          [
+            "object_path",
+            {
+              "str": "/org/freedesktop/login1/session/_37"
+            }
+          ],
+          [
+            "display_session",
+            {
+              "str": "/org/freedesktop/login1/session/_31"
+            }
+          ],
+          [
+            "what",
+            {
+              "str": "the session of the instrument's own process, which is another than the display session: The command was started from outside it"
+            }
+          ],
+          [
+            "session_id",
+            {
+              "str": "7"
+            }
+          ],
+          [
+            "type",
+            {
+              "str": "tty"
+            }
+          ],
+          [
+            "class",
+            {
+              "str": "user"
+            }
+          ],
+          [
+            "seat",
+            {
+              "str": ""
+            }
+          ],
+          [
+            "remote",
+            {
+              "bool": true
+            }
+          ],
+          [
+            "state",
+            {
+              "str": "active"
+            }
+          ],
+          [
+            "active",
+            {
+              "bool": true
+            }
+          ],
+          [
+            "idle_hint",
+            {
+              "bool": false
+            }
+          ],
+          [
+            "locked_hint",
+            {
+              "bool": false
+            }
+          ],
+          [
+            "idle_since_monotonic_us",
+            {
+              "u64": 0
+            }
+          ]
+        ]
+      }
+    }
+  ]
+}

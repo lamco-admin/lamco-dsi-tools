@@ -1,0 +1,933 @@
+#compdef dsisee
+
+autoload -U is-at-least
+
+_dsisee() {
+    typeset -A opt_args
+    typeset -a _arguments_options
+    local ret=1
+
+    if is-at-least 5.2; then
+        _arguments_options=(-s -S -C)
+    else
+        _arguments_options=(-s -C)
+    fi
+
+    local context curcontext="$curcontext" state line
+    _arguments "${_arguments_options[@]}" : \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+'-V[Print version]' \
+'--version[Print version]' \
+":: :_dsisee_commands" \
+"*::: :->dsisee" \
+&& ret=0
+    case $state in
+    (dsisee)
+        words=($line[1] "${words[@]}")
+        (( CURRENT += 1 ))
+        curcontext="${curcontext%:*:*}:dsisee-command-$line[1]:"
+        case $line[1] in
+            (portal)
+_arguments "${_arguments_options[@]}" : \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+":: :_dsisee__subcmd__portal_commands" \
+"*::: :->portal" \
+&& ret=0
+
+    case $state in
+    (portal)
+        words=($line[1] "${words[@]}")
+        (( CURRENT += 1 ))
+        curcontext="${curcontext%:*:*}:dsisee-portal-command-$line[1]:"
+        case $line[1] in
+            (diagnose)
+_arguments "${_arguments_options[@]}" : \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'--wake-portal[If the portal is not running, ask D-Bus to start it, and record that the instrument did]' \
+'--wake-services[If a service this command reads is started on demand and is not running (the portal, a desktop'\''s display configuration service), ask D-Bus to start it, and record that the instrument did]' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+&& ret=0
+;;
+(probe)
+_arguments "${_arguments_options[@]}" : \
+'-d+[How long to watch bus names change owner (seconds)]:DURATION:_default' \
+'--duration=[How long to watch bus names change owner (seconds)]:DURATION:_default' \
+'--soak=[Record for this long (as 90s, 30m or 2h) in the place of --duration, and write the capture to --out as a stream while the run goes]:DURATION:_default' \
+'--soak-cap=[With --soak\: End the run when its file reaches this size (as 500M or 4G; 0 for no cap)]:SIZE:_default' \
+'--soak-progress=[With --soak\: Say on standard error how far the run is, this often (0 for never)]:DURATION:_default' \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'--wake-portal[If the portal is not running, ask D-Bus to start it, and record that the instrument did]' \
+'--wake-services[If a service this command reads is started on demand and is not running (the portal, a desktop'\''s display configuration service), ask D-Bus to start it, and record that the instrument did]' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+&& ret=0
+;;
+        esac
+    ;;
+esac
+;;
+(pipewire)
+_arguments "${_arguments_options[@]}" : \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+":: :_dsisee__subcmd__pipewire_commands" \
+"*::: :->pipewire" \
+&& ret=0
+
+    case $state in
+    (pipewire)
+        words=($line[1] "${words[@]}")
+        (( CURRENT += 1 ))
+        curcontext="${curcontext%:*:*}:dsisee-pipewire-command-$line[1]:"
+        case $line[1] in
+            (diagnose)
+_arguments "${_arguments_options[@]}" : \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+&& ret=0
+;;
+(probe)
+_arguments "${_arguments_options[@]}" : \
+'-d+[How long to collect profiler output (seconds)]:DURATION:_default' \
+'--duration=[How long to collect profiler output (seconds)]:DURATION:_default' \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+&& ret=0
+;;
+        esac
+    ;;
+esac
+;;
+(wayland)
+_arguments "${_arguments_options[@]}" : \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+":: :_dsisee__subcmd__wayland_commands" \
+"*::: :->wayland" \
+&& ret=0
+
+    case $state in
+    (wayland)
+        words=($line[1] "${words[@]}")
+        (( CURRENT += 1 ))
+        curcontext="${curcontext%:*:*}:dsisee-wayland-command-$line[1]:"
+        case $line[1] in
+            (diagnose)
+_arguments "${_arguments_options[@]}" : \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+&& ret=0
+;;
+(protocols)
+_arguments "${_arguments_options[@]}" : \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+&& ret=0
+;;
+        esac
+    ;;
+esac
+;;
+(session)
+_arguments "${_arguments_options[@]}" : \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+":: :_dsisee__subcmd__session_commands" \
+"*::: :->session" \
+&& ret=0
+
+    case $state in
+    (session)
+        words=($line[1] "${words[@]}")
+        (( CURRENT += 1 ))
+        curcontext="${curcontext%:*:*}:dsisee-session-command-$line[1]:"
+        case $line[1] in
+            (logind)
+_arguments "${_arguments_options[@]}" : \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+&& ret=0
+;;
+(remote-desktop)
+_arguments "${_arguments_options[@]}" : \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+&& ret=0
+;;
+        esac
+    ;;
+esac
+;;
+(eis)
+_arguments "${_arguments_options[@]}" : \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+":: :_dsisee__subcmd__eis_commands" \
+"*::: :->eis" \
+&& ret=0
+
+    case $state in
+    (eis)
+        words=($line[1] "${words[@]}")
+        (( CURRENT += 1 ))
+        curcontext="${curcontext%:*:*}:dsisee-eis-command-$line[1]:"
+        case $line[1] in
+            (diagnose)
+_arguments "${_arguments_options[@]}" : \
+'-f+[Output format]:FORMAT:_default' \
+'--format=[Output format]:FORMAT:_default' \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+&& ret=0
+;;
+(probe)
+_arguments "${_arguments_options[@]}" : \
+'-d+[Duration to keep the connection open after the handshake (seconds)]:DURATION:_default' \
+'--duration=[Duration to keep the connection open after the handshake (seconds)]:DURATION:_default' \
+'-f+[Output format]:FORMAT:_default' \
+'--format=[Output format]:FORMAT:_default' \
+'--dialog-timeout=[Longest wait for the permission dialog to be answered, in seconds (0 = no limit)]:DIALOG_TIMEOUT:_default' \
+'--persist=[Portal session\: Ask the portal to keep the permission, which has it issue a restore token (needs --restore-token)]:MODE:((none\:"Not at all\: The session is opened the way a first-time caller opens it"
+transient\:"For as long as the program that asked is running"
+permanent\:"Until a person revokes it"))' \
+'--restore-token=[Portal session\: The file a restore token is read from and sent when it holds one, and a token the portal issues is written to (mode 0600)]:FILE:_files' \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help (see more with '\''--help'\'')]' \
+'--help[Print help (see more with '\''--help'\'')]' \
+&& ret=0
+;;
+(observe)
+_arguments "${_arguments_options[@]}" : \
+'-d+[Duration to observe the EIS stream (seconds)]:DURATION:_default' \
+'--duration=[Duration to observe the EIS stream (seconds)]:DURATION:_default' \
+'--dialog-timeout=[Longest wait for the permission dialog to be answered, in seconds (0 = no limit)]:DIALOG_TIMEOUT:_default' \
+'--persist=[Portal session\: Ask the portal to keep the permission, which has it issue a restore token (needs --restore-token)]:MODE:((none\:"Not at all\: The session is opened the way a first-time caller opens it"
+transient\:"For as long as the program that asked is running"
+permanent\:"Until a person revokes it"))' \
+'--restore-token=[Portal session\: The file a restore token is read from and sent when it holds one, and a token the portal issues is written to (mode 0600)]:FILE:_files' \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help (see more with '\''--help'\'')]' \
+'--help[Print help (see more with '\''--help'\'')]' \
+&& ret=0
+;;
+        esac
+    ;;
+esac
+;;
+(input)
+_arguments "${_arguments_options[@]}" : \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+":: :_dsisee__subcmd__input_commands" \
+"*::: :->input" \
+&& ret=0
+
+    case $state in
+    (input)
+        words=($line[1] "${words[@]}")
+        (( CURRENT += 1 ))
+        curcontext="${curcontext%:*:*}:dsisee-input-command-$line[1]:"
+        case $line[1] in
+            (routes)
+_arguments "${_arguments_options[@]}" : \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+&& ret=0
+;;
+(witness)
+_arguments "${_arguments_options[@]}" : \
+'-d+[How long the window stays open and records, in seconds]:DURATION:_default' \
+'--duration=[How long the window stays open and records, in seconds]:DURATION:_default' \
+'--max-events=[Stop after this many input events (default\: 5000, and no limit with --soak)]:MAX_EVENTS:_default' \
+'-o+[Make the window fill this output, by the name \`wl_output\` gives it]:NAME:_default' \
+'--output=[Make the window fill this output, by the name \`wl_output\` gives it]:NAME:_default' \
+'--wait-focus=[Wait this long at most (as 30s) for the window to be given the keyboard focus before --duration starts to count, and record when it came]:DURATION:_default' \
+'--soak=[Record for this long (as 90s, 30m or 2h) in the place of --duration, and write the capture to --out as a stream while the run goes]:DURATION:_default' \
+'--soak-cap=[With --soak\: End the run when its file reaches this size (as 500M or 4G; 0 for no cap)]:SIZE:_default' \
+'--soak-progress=[With --soak\: Say on standard error how far the run is, this often (0 for never)]:DURATION:_default' \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'--fullscreen[Ask the compositor to make the window fill an output]' \
+'--markers[Answer each input event with a frame that carries a screen marker, for \`dsitell glass\`]' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+&& ret=0
+;;
+(capture)
+_arguments "${_arguments_options[@]}" : \
+'-d+[How long to keep the session and record its signals, in seconds]:DURATION:_default' \
+'--duration=[How long to keep the session and record its signals, in seconds]:DURATION:_default' \
+'*--capabilities=[The kinds of input to ask for, separated by commas]:CAPABILITIES:(keyboard pointer touchscreen)' \
+'--dialog-timeout=[Longest wait for the permission dialog to be answered, in seconds (0 = no limit)]:DIALOG_TIMEOUT:_default' \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+&& ret=0
+;;
+        esac
+    ;;
+esac
+;;
+(capture)
+_arguments "${_arguments_options[@]}" : \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+":: :_dsisee__subcmd__capture_commands" \
+"*::: :->capture" \
+&& ret=0
+
+    case $state in
+    (capture)
+        words=($line[1] "${words[@]}")
+        (( CURRENT += 1 ))
+        curcontext="${curcontext%:*:*}:dsisee-capture-command-$line[1]:"
+        case $line[1] in
+            (probe)
+_arguments "${_arguments_options[@]}" : \
+'-d+[Duration to capture frames (seconds)]:DURATION:_default' \
+'--duration=[Duration to capture frames (seconds)]:DURATION:_default' \
+'-o+[Name of the output to capture, as \`wl_output\` names it (default\: the first output)]:OUTPUT:_default' \
+'--output=[Name of the output to capture, as \`wl_output\` names it (default\: the first output)]:OUTPUT:_default' \
+'--route=[The capture route to use]:ROUTE:((auto\:"The route that is there\: A Wayland capture protocol the compositor advertises, or the portal with --allow-dialogs"
+ext-image-copy\:"ext-image-copy-capture-v1"
+wlr-screencopy\:"wlr-screencopy"
+portal\:"The portal'\''s screen cast and its stream, which shows a permission dialog"))' \
+'--dialog-timeout=[Longest wait for the permission dialog to be answered, in seconds (0 = no limit)]:DIALOG_TIMEOUT:_default' \
+'*--source-types=[Portal route\: The kinds of source the dialog may offer, separated by commas; \`virtual\` asks the desktop for a virtual monitor]:SOURCE_TYPES:((monitor\:"A whole monitor"
+window\:"One window"
+virtual\:"A virtual monitor the compositor creates for the cast"))' \
+'--cursor-mode=[Portal route\: How the cursor appears in the stream]:CURSOR_MODE:((hidden\:"Not in the stream at all"
+embedded\:"Drawn into the frames"
+metadata\:"Sent beside the frames, as metadata"))' \
+'--session=[Portal route\: The kind of session the streams are asked for on]:KIND:((screen-cast\:"A screen cast session\: Streams and nothing else"
+remote-desktop\:"One remote desktop session with the keyboard and the pointer selected and the sources selected on it, as a remote desktop server opens"))' \
+'--persist=[Portal session\: Ask the portal to keep the permission, which has it issue a restore token (needs --restore-token)]:MODE:((none\:"Not at all\: The session is opened the way a first-time caller opens it"
+transient\:"For as long as the program that asked is running"
+permanent\:"Until a person revokes it"))' \
+'--restore-token=[Portal session\: The file a restore token is read from and sent when it holds one, and a token the portal issues is written to (mode 0600)]:FILE:_files' \
+'--window=[ext-image-copy-capture\: Capture a window in the place of an output, the one whose app id, title or identifier this is; with no value, the window of \`dsido screen animate\`]::APP-ID|TITLE|IDENTIFIER:_default' \
+'--modifiers=[Portal route\: The DRM format modifiers to offer with the DMA-BUF formats, which is auto (the implicit and the linear one), linear, all (every one the stream'\''s node lists), or a list such as 0x100000000000009,0]:auto|linear|all|LIST:_default' \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'--allow-dialogs[Let --route auto take the portal route, which shows a permission dialog]' \
+'--cursor[ext-image-copy-capture\: Also capture the cursor'\''s own session over the source, which gives where the cursor is, its hotspot, when it enters and leaves, and the frames of its image]' \
+'--read-markers[Read each buffer'\''s pixels and look for a screen marker; only its counter, place and a confidence are stored]' \
+'--memory-buffers[Portal route\: Ask for memory buffers and no DMA-BUF, which are the buffers --read-markers can read]' \
+'--no-dmabuf-map[Portal route, with --read-markers\: Map no DMA-BUF in the instrument'\''s helper, so that one is read only where the stream'\''s client library mapped it]' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help (see more with '\''--help'\'')]' \
+'--help[Print help (see more with '\''--help'\'')]' \
+&& ret=0
+;;
+(observe)
+_arguments "${_arguments_options[@]}" : \
+'-d+[Maximum duration to observe (seconds)]:DURATION:_default' \
+'--duration=[Maximum duration to observe (seconds)]:DURATION:_default' \
+'-o+[Name of the output to capture, as \`wl_output\` names it (default\: the first output)]:OUTPUT:_default' \
+'--output=[Name of the output to capture, as \`wl_output\` names it (default\: the first output)]:OUTPUT:_default' \
+'-f+[Stop after this many frames (default\: 5, and no limit with --soak)]:FRAMES:_default' \
+'--frames=[Stop after this many frames (default\: 5, and no limit with --soak)]:FRAMES:_default' \
+'--route=[The capture route to use]:ROUTE:((auto\:"The route that is there\: A Wayland capture protocol the compositor advertises, or the portal with --allow-dialogs"
+ext-image-copy\:"ext-image-copy-capture-v1"
+wlr-screencopy\:"wlr-screencopy"
+portal\:"The portal'\''s screen cast and its stream, which shows a permission dialog"))' \
+'--dialog-timeout=[Longest wait for the permission dialog to be answered, in seconds (0 = no limit)]:DIALOG_TIMEOUT:_default' \
+'*--source-types=[Portal route\: The kinds of source the dialog may offer, separated by commas; \`virtual\` asks the desktop for a virtual monitor]:SOURCE_TYPES:((monitor\:"A whole monitor"
+window\:"One window"
+virtual\:"A virtual monitor the compositor creates for the cast"))' \
+'--cursor-mode=[Portal route\: How the cursor appears in the stream]:CURSOR_MODE:((hidden\:"Not in the stream at all"
+embedded\:"Drawn into the frames"
+metadata\:"Sent beside the frames, as metadata"))' \
+'--session=[Portal route\: The kind of session the streams are asked for on]:KIND:((screen-cast\:"A screen cast session\: Streams and nothing else"
+remote-desktop\:"One remote desktop session with the keyboard and the pointer selected and the sources selected on it, as a remote desktop server opens"))' \
+'--persist=[Portal session\: Ask the portal to keep the permission, which has it issue a restore token (needs --restore-token)]:MODE:((none\:"Not at all\: The session is opened the way a first-time caller opens it"
+transient\:"For as long as the program that asked is running"
+permanent\:"Until a person revokes it"))' \
+'--restore-token=[Portal session\: The file a restore token is read from and sent when it holds one, and a token the portal issues is written to (mode 0600)]:FILE:_files' \
+'--window=[ext-image-copy-capture\: Capture a window in the place of an output, the one whose app id, title or identifier this is; with no value, the window of \`dsido screen animate\`]::APP-ID|TITLE|IDENTIFIER:_default' \
+'--modifiers=[Portal route\: The DRM format modifiers to offer with the DMA-BUF formats, which is auto (the implicit and the linear one), linear, all (every one the stream'\''s node lists), or a list such as 0x100000000000009,0]:auto|linear|all|LIST:_default' \
+'--soak=[Record for this long (as 90s, 30m or 2h) in the place of --duration, and write the capture to --out as a stream while the run goes]:DURATION:_default' \
+'--soak-cap=[With --soak\: End the run when its file reaches this size (as 500M or 4G; 0 for no cap)]:SIZE:_default' \
+'--soak-progress=[With --soak\: Say on standard error how far the run is, this often (0 for never)]:DURATION:_default' \
+'--until-file=[End the capture when a file appears at this path, which is how it is ended together with what it runs beside\: \`dsido screen animate ...; touch <path>\`]:PATH:_files' \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'--allow-dialogs[Let --route auto take the portal route, which shows a permission dialog]' \
+'--cursor[ext-image-copy-capture\: Also capture the cursor'\''s own session over the source, which gives where the cursor is, its hotspot, when it enters and leaves, and the frames of its image]' \
+'--read-markers[Read each buffer'\''s pixels and look for a screen marker; only its counter, place and a confidence are stored]' \
+'--memory-buffers[Portal route\: Ask for memory buffers and no DMA-BUF, which are the buffers --read-markers can read]' \
+'--no-dmabuf-map[Portal route, with --read-markers\: Map no DMA-BUF in the instrument'\''s helper, so that one is read only where the stream'\''s client library mapped it]' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help (see more with '\''--help'\'')]' \
+'--help[Print help (see more with '\''--help'\'')]' \
+&& ret=0
+;;
+        esac
+    ;;
+esac
+;;
+(clipboard)
+_arguments "${_arguments_options[@]}" : \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+":: :_dsisee__subcmd__clipboard_commands" \
+"*::: :->clipboard" \
+&& ret=0
+
+    case $state in
+    (clipboard)
+        words=($line[1] "${words[@]}")
+        (( CURRENT += 1 ))
+        curcontext="${curcontext%:*:*}:dsisee-clipboard-command-$line[1]:"
+        case $line[1] in
+            (routes)
+_arguments "${_arguments_options[@]}" : \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+&& ret=0
+;;
+(observe)
+_arguments "${_arguments_options[@]}" : \
+'-d+[How long to go on recording changes of the selections, in seconds (0 records the present state)]:DURATION:_default' \
+'--duration=[How long to go on recording changes of the selections, in seconds (0 records the present state)]:DURATION:_default' \
+'*--mime=[A mime type to read a selection as; may be given more than once, in order of preference (default\: the text types)]:TYPE:_default' \
+'--max-bytes=[Stop a read at this many bytes]:BYTES:_default' \
+'--read-timeout=[Longest a source may take to deliver a selection'\''s content, in seconds]:SECONDS:_default' \
+'--keep-content=[Also store the first bytes of each content read in the capture (default\: none; a clipboard can hold a password)]:BYTES:_default' \
+'--route=[The clipboard route to use]:ROUTE:((auto\:"The route that is there\: A data-control protocol the compositor advertises, or the portal with --allow-dialogs"
+ext-data-control\:"ext-data-control-v1"
+wlr-data-control\:"wlr-data-control-unstable-v1"
+portal\:"The portal'\''s Clipboard interface, which shows a permission dialog"))' \
+'--dialog-timeout=[Longest wait for the permission dialog to be answered, in seconds (0 = no limit)]:DIALOG_TIMEOUT:_default' \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'--read[Read the content of each selection that is seen, and record its length and SHA-256]' \
+'--allow-dialogs[Let --route auto take the portal route, which shows a permission dialog]' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help (see more with '\''--help'\'')]' \
+'--help[Print help (see more with '\''--help'\'')]' \
+&& ret=0
+;;
+        esac
+    ;;
+esac
+;;
+(output)
+_arguments "${_arguments_options[@]}" : \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+":: :_dsisee__subcmd__output_commands" \
+"*::: :->output" \
+&& ret=0
+
+    case $state in
+    (output)
+        words=($line[1] "${words[@]}")
+        (( CURRENT += 1 ))
+        curcontext="${curcontext%:*:*}:dsisee-output-command-$line[1]:"
+        case $line[1] in
+            (observe)
+_arguments "${_arguments_options[@]}" : \
+'-d+[How long to go on recording \`wl_output\` and \`xdg_output\` events, in seconds (0 records the present state)]:DURATION:_default' \
+'--duration=[How long to go on recording \`wl_output\` and \`xdg_output\` events, in seconds (0 records the present state)]:DURATION:_default' \
+'-o+[Describe only the output of this name, as each interface names it; every output is still recorded]:NAME:_default' \
+'--output=[Describe only the output of this name, as each interface names it; every output is still recorded]:NAME:_default' \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'--wake-services[If a desktop'\''s display configuration service is started on demand and is not running, ask D-Bus to start it, and record that the instrument did]' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+&& ret=0
+;;
+        esac
+    ;;
+esac
+;;
+(audio)
+_arguments "${_arguments_options[@]}" : \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+":: :_dsisee__subcmd__audio_commands" \
+"*::: :->audio" \
+&& ret=0
+
+    case $state in
+    (audio)
+        words=($line[1] "${words[@]}")
+        (( CURRENT += 1 ))
+        curcontext="${curcontext%:*:*}:dsisee-audio-command-$line[1]:"
+        case $line[1] in
+            (observe)
+_arguments "${_arguments_options[@]}" : \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+&& ret=0
+;;
+(stream)
+_arguments "${_arguments_options[@]}" : \
+'-d+[How long to listen, in seconds]:SECONDS:_default' \
+'--duration=[How long to listen, in seconds]:SECONDS:_default' \
+'--node=[The sink to listen on, by node id or node name (default\: The default sink)]:NODE:_default' \
+'--expect=[How many markers to expect; hearing fewer is a failure]:COUNT:_default' \
+'--latency=[The buffer size to ask the graph for, in frames (default\: The graph'\''s own)]:FRAMES:_default' \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+&& ret=0
+;;
+        esac
+    ;;
+esac
+;;
+(observe)
+_arguments "${_arguments_options[@]}" : \
+'--dialog-timeout=[Longest wait for the permission dialog to be answered, in seconds (0 = no limit)]:DIALOG_TIMEOUT:_default' \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'--allow-dialogs[Also run the dissectors that show a permission dialog]' \
+'--wake-portal[If the portal is not running, ask D-Bus to start it, and record that the instrument did]' \
+'--wake-services[If a service this command reads is started on demand and is not running (the portal, a desktop'\''s display configuration service), ask D-Bus to start it, and record that the instrument did]' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+&& ret=0
+;;
+(check)
+_arguments "${_arguments_options[@]}" : \
+'--dialog-timeout=[Longest wait for the permission dialog to be answered, in seconds (0 = no limit)]:DIALOG_TIMEOUT:_default' \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'--allow-dialogs[Also run the dissectors that show a permission dialog]' \
+'--wake-portal[If the portal is not running, ask D-Bus to start it, and record that the instrument did]' \
+'--wake-services[If a service this command reads is started on demand and is not running (the portal, a desktop'\''s display configuration service), ask D-Bus to start it, and record that the instrument did]' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+&& ret=0
+;;
+(help)
+_arguments "${_arguments_options[@]}" : \
+'--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
+'--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
+'-v[Enable verbose output]' \
+'--verbose[Enable verbose output]' \
+'--json[Output JSON instead of human-readable text]' \
+'-h[Print help]' \
+'--help[Print help]' \
+'*::command -- A command ("portal diagnose") or a group ("portal"):_default' \
+&& ret=0
+;;
+        esac
+    ;;
+esac
+}
+
+(( $+functions[_dsisee_commands] )) ||
+_dsisee_commands() {
+    local commands; commands=(
+'portal:XDG Desktop Portal\: interfaces, backends, properties, name ownership' \
+'pipewire:PipeWire\: object graph and driver timing' \
+'wayland:Compositor identity and Wayland protocol list' \
+'session:Login session state from systemd-logind' \
+'eis:libei input, read-only\: what is installed, connection probe, event records' \
+'input:Input routes\: What is advertised, a witness window, the InputCapture portal' \
+'capture:Screen capture, by Wayland protocol or the ScreenCast portal\: Timing and records' \
+'clipboard:The clipboard\: Which routes a desktop offers, and the selections seen' \
+'output:Outputs\: Each screen as each interface describes it' \
+'audio:Audio\: The audio part of the PipeWire graph, and a stream on a sink'\''s monitor' \
+'observe:Run every dissector that may run and emit one capture' \
+'check:Run observe, then print the health summary of that capture' \
+'help:Show command help\: all commands, one group, or one command' \
+    )
+    _describe -t commands 'dsisee commands' commands "$@"
+}
+(( $+functions[_dsisee__subcmd__audio_commands] )) ||
+_dsisee__subcmd__audio_commands() {
+    local commands; commands=(
+'observe:Record the PipeWire graph and say what of it is audio' \
+'stream:Listen on a sink'\''s monitor\: Formats, buffers, timing, markers heard' \
+    )
+    _describe -t commands 'dsisee audio commands' commands "$@"
+}
+(( $+functions[_dsisee__subcmd__audio__subcmd__observe_commands] )) ||
+_dsisee__subcmd__audio__subcmd__observe_commands() {
+    local commands; commands=()
+    _describe -t commands 'dsisee audio observe commands' commands "$@"
+}
+(( $+functions[_dsisee__subcmd__audio__subcmd__stream_commands] )) ||
+_dsisee__subcmd__audio__subcmd__stream_commands() {
+    local commands; commands=()
+    _describe -t commands 'dsisee audio stream commands' commands "$@"
+}
+(( $+functions[_dsisee__subcmd__capture_commands] )) ||
+_dsisee__subcmd__capture_commands() {
+    local commands; commands=(
+'probe:Capture frames and summarize their timing, with gaps' \
+'observe:Record every capture session and frame event' \
+    )
+    _describe -t commands 'dsisee capture commands' commands "$@"
+}
+(( $+functions[_dsisee__subcmd__capture__subcmd__observe_commands] )) ||
+_dsisee__subcmd__capture__subcmd__observe_commands() {
+    local commands; commands=()
+    _describe -t commands 'dsisee capture observe commands' commands "$@"
+}
+(( $+functions[_dsisee__subcmd__capture__subcmd__probe_commands] )) ||
+_dsisee__subcmd__capture__subcmd__probe_commands() {
+    local commands; commands=()
+    _describe -t commands 'dsisee capture probe commands' commands "$@"
+}
+(( $+functions[_dsisee__subcmd__check_commands] )) ||
+_dsisee__subcmd__check_commands() {
+    local commands; commands=()
+    _describe -t commands 'dsisee check commands' commands "$@"
+}
+(( $+functions[_dsisee__subcmd__clipboard_commands] )) ||
+_dsisee__subcmd__clipboard_commands() {
+    local commands; commands=(
+'routes:Say which routes to the clipboard this desktop offers' \
+'observe:Record the selections through one route, and read content on request' \
+    )
+    _describe -t commands 'dsisee clipboard commands' commands "$@"
+}
+(( $+functions[_dsisee__subcmd__clipboard__subcmd__observe_commands] )) ||
+_dsisee__subcmd__clipboard__subcmd__observe_commands() {
+    local commands; commands=()
+    _describe -t commands 'dsisee clipboard observe commands' commands "$@"
+}
+(( $+functions[_dsisee__subcmd__clipboard__subcmd__routes_commands] )) ||
+_dsisee__subcmd__clipboard__subcmd__routes_commands() {
+    local commands; commands=()
+    _describe -t commands 'dsisee clipboard routes commands' commands "$@"
+}
+(( $+functions[_dsisee__subcmd__eis_commands] )) ||
+_dsisee__subcmd__eis_commands() {
+    local commands; commands=(
+'diagnose:Record what of libei is installed and which compositor is running' \
+'probe:Open a libei connection through the portal and report its life' \
+'observe:Record every libei event from a portal connection' \
+    )
+    _describe -t commands 'dsisee eis commands' commands "$@"
+}
+(( $+functions[_dsisee__subcmd__eis__subcmd__diagnose_commands] )) ||
+_dsisee__subcmd__eis__subcmd__diagnose_commands() {
+    local commands; commands=()
+    _describe -t commands 'dsisee eis diagnose commands' commands "$@"
+}
+(( $+functions[_dsisee__subcmd__eis__subcmd__observe_commands] )) ||
+_dsisee__subcmd__eis__subcmd__observe_commands() {
+    local commands; commands=()
+    _describe -t commands 'dsisee eis observe commands' commands "$@"
+}
+(( $+functions[_dsisee__subcmd__eis__subcmd__probe_commands] )) ||
+_dsisee__subcmd__eis__subcmd__probe_commands() {
+    local commands; commands=()
+    _describe -t commands 'dsisee eis probe commands' commands "$@"
+}
+(( $+functions[_dsisee__subcmd__help_commands] )) ||
+_dsisee__subcmd__help_commands() {
+    local commands; commands=()
+    _describe -t commands 'dsisee help commands' commands "$@"
+}
+(( $+functions[_dsisee__subcmd__input_commands] )) ||
+_dsisee__subcmd__input_commands() {
+    local commands; commands=(
+'routes:Say which input routes this desktop advertises, in both directions' \
+'witness:Open a window and record the input events delivered to it' \
+'capture:Open an InputCapture portal session and record what the portal reports' \
+    )
+    _describe -t commands 'dsisee input commands' commands "$@"
+}
+(( $+functions[_dsisee__subcmd__input__subcmd__capture_commands] )) ||
+_dsisee__subcmd__input__subcmd__capture_commands() {
+    local commands; commands=()
+    _describe -t commands 'dsisee input capture commands' commands "$@"
+}
+(( $+functions[_dsisee__subcmd__input__subcmd__routes_commands] )) ||
+_dsisee__subcmd__input__subcmd__routes_commands() {
+    local commands; commands=()
+    _describe -t commands 'dsisee input routes commands' commands "$@"
+}
+(( $+functions[_dsisee__subcmd__input__subcmd__witness_commands] )) ||
+_dsisee__subcmd__input__subcmd__witness_commands() {
+    local commands; commands=()
+    _describe -t commands 'dsisee input witness commands' commands "$@"
+}
+(( $+functions[_dsisee__subcmd__observe_commands] )) ||
+_dsisee__subcmd__observe_commands() {
+    local commands; commands=()
+    _describe -t commands 'dsisee observe commands' commands "$@"
+}
+(( $+functions[_dsisee__subcmd__output_commands] )) ||
+_dsisee__subcmd__output_commands() {
+    local commands; commands=(
+'observe:Record every output through each interface that describes it' \
+    )
+    _describe -t commands 'dsisee output commands' commands "$@"
+}
+(( $+functions[_dsisee__subcmd__output__subcmd__observe_commands] )) ||
+_dsisee__subcmd__output__subcmd__observe_commands() {
+    local commands; commands=()
+    _describe -t commands 'dsisee output observe commands' commands "$@"
+}
+(( $+functions[_dsisee__subcmd__pipewire_commands] )) ||
+_dsisee__subcmd__pipewire_commands() {
+    local commands; commands=(
+'diagnose:Record the PipeWire object graph from pw-dump' \
+'probe:Record pw-profiler output and summarize driver cycle timing' \
+    )
+    _describe -t commands 'dsisee pipewire commands' commands "$@"
+}
+(( $+functions[_dsisee__subcmd__pipewire__subcmd__diagnose_commands] )) ||
+_dsisee__subcmd__pipewire__subcmd__diagnose_commands() {
+    local commands; commands=()
+    _describe -t commands 'dsisee pipewire diagnose commands' commands "$@"
+}
+(( $+functions[_dsisee__subcmd__pipewire__subcmd__probe_commands] )) ||
+_dsisee__subcmd__pipewire__subcmd__probe_commands() {
+    local commands; commands=()
+    _describe -t commands 'dsisee pipewire probe commands' commands "$@"
+}
+(( $+functions[_dsisee__subcmd__portal_commands] )) ||
+_dsisee__subcmd__portal_commands() {
+    local commands; commands=(
+'diagnose:Record the portal'\''s interfaces, backends and properties' \
+'probe:Record the portal, then watch its bus names change owner' \
+    )
+    _describe -t commands 'dsisee portal commands' commands "$@"
+}
+(( $+functions[_dsisee__subcmd__portal__subcmd__diagnose_commands] )) ||
+_dsisee__subcmd__portal__subcmd__diagnose_commands() {
+    local commands; commands=()
+    _describe -t commands 'dsisee portal diagnose commands' commands "$@"
+}
+(( $+functions[_dsisee__subcmd__portal__subcmd__probe_commands] )) ||
+_dsisee__subcmd__portal__subcmd__probe_commands() {
+    local commands; commands=()
+    _describe -t commands 'dsisee portal probe commands' commands "$@"
+}
+(( $+functions[_dsisee__subcmd__session_commands] )) ||
+_dsisee__subcmd__session_commands() {
+    local commands; commands=(
+'logind:Record each login session'\''s state as a snapshot' \
+'remote-desktop:Read the draft interface for remote desktop servers from the session bus' \
+    )
+    _describe -t commands 'dsisee session commands' commands "$@"
+}
+(( $+functions[_dsisee__subcmd__session__subcmd__logind_commands] )) ||
+_dsisee__subcmd__session__subcmd__logind_commands() {
+    local commands; commands=()
+    _describe -t commands 'dsisee session logind commands' commands "$@"
+}
+(( $+functions[_dsisee__subcmd__session__subcmd__remote-desktop_commands] )) ||
+_dsisee__subcmd__session__subcmd__remote-desktop_commands() {
+    local commands; commands=()
+    _describe -t commands 'dsisee session remote-desktop commands' commands "$@"
+}
+(( $+functions[_dsisee__subcmd__wayland_commands] )) ||
+_dsisee__subcmd__wayland_commands() {
+    local commands; commands=(
+'diagnose:Record the compositor'\''s process and version, with each fact'\''s source' \
+'protocols:Record the Wayland globals, then sort them by a built-in table' \
+    )
+    _describe -t commands 'dsisee wayland commands' commands "$@"
+}
+(( $+functions[_dsisee__subcmd__wayland__subcmd__diagnose_commands] )) ||
+_dsisee__subcmd__wayland__subcmd__diagnose_commands() {
+    local commands; commands=()
+    _describe -t commands 'dsisee wayland diagnose commands' commands "$@"
+}
+(( $+functions[_dsisee__subcmd__wayland__subcmd__protocols_commands] )) ||
+_dsisee__subcmd__wayland__subcmd__protocols_commands() {
+    local commands; commands=()
+    _describe -t commands 'dsisee wayland protocols commands' commands "$@"
+}
+
+if [ "$funcstack[1]" = "_dsisee" ]; then
+    _dsisee "$@"
+else
+    compdef _dsisee dsisee
+fi

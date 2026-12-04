@@ -1,0 +1,269 @@
+{
+  "schema_version": "v1",
+  "tool": "dsisee",
+  "tool_version": "0.1.0",
+  "timestamp": "2026-11-20T09:17:01.050771208+00:00",
+  "host": "example-sway",
+  "clock": {
+    "machine_id": "6d1f0a9c3e5b47d2a8c4e7f1b2d3a495",
+    "boot_id": "0c7a1e52-93b4-4d6f-8a21-5e9b7c3d1f04"
+  },
+  "window": {
+    "start": {
+      "clock": "instrument_arrival",
+      "value_ns": 4390000000000,
+      "role": "capture_start"
+    },
+    "end": {
+      "clock": "instrument_arrival",
+      "value_ns": 4390000779000,
+      "role": "capture_end"
+    },
+    "spans_two_clocks": false,
+    "uncertainty_ns": null
+  },
+  "instrument": {
+    "process_cpu_ns": 1800000
+  },
+  "environment": {
+    "wayland_display": "wayland-0",
+    "xdg_runtime_dir": "/run/user/1000",
+    "present": [
+      "wayland_socket",
+      "session_bus",
+      "system_bus"
+    ]
+  },
+  "dissectors": [
+    {
+      "mechanism_id": "remote-desktop-interface",
+      "finding_prefix": "session.remote_desktop_interface",
+      "function": "session",
+      "transport": "dbus",
+      "observability": "polled",
+      "gates": {
+        "permission_dialog": false,
+        "needs_privilege": false,
+        "side_effects": false
+      },
+      "status": "ran",
+      "record_count": 4,
+      "detail": null,
+      "took": {
+        "start": {
+          "clock": "instrument_arrival",
+          "value_ns": 4390000040000,
+          "role": "dissector_start"
+        },
+        "end": {
+          "clock": "instrument_arrival",
+          "value_ns": 4390000754000,
+          "role": "dissector_end"
+        },
+        "spans_two_clocks": false,
+        "uncertainty_ns": null
+      }
+    }
+  ],
+  "records": [
+    {
+      "mechanism_id": "remote-desktop-interface",
+      "finding_prefix": "session.remote_desktop_interface",
+      "member": "bus_name",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 4390000350000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 4390000350000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "bus",
+            {
+              "str": "session"
+            }
+          ],
+          [
+            "bus_name",
+            {
+              "str": "org.freedesktop.RemoteDesktop1"
+            }
+          ],
+          [
+            "named_by",
+            {
+              "str": "the implementations read on 2026-11-27"
+            }
+          ],
+          [
+            "has_owner",
+            {
+              "bool": false
+            }
+          ],
+          [
+            "owner",
+            "null"
+          ],
+          [
+            "activatable",
+            {
+              "bool": false
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "remote-desktop-interface",
+      "finding_prefix": "session.remote_desktop_interface",
+      "member": "bus_name",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 4390000660000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 4390000660000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "bus",
+            {
+              "str": "session"
+            }
+          ],
+          [
+            "bus_name",
+            {
+              "str": "org.freedesktop.RemoteDesktop"
+            }
+          ],
+          [
+            "named_by",
+            {
+              "str": "the text of the draft"
+            }
+          ],
+          [
+            "has_owner",
+            {
+              "bool": false
+            }
+          ],
+          [
+            "owner",
+            "null"
+          ],
+          [
+            "activatable",
+            {
+              "bool": false
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "remote-desktop-interface",
+      "finding_prefix": "session.remote_desktop_interface",
+      "member": "session_variable",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 4390000664000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 4390000664000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "name",
+            {
+              "str": "XDG_SESSION_DESKTOP"
+            }
+          ],
+          [
+            "value",
+            {
+              "map": [
+                [
+                  "not_read",
+                  {
+                    "str": "the variable is not set"
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "source",
+            {
+              "str": "environment variable of this process"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "remote-desktop-interface",
+      "finding_prefix": "session.remote_desktop_interface",
+      "member": "session_entry",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 4390000724000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 4390000724000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "path",
+            {
+              "str": "/usr/share/wayland-sessions/sway.desktop"
+            }
+          ],
+          [
+            "group",
+            {
+              "str": "Desktop Entry"
+            }
+          ],
+          [
+            "key",
+            {
+              "str": "X-RemoteDesktop1-Supported"
+            }
+          ],
+          [
+            "value",
+            "null"
+          ]
+        ]
+      }
+    }
+  ]
+}

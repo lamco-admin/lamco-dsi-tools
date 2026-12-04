@@ -1,0 +1,394 @@
+{
+  "schema_version": "v1",
+  "tool": "dsisee",
+  "tool_version": "0.1.0",
+  "timestamp": "2026-11-28T13:05:44.300118274+00:00",
+  "host": "example-kwin",
+  "clock": {
+    "machine_id": "9c41e07a5d2b4f86a3e1c7b90d52f648",
+    "boot_id": "3e8b1d60-7a4c-4f29-9b15-0c6d2e8f4a71",
+    "instrument_clock_id": 1
+  },
+  "window": {
+    "start": {
+      "clock": "instrument_arrival",
+      "value_ns": 9400000000000,
+      "role": "capture_start"
+    },
+    "end": {
+      "clock": "instrument_arrival",
+      "value_ns": 9425006105000,
+      "role": "capture_end"
+    },
+    "spans_two_clocks": false,
+    "uncertainty_ns": null
+  },
+  "instrument": {
+    "process_cpu_ns": 38000000
+  },
+  "environment": {
+    "wayland_display": "wayland-0",
+    "xdg_runtime_dir": "/run/user/1000",
+    "present": [
+      "wayland_socket",
+      "session_bus",
+      "system_bus",
+      "pw_dump",
+      "pw_profiler"
+    ]
+  },
+  "dissectors": [
+    {
+      "mechanism_id": "input-witness",
+      "finding_prefix": "input.witness",
+      "function": "input",
+      "transport": "wayland",
+      "observability": "first-party",
+      "gates": {
+        "permission_dialog": false,
+        "needs_privilege": false,
+        "side_effects": false
+      },
+      "status": "ran",
+      "record_count": 9,
+      "detail": null,
+      "took": {
+        "start": {
+          "clock": "instrument_arrival",
+          "value_ns": 9400000040000,
+          "role": "dissector_start"
+        },
+        "end": {
+          "clock": "instrument_arrival",
+          "value_ns": 9425006080000,
+          "role": "dissector_end"
+        },
+        "spans_two_clocks": false,
+        "uncertainty_ns": null
+      }
+    }
+  ],
+  "records": [
+    {
+      "mechanism_id": "input-witness",
+      "finding_prefix": "input.witness",
+      "member": "window_requested",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 9400001540000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 9400001540000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "title",
+            {
+              "str": "dsisee input witness"
+            }
+          ],
+          [
+            "app_id",
+            {
+              "str": "dsisee-input-witness"
+            }
+          ],
+          [
+            "fullscreen",
+            {
+              "bool": false
+            }
+          ],
+          [
+            "output",
+            {
+              "null": null
+            }
+          ],
+          [
+            "presentation_feedback",
+            {
+              "bool": true
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "input-witness",
+      "finding_prefix": "input.witness",
+      "member": "presentation_clock",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 9400001630000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 9400001630000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "clock_id",
+            {
+              "u32": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "input-witness",
+      "finding_prefix": "input.witness",
+      "member": "configured",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 9400004930000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 9400004930000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "first",
+            {
+              "bool": true
+            }
+          ],
+          [
+            "width",
+            {
+              "u32": 640
+            }
+          ],
+          [
+            "height",
+            {
+              "u32": 360
+            }
+          ],
+          [
+            "states",
+            {
+              "list": []
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "input-witness",
+      "finding_prefix": "input.witness",
+      "member": "focus_announced",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 9400005110000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 9400005110000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "announced",
+            {
+              "bool": true
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "input-witness",
+      "finding_prefix": "input.witness",
+      "member": "activation_token_requested",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 9400005150000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 9400005150000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "surface",
+            {
+              "bool": true
+            }
+          ],
+          [
+            "serial",
+            {
+              "map": [
+                [
+                  "not_read",
+                  {
+                    "str": "none was sent: A serial is of an input event, and the window has had none"
+                  }
+                ]
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "input-witness",
+      "finding_prefix": "input.witness",
+      "member": "activation_requested",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 9400006050000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 9400006050000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "token_source",
+            {
+              "str": "a token asked for without an input serial"
+            }
+          ],
+          [
+            "token_length",
+            {
+              "u64": 36
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "input-witness",
+      "finding_prefix": "input.witness",
+      "member": "focus_waited",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 9400006050000,
+          "role": "wait_started"
+        },
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 9420006050000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 9420006050000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "arrived",
+            {
+              "bool": false
+            }
+          ],
+          [
+            "limit_ms",
+            {
+              "u64": 20000
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "input-witness",
+      "finding_prefix": "input.witness",
+      "member": "focus_awaited",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 9423006050000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 9423006050000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "after_ms",
+            {
+              "u64": 3000
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "input-witness",
+      "finding_prefix": "input.witness",
+      "member": "witness_ended",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 9425006050000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 9425006050000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "how",
+            {
+              "str": "duration_elapsed"
+            }
+          ],
+          [
+            "input_events",
+            {
+              "u64": 0
+            }
+          ]
+        ]
+      }
+    }
+  ]
+}

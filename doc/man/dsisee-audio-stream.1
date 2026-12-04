@@ -1,0 +1,40 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH dsisee-audio-stream 1  "lamco-dsi-tools 0.4.0" "User Commands"
+.SH NAME
+dsisee\-audio\-stream \- Listen on a sink\*(Aqs monitor: Formats, buffers, timing, markers heard
+.SH SYNOPSIS
+\fBdsisee audio stream\fR [\fB\-d\fR|\fB\-\-duration\fR] [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-\-json\fR] [\fB\-\-node\fR] [\fB\-\-expect\fR] [\fB\-\-timeout\fR] [\fB\-\-junit\fR] [\fB\-\-latency\fR] [\fB\-\-out\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+Listen on a sink\*(Aqs monitor: Formats, buffers, timing, markers heard
+.SH OPTIONS
+.TP
+\fB\-d\fR, \fB\-\-duration\fR \fI<SECONDS>\fR [default: 10]
+How long to listen, in seconds
+.TP
+\fB\-v\fR, \fB\-\-verbose\fR
+Enable verbose output
+.TP
+\fB\-\-json\fR
+Output JSON instead of human\-readable text
+.TP
+\fB\-\-node\fR \fI<NODE>\fR
+The sink to listen on, by node id or node name (default: The default sink)
+.TP
+\fB\-\-expect\fR \fI<COUNT>\fR
+How many markers to expect; hearing fewer is a failure
+.TP
+\fB\-\-timeout\fR \fI<TIMEOUT>\fR [default: 30]
+Limit on the command\*(Aqs working time in seconds, not counting a wait for a permission dialog or a \-\-duration window (0 = no limit)
+.TP
+\fB\-\-junit\fR \fI<JUNIT>\fR
+Write a JUnit XML test report after execution
+.TP
+\fB\-\-latency\fR \fI<FRAMES>\fR
+The buffer size to ask the graph for, in frames (default: The graph\*(Aqs own)
+.TP
+\fB\-\-out\fR \fI<FILE>\fR
+Also write the command\*(Aqs capture, as JSON, to this file
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help
