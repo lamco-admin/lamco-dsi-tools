@@ -1,10 +1,10 @@
 .ie \n(.g .ds Aq \(aq
 .el .ds Aq '
-.TH dsisee-observe 1  "lamco-dsi-tools 0.4.2" "User Commands"
+.TH dsisee-observe 1  "lamco-dsi-tools 0.5.0" "User Commands"
 .SH NAME
 dsisee\-observe \- Run every dissector that may run and emit one capture
 .SH SYNOPSIS
-\fBdsisee observe\fR [\fB\-\-allow\-dialogs\fR] [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-\-dialog\-timeout\fR] [\fB\-\-json\fR] [\fB\-\-timeout\fR] [\fB\-\-wake\-portal\fR] [\fB\-\-junit\fR] [\fB\-\-wake\-services\fR] [\fB\-\-out\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBdsisee observe\fR [\fB\-\-allow\-dialogs\fR] [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-\-dialog\-timeout\fR] [\fB\-\-json\fR] [\fB\-\-timeout\fR] [\fB\-\-wake\-portal\fR] [\fB\-\-junit\fR] [\fB\-\-wake\-services\fR] [\fB\-\-machine\-every\fR] [\fB\-\-out\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Run every dissector that may run and emit one capture
 .SH OPTIONS
@@ -32,6 +32,9 @@ Write a JUnit XML test report after execution
 .TP
 \fB\-\-wake\-services\fR
 If a service this command reads is started on demand and is not running (the portal, a desktop\*(Aqs display configuration service), ask D\-Bus to start it, and record that the instrument did
+.TP
+\fB\-\-machine\-every\fR \fI<DURATION>\fR
+Beside the readings at the start and at the end, read the machine\*(Aqs state this often while a command records for a window (as 1s or 500ms; 100ms at least)
 .TP
 \fB\-\-out\fR \fI<FILE>\fR
 Also write the command\*(Aqs capture, as JSON, to this file

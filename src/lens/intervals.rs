@@ -58,24 +58,56 @@ pub(crate) fn successive(stamps: &[&Stamp]) -> Vec<MeasuredDuration> {
         .collect()
 }
 
+/// As [`successive`], for a series in which some items have no stamp that
+/// may be used: An interval is taken only between two neighbors that both
+/// have one, so no interval reaches across an item that was left out.
+pub(crate) fn successive_kept(stamps: &[Option<&Stamp>]) -> Vec<MeasuredDuration> {
+    stamps
+        .windows(2)
+        .filter_map(|pair| {
+            Some(MeasuredDuration::between(
+                pair[0]?.clone(),
+                pair[1]?.clone(),
+            ))
+        })
+        .collect()
+}
+
 /// The intervals between successive stamps, in the order given. The stamps
 /// have to be on one clock; a pair that is not, or that runs backwards, has no
 /// length and is left out of the distribution and counted there.
 pub(crate) fn between_successive(stamps: &[&Stamp]) -> IntervalSeries {
-    let intervals = successive(stamps);
-    let distribution = Distribution::of_durations(&intervals);
+    let kept: Vec<Option<&Stamp>> = stamps.iter().copied().map(Some).collect();
+    between_successive_kept(&kept)
+}
+
+/// As [`between_successive`], for a series in which some items have no
+/// stamp that may be used. An interval is taken only between two neighbors
+/// that both have one, and a gap's `after_index` counts every item.
+pub(crate) fn between_successive_kept(stamps: &[Option<&Stamp>]) -> IntervalSeries {
+    let intervals: Vec<(usize, MeasuredDuration)> = stamps
+        .windows(2)
+        .enumerate()
+        .filter_map(|(index, pair)| {
+            Some((
+                index,
+                MeasuredDuration::between(pair[0]?.clone(), pair[1]?.clone()),
+            ))
+        })
+        .collect();
+    let spans: Vec<MeasuredDuration> = intervals.iter().map(|(_, span)| span.clone()).collect();
+    let distribution = Distribution::of_durations(&spans);
     let median_ns = distribution.as_ref().map(|d| d.median_ns);
     let gap_threshold_ns = median_ns.map(|median| median.saturating_mul(GAP_FACTOR));
-    let first_ns = stamps.first().map_or(0, |s| s.value_ns);
+    let first_ns = stamps.iter().flatten().next().map_or(0, |s| s.value_ns);
 
     let gaps = match (median_ns, gap_threshold_ns) {
         (Some(median), Some(threshold)) if median > 0 => intervals
             .iter()
-            .enumerate()
             .filter_map(|(index, interval)| {
                 let interval_ns = interval.elapsed_ns().filter(|ns| *ns > threshold)?;
                 Some(Gap {
-                    after_index: index,
+                    after_index: *index,
                     offset_ns: interval.start.value_ns.saturating_sub(first_ns),
                     interval_ns,
                     times_median: interval_ns as f64 / median as f64,
@@ -200,6 +232,26 @@ mod tests {
             assert_eq!(s.gaps, []);
             assert_eq!(s.estimated_rate_hz(), None);
         }
+    }
+
+    #[test]
+    fn no_interval_reaches_across_an_item_left_out() {
+        let owned = stamps(ClockSource::CompositorMonotonic, &[0, 10, 20, 30, 40, 50]);
+        let kept: Vec<Option<&Stamp>> = owned
+            .iter()
+            .enumerate()
+            .map(|(index, stamp)| (index != 2).then_some(stamp))
+            .collect();
+        // 0-10, then 30-40 and 40-50: Neither 10-30 nor anything through 20.
+        assert_eq!(successive_kept(&kept).len(), 3);
+        let s = between_successive_kept(&kept);
+        let d = s.distribution.unwrap();
+        assert_eq!((d.count, d.min_ns, d.max_ns), (3, 10, 10));
+        assert!(
+            between_successive_kept(&[None, None])
+                .distribution
+                .is_none()
+        );
     }
 
     #[test]

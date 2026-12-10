@@ -11,6 +11,7 @@ use std::time::Duration;
 use wayland_client::Dispatch;
 use wayland_client::protocol::wl_output::WlOutput;
 
+use super::buffer_kind::BufferKind;
 use super::drm_modifier::ModifierChoice;
 use crate::cli::RequestedWindow;
 use crate::record::{Kind, Native, Phase, Record, Resource};
@@ -71,11 +72,15 @@ pub(crate) struct CapturePlan {
         )
     )]
     pub modifiers: ModifierChoice,
-    /// The portal route only: Read a linear DMA-BUF the client library left
-    /// unmapped through the helper crate's own mapping. On unless a command
-    /// was asked not to with `--no-dmabuf-map`, and nothing without
-    /// `read_markers`.
+    /// Read a linear DMA-BUF through the helper crate's own mapping: On the
+    /// portal route one the client library left unmapped, and on
+    /// ext-image-copy-capture one the instrument allocated. On unless a
+    /// command was asked not to with `--no-dmabuf-map`, and nothing without
+    /// `read_markers`, but the hash of a cursor's image.
     pub dmabuf_map: bool,
+    /// ext-image-copy-capture only: The kind of buffer the instrument makes
+    /// for the frames, which `--buffers` names.
+    pub buffers: BufferKind,
 }
 
 impl CapturePlan {
@@ -94,6 +99,7 @@ impl CapturePlan {
             memory_buffers: false,
             modifiers: ModifierChoice::Auto,
             dmabuf_map: true,
+            buffers: BufferKind::Shm,
         }
     }
 

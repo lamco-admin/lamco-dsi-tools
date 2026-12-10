@@ -19,6 +19,7 @@ use std::time::Duration;
 
 use anyhow::Result;
 
+use super::buffer_kind::BufferKind;
 use super::drm_modifier::ModifierChoice;
 use super::outputs::CapturePlan;
 use super::portal_screencast::{self, CastArgs};
@@ -99,7 +100,7 @@ pub(crate) struct RouteArgs {
     #[arg(long)]
     pub cursor: bool,
 
-    /// Read each buffer's pixels and look for a screen marker; only its counter, place and a confidence are stored
+    /// Read each buffer's pixels and look for a screen marker; its counter, place and a confidence are stored, or figures of what its rows held, and no pixel
     #[arg(long)]
     pub read_markers: bool,
 
@@ -111,9 +112,13 @@ pub(crate) struct RouteArgs {
     #[arg(long, default_value = "auto", value_name = "auto|linear|all|LIST")]
     pub modifiers: ModifierChoice,
 
-    /// Portal route, with --read-markers: Map no DMA-BUF in the instrument's helper, so that one is read only where the stream's client library mapped it
+    /// With --read-markers: Map no DMA-BUF, neither in the instrument's helper on the portal route nor through libgbm with --buffers dmabuf. On the portal route a DMA-BUF is then read only where the stream's client library mapped it, and with --buffers dmabuf none is read
     #[arg(long)]
     pub no_dmabuf_map: bool,
+
+    /// ext-image-copy-capture: The kind of buffer the instrument makes for the frames, shm or dmabuf. dmabuf allocates through libgbm on the render node the session names and needs the dmabuf build feature; wlr-screencopy and the portal route are not changed by it
+    #[arg(long, value_enum, default_value_t, value_name = "KIND")]
+    pub buffers: BufferKind,
 }
 
 /// The app id of the window `dsido screen animate` opens, which is the window
@@ -469,13 +474,32 @@ fn dissector_of(
             ));
         }
     }
-    // The helper maps a DMA-BUF of a screen cast's stream when its pixels
-    // are read. Anywhere else the flag would turn off nothing.
+    // A DMA-BUF client buffer is made on ext-image-copy-capture only. The
+    // other protocol is left on shared memory, and a screen cast's buffers
+    // are the producer's, so the option would be quietly ignored there.
+    let ext_dmabuf = args.buffers == BufferKind::Dmabuf;
+    if ext_dmabuf {
+        if route.way != Way::Protocol(EXT_IMAGE_COPY) {
+            return Err(Fault::failed(format!(
+                "--buffers dmabuf applies to ext-image-copy-capture-v1 only, and the capture route \
+                 is {} ({}): wlr-screencopy is left on shared memory, and the buffers of a screen \
+                 cast are its producer's",
+                route.way.name(),
+                route.why
+            )));
+        }
+        #[cfg(not(feature = "dmabuf"))]
+        return Err(Fault::not_available(super::buffer_kind::NO_GBM));
+    }
+    // The helper maps a DMA-BUF of a screen cast's stream, or one the
+    // instrument made, when its pixels are read. Anywhere else the flag
+    // would turn off nothing.
     if args.no_dmabuf_map {
-        if route.way != Way::Portal {
+        if route.way != Way::Portal && !ext_dmabuf {
             return Err(Fault::failed(format!(
                 "--no-dmabuf-map does not apply to {}: The frames of a Wayland capture protocol \
-                 are in shared memory the instrument made, and no DMA-BUF is mapped for them",
+                 are in shared memory the instrument made, and no DMA-BUF is mapped for them, \
+                 unless --buffers dmabuf makes one on ext-image-copy-capture",
                 route.way.name()
             )));
         }
@@ -609,6 +633,9 @@ pub(crate) fn print_markers(read: Option<&glass::ReadAccount>) {
     for (reason, count) in &read.not_read_reasons {
         println!("  Not read, {count} buffer(s): {reason}");
     }
+    if let Some(line) = read.rows_held.as_ref().and_then(glass::HeldAccount::line) {
+        println!("  {line}");
+    }
 }
 
 fn print_route(route: &Route) {
@@ -652,6 +679,7 @@ pub(crate) async fn run(
         memory_buffers: args.route.memory_buffers,
         modifiers: args.route.modifiers.clone(),
         dmabuf_map: !args.route.no_dmabuf_map,
+        buffers: args.route.buffers,
     };
     let mut dissector = dissector_of(&route, plan, &args.route, bounds, sink.json)?;
     let _until_file = args
@@ -736,6 +764,7 @@ pub(crate) async fn run_probe(
         memory_buffers: args.route.memory_buffers,
         modifiers: args.route.modifiers.clone(),
         dmabuf_map: !args.route.no_dmabuf_map,
+        buffers: args.route.buffers,
     };
     let mut dissector = dissector_of(&route, plan, &args.route, bounds, sink.json)?;
     let budget = bounds.working_time();
@@ -900,8 +929,20 @@ fn print_probe(timing: &frame_timing::FrameTiming) {
     println!("{}", source_line(timing));
     if let Some(buffer) = &timing.buffer {
         println!(
-            "Buffer: {}x{} {}",
-            buffer.width, buffer.height, buffer.format
+            "Buffer: {}x{} {}{}{}",
+            buffer.width,
+            buffer.height,
+            buffer.format,
+            buffer
+                .kind
+                .as_ref()
+                .map_or_else(String::new, |kind| format!(
+                    ", of the kind {kind}, which the instrument made"
+                )),
+            buffer.modifier.map_or_else(String::new, |modifier| format!(
+                ", modifier {}",
+                super::drm_modifier::in_words(modifier)
+            ))
         );
     }
     println!(
@@ -925,6 +966,12 @@ fn print_probe(timing: &frame_timing::FrameTiming) {
 
     println!();
     intervals::print(&timing.ready_interval, "ready events");
+    if timing.presentation_times_left_out > 0 {
+        println!(
+            "Presentation times not used in presentation_interval: {}",
+            crate::timing::OneClock::left_out(timing.presentation_times_left_out)
+        );
+    }
     if let Some(rate) = timing.estimated_capture_rate_hz {
         println!(
             "Estimated capture rate: {rate:.1} per second (an estimate, computed from the median \
@@ -1301,6 +1348,7 @@ mod tests {
             memory_buffers: false,
             modifiers: ModifierChoice::Auto,
             dmabuf_map: true,
+            buffers: BufferKind::Shm,
         };
         let args = route_args(&["x", "--route", "portal"]);
 
@@ -1386,6 +1434,7 @@ mod tests {
             memory_buffers: false,
             modifiers: ModifierChoice::All,
             dmabuf_map: true,
+            buffers: BufferKind::Shm,
         };
         let portal = Route {
             way: Way::Portal,
@@ -1429,6 +1478,7 @@ mod tests {
             memory_buffers: true,
             modifiers: ModifierChoice::Auto,
             dmabuf_map: true,
+            buffers: BufferKind::Shm,
         };
         let args = route_args(&["x", "--read-markers", "--memory-buffers"]);
         for way in [Way::Protocol(WLR_SCREENCOPY), Way::Protocol(EXT_IMAGE_COPY)] {
@@ -1484,6 +1534,72 @@ mod tests {
     }
 
     #[test]
+    fn dmabuf_buffers_are_made_on_ext_image_copy_alone_and_say_when_the_build_has_none() {
+        #[derive(clap::Parser)]
+        struct Line {
+            #[command(flatten)]
+            route: RouteArgs,
+        }
+        assert_eq!(route_args(&["x"]).buffers, BufferKind::Shm);
+        let args = route_args(&["x", "--buffers", "dmabuf"]);
+        assert_eq!(args.buffers, BufferKind::Dmabuf);
+        assert!(<Line as clap::Parser>::try_parse_from(["x", "--buffers", "gpu"]).is_err());
+        let bounds = Bounds {
+            timeout_secs: 0,
+            person: Arc::default(),
+            window: Arc::default(),
+        };
+        let plan = || CapturePlan {
+            buffers: BufferKind::Dmabuf,
+            ..CapturePlan::unattended(Arc::default())
+        };
+        let asked = |way| Route {
+            way,
+            why: "it was asked for with --route".to_owned(),
+        };
+        for way in [Way::Protocol(WLR_SCREENCOPY), Way::Portal] {
+            let Err(fault) = dissector_of(&asked(way), plan(), &args, &bounds, true) else {
+                panic!("{way:?} took --buffers dmabuf");
+            };
+            assert_eq!(fault.kind, FaultKind::Failed);
+            assert!(
+                fault
+                    .message
+                    .starts_with("--buffers dmabuf applies to ext-image-copy-capture-v1 only"),
+                "{}",
+                fault.message
+            );
+        }
+        let ext = asked(Way::Protocol(EXT_IMAGE_COPY));
+        let unmapped = route_args(&[
+            "x",
+            "--buffers",
+            "dmabuf",
+            "--read-markers",
+            "--no-dmabuf-map",
+        ]);
+        #[cfg(feature = "dmabuf")]
+        {
+            assert!(dissector_of(&ext, plan(), &args, &bounds, true).is_ok());
+            // The helper's flag turns off the reading of the instrument's
+            // own DMA-BUF too.
+            assert!(dissector_of(&ext, plan(), &unmapped, &bounds, true).is_ok());
+        }
+        #[cfg(not(feature = "dmabuf"))]
+        for line in [&args, &unmapped] {
+            let Err(fault) = dissector_of(&ext, plan(), line, &bounds, true) else {
+                panic!("a build without the feature made a DMA-BUF");
+            };
+            assert_eq!(fault.kind, FaultKind::NotAvailable);
+            assert!(
+                fault.message.contains("`dmabuf` cargo feature"),
+                "{}",
+                fault.message
+            );
+        }
+    }
+
+    #[test]
     fn a_window_and_a_cursor_session_are_sources_of_one_protocol_only() {
         let plan = || CapturePlan {
             duration: Duration::from_secs(1),
@@ -1497,6 +1613,7 @@ mod tests {
             memory_buffers: false,
             modifiers: ModifierChoice::Auto,
             dmabuf_map: true,
+            buffers: BufferKind::Shm,
         };
         let bounds = Bounds {
             timeout_secs: 30,

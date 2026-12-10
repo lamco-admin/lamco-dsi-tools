@@ -1,6 +1,6 @@
 [package]
 name = "lamco-dsi-tools"
-version = "0.4.2"
+version = "0.5.0"
 edition = "2024"
 rust-version = "1.89"
 license = "MIT OR Apache-2.0"
@@ -135,15 +135,24 @@ portable = ["eis", "capture", "input", "kernel", "clipboard", "outputs"]
 # Everything, the features that link a system library included. It builds only
 # where those libraries' development files are, and what it builds runs only
 # where the libraries are installed.
-full = ["portable", "pipewire"]
+full = ["portable", "pipewire", "dmabuf"]
 # The PipeWire client that reads a screen cast's stream: Format negotiation,
 # state changes and every buffer's stamps, data blocks and metadata. It links
 # the system's libpipewire, and its build needs that library's development
 # files and libclang, so it is in `full` and not in `portable`.
 # With it comes the helper crate that maps a linear DMA-BUF the client library
 # left unmapped, for --read-markers. The helper links nothing; it is here
-# because only the stream reader has a DMA-BUF to give it.
+# because the stream reader has a DMA-BUF to give it, and it has no other
+# caller.
 pipewire = ["capture", "dep:pipewire", "dep:lamco-dmabuf-read"]
+# DMA-BUF client buffers on ext-image-copy-capture-v1, for `--buffers dmabuf`:
+# The instrument allocates each buffer through libgbm on the render node the
+# capture session names, and hands it to the compositor through
+# zwp_linux_dmabuf_v1. gbm links libgbm, so the feature is in `full` and not
+# in `portable`. Such a buffer is read for --read-markers, and a cursor's
+# image for its hash, through libgbm's own read-only mapping, so the helper
+# crate is not needed here.
+dmabuf = ["capture", "dep:gbm"]
 
 [dependencies]
 tokio = { version = "1", features = ["full"] }
@@ -163,7 +172,7 @@ async-trait = "0.1"
 # on the display socket is made with, the bounded round trip each Wayland
 # connection begins with included, so no read of the display can hold a
 # command for good.
-rustix = { version = "1", features = ["time", "net", "event"] }
+rustix = { version = "1", features = ["time", "net", "event", "param"] }
 
 # D-Bus for the portal, name-ownership and logind reads. These need no libei,
 # so they don't sit behind the eis feature. ashpd already depends on this
@@ -225,13 +234,21 @@ evdev = { version = "0.13", default-features = false, optional = true }
 # itself, and 1.4.2 is what it has been built against.
 pipewire = { version = "0.10", features = ["v0_3_65"], optional = true }
 
+# libgbm's bindings: The buffers of `--buffers dmabuf` are allocated through
+# them. Without its default features it builds no Wayland server and no DRM
+# crate into the tree, and needs gbm-sys, drm-fourcc, bitflags and libc; its
+# bindings are stored in gbm-sys, so the build needs libgbm and no libclang.
+# Debian has rust-gbm 0.18.0.
+gbm = { version = "0.18", default-features = false, optional = true }
+
 # The one place in this repository with unsafe code: It maps a DMA-BUF
 # read-only, copies rows out between two DMA_BUF_IOCTL_SYNC calls and unmaps.
 # This package forbids unsafe, so the mapping lives there, behind two safe
-# functions. Its only dependency is rustix, which is in the tree already.
+# functions. Its only dependency is rustix, which is in the tree already. The
+# screen cast's stream reader (`pipewire`) is its one caller.
 # The path is what a build in this repository uses, and the version is what a
 # package of this crate names, since a package holds no path.
-lamco-dmabuf-read = { version = "0.4.2", path = "crates/lamco-dmabuf-read", optional = true }
+lamco-dmabuf-read = { version = "0.4.3", path = "crates/lamco-dmabuf-read", optional = true }
 
 [dev-dependencies]
 # The generators of the man pages under doc/man and the shell completions

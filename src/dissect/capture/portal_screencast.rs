@@ -1895,6 +1895,8 @@ mod tests {
                         started_ns: arrival_ns + 20_000,
                         ended_ns: arrival_ns + 400_000,
                         read_path: Some(HELPER_PATH),
+                        map_stride: None,
+                        rows_held: None,
                     },
                     memory: "DmaBuf".to_owned(),
                 },

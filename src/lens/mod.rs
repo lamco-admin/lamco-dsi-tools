@@ -30,6 +30,7 @@ pub(crate) mod glass;
 pub(crate) mod health;
 pub(crate) mod injection;
 pub(crate) mod intervals;
+pub(crate) mod machine_cost;
 pub(crate) mod matrix;
 pub(crate) mod outputs;
 pub(crate) mod protocol_classes;

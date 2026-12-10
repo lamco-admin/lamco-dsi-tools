@@ -30,6 +30,7 @@ use super::frame_timing::{self, FrameProtocol};
 use super::{audio_loop, cast_timing, desktop, eis_lifecycle, glass, injection, protocol_classes};
 use crate::capture::{Capture, OutcomeStatus};
 use crate::record::{Native, Record};
+use crate::timing::OneClock;
 
 /// What a capture shows about one function or one route.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -1673,9 +1674,88 @@ fn source_statements(
     ));
 }
 
+/// Which kind of buffer the instrument made for a route's frames, where the
+/// capture's records of its buffers say it. A capture whose records do not
+/// gives no statement, and the kind is the capture's own word. It decides
+/// nothing of the route's state.
+fn buffers_statement(buffers: &[frame_timing::BufferMade]) -> Option<Statement> {
+    let first = buffers.first()?;
+    let indexes = buffers.iter().map(|buffer| buffer.index).collect();
+    let text = if let [only] = buffers {
+        let described = only.described();
+        format!(
+            "the instrument made the buffer the frames are copied into, of the kind `{}`{}",
+            only.kind,
+            if described.is_empty() {
+                String::new()
+            } else {
+                format!(": {described}")
+            }
+        )
+    } else {
+        let mut kinds: Vec<&str> = Vec::new();
+        for buffer in buffers {
+            if !kinds.contains(&buffer.kind.as_str()) {
+                kinds.push(&buffer.kind);
+            }
+        }
+        let described = first.described();
+        format!(
+            "the instrument made {} buffers one after the other for the frames to be copied \
+             into, of the kind `{}`{}",
+            buffers.len(),
+            kinds.join("`, `"),
+            if described.is_empty() {
+                String::new()
+            } else {
+                format!("; the first: {described}")
+            }
+        )
+    };
+    Some(Statement::on_records(text, indexes))
+}
+
+/// A buffer the instrument could not make for a route's frames, as each of
+/// its `buffer_not_made` records says it: The kind, the step it ended at and
+/// the fault's words. Whether the compositor refused the buffer comes back
+/// too: That is a statement about the route, and any other step is about the
+/// instrument or what the session offered it.
+fn buffers_not_made(view: &View<'_>, mechanism: &str) -> (Vec<Statement>, Option<Statement>) {
+    let mut statements = Vec::new();
+    let mut refused = None;
+    for member in ["buffer_not_made", "cursor.buffer_not_made"] {
+        for (index, record) in view.members(mechanism, member) {
+            let text = |key: &str| record.field(key).and_then(Native::as_str).unwrap_or("");
+            let of = if member.starts_with("cursor.") {
+                " for the cursor's session"
+            } else {
+                ""
+            };
+            let statement = Statement::on_records(
+                format!(
+                    "the instrument made no buffer of the kind `{}`{of}; it ended at the step `{}` \
+                     ({}): {}",
+                    text("buffer_kind"),
+                    text("step"),
+                    text("fault_kind").replace('_', " "),
+                    text("reason")
+                ),
+                vec![index],
+            );
+            if text("step") == "compositor" && refused.is_none() {
+                refused = Some(statement.clone());
+            }
+            statements.push(statement);
+        }
+    }
+    (statements, refused)
+}
+
 /// One capture protocol's route: present when its globals are advertised,
 /// working when its dissector's frames became ready, broken when frames were
-/// asked for and none did.
+/// asked for and none did, and broken when the compositor refused a buffer
+/// the instrument made to its own constraints. A buffer the instrument could
+/// not make on its side says so and decides nothing of the route.
 fn protocol_route(view: &View<'_>, raised: &mut Raised, spec: &ProtocolRoute) -> Route {
     let (mut state, mut statements) = registry_route(view, spec.needs);
     let mechanism = spec.protocol.mechanism_id;
@@ -1692,6 +1772,9 @@ fn protocol_route(view: &View<'_>, raised: &mut Raised, spec: &ProtocolRoute) ->
             // The frames are counted by the lens that times them, so that the
             // two never disagree about what a frame is.
             let frames = frame_timing::summarize(&view.capture.records, spec.protocol);
+            let buffers = frame_timing::buffers_made(&view.capture.records, spec.protocol);
+            statements.extend(buffers_statement(&buffers));
+            statements.extend(buffers_not_made(view, mechanism).0);
             if frames.frames_ready > 0 {
                 statements.push(Statement::on_records(
                     format!(
@@ -1715,6 +1798,16 @@ fn protocol_route(view: &View<'_>, raised: &mut Raised, spec: &ProtocolRoute) ->
                 );
                 raised.raise(spec.no_frame_finding, failure.clone());
                 statements.push(failure);
+                state = State::Broken;
+            }
+        }
+        Looked::FellShort { .. } if !buffers_not_made(view, mechanism).0.is_empty() => {
+            let (not_made, refused) = buffers_not_made(view, mechanism);
+            let buffers = frame_timing::buffers_made(&view.capture.records, spec.protocol);
+            statements.extend(buffers_statement(&buffers));
+            statements.extend(not_made);
+            if let Some(refused) = refused {
+                raised.raise("CAP-014", refused);
                 state = State::Broken;
             }
         }
@@ -2946,6 +3039,58 @@ fn assess_input(view: &View<'_>, portal: &PortalFacts<'_>, raised: &mut Raised) 
 
 // ── The whole summary ───────────────────────────────────────────────────────
 
+/// Presentation times the compositor sent that cannot be on the clock it
+/// named for them (`timing::OneClock::NOT_AFTER_ARRIVAL`), for each
+/// mechanism that holds any: The frames of ext-image-copy-capture-v1, whose
+/// protocol names the monotonic clock, and the `presented` records of the
+/// witness and the animation where the compositor named that clock by id.
+/// The lenses leave such a time out of every figure; this says that they
+/// did, and changes no function's or route's state.
+fn presentation_clock(view: &View<'_>, raised: &mut Raised) {
+    let mechanisms = [
+        frame_timing::EXT_IMAGE_COPY.mechanism_id,
+        super::closed_loop::WITNESS,
+        glass::ANIMATION,
+    ];
+    for mechanism in mechanisms {
+        let carried: Vec<(usize, &Record)> = view
+            .of(mechanism)
+            .into_iter()
+            .filter(|(_, r)| r.stamp("presentation").is_some() || r.stamp("presented").is_some())
+            .collect();
+        let after: Vec<(usize, &Record)> = carried
+            .iter()
+            .filter(|(_, r)| {
+                frame_timing::presentation_after_arrival(r, &frame_timing::EXT_IMAGE_COPY)
+                    || (r.member == "presented" && glass::presented_after_arrival(r))
+            })
+            .copied()
+            .collect();
+        let Some((_, first)) = after.first() else {
+            continue;
+        };
+        let time_s = first
+            .stamp("presentation")
+            .or_else(|| first.stamp("presented"))
+            .map_or(0.0, |stamp| stamp.value_ns as f64 / 1e9);
+        raised.raise(
+            "CAP-015",
+            Statement::on_records(
+                format!(
+                    "{} of {} presentation time(s) of `{mechanism}` are later than the arrival \
+                     of the record that carried them, the first {time_s:.3} s against an arrival \
+                     at {:.3} s; every figure built on that clock left them out, since {}",
+                    after.len(),
+                    carried.len(),
+                    first.instrument_arrival_ns as f64 / 1e9,
+                    OneClock::NOT_AFTER_ARRIVAL
+                ),
+                after.iter().map(|(index, _)| *index).collect(),
+            ),
+        );
+    }
+}
+
 fn clock_identity(capture: &Capture, raised: &mut Raised) {
     let missing: Vec<&'static str> = [
         ("clock.machine_id", capture.clock.machine_id.is_none()),
@@ -2988,6 +3133,7 @@ pub(crate) fn interpret_within(
     let portal = PortalFacts::read(&view);
     let mut raised = Raised::default();
     clock_identity(capture, &mut raised);
+    presentation_clock(&view, &mut raised);
 
     let functions = vec![
         assess_session(&view, &mut raised),
@@ -3042,6 +3188,13 @@ pub(crate) fn interpret_within(
 // ── Text ────────────────────────────────────────────────────────────────────
 
 /// Record indexes as text, with runs folded: `3, 7-12`.
+/// The most ranges of record indexes a statement's text lists. A statement
+/// can rest on thousands of records that are not consecutive (a compositor
+/// that sent a wrong time with every frame), which no reader can use as a
+/// list. The text then names the first ones and how many more there are, and
+/// the JSON report, which a program reads, keeps every index.
+pub(crate) const MOST_RANGES_SHOWN: usize = 12;
+
 fn index_ranges(indexes: &[usize]) -> String {
     let mut sorted = indexes.to_vec();
     sorted.sort_unstable();
@@ -3059,6 +3212,21 @@ fn index_ranges(indexes: &[usize]) -> String {
         };
     }
     parts.extend(run.map(range_text));
+    if parts.len() > MOST_RANGES_SHOWN {
+        let shown_through = parts[MOST_RANGES_SHOWN - 1]
+            .rsplit('-')
+            .next()
+            .and_then(|last| last.parse::<usize>().ok())
+            .unwrap_or(0);
+        let more = indexes
+            .iter()
+            .collect::<std::collections::BTreeSet<_>>()
+            .into_iter()
+            .filter(|index| **index > shown_through)
+            .count();
+        parts.truncate(MOST_RANGES_SHOWN);
+        parts.push(format!("and {more} more, every one in the JSON report"));
+    }
     parts.join(", ")
 }
 

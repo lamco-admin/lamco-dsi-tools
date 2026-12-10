@@ -8,6 +8,14 @@
 //! too, as operations, so that the time from a request to its ready event can
 //! be read from the records alone. Frame timing statistics are a lens over
 //! these records (`crate::lens::frame_timing`), not something computed here.
+//!
+//! The buffer a frame is copied into is the instrument's own. By default it
+//! is shared memory. With `--buffers dmabuf` it is a DMA-BUF allocated
+//! through libgbm on the render node the session names, in the format the
+//! shared-memory buffer would have and with the modifiers the session offered
+//! for it, and handed over through `zwp_linux_dmabuf_v1`. A buffer that could
+//! not be made is a `buffer_not_made` record with the step it ended at, and
+//! the capture ends with its fault: Nothing falls back to shared memory.
 
 use std::os::fd::AsFd;
 use std::sync::Arc;
@@ -40,6 +48,8 @@ use wayland_protocols::ext::image_copy_capture::v1::client::{
     ext_image_copy_capture_session_v1::{self, ExtImageCopyCaptureSessionV1},
 };
 
+use super::buffer_kind::BufferKind;
+use super::dmabuf_buffer::{self, Step};
 use super::marker_read::{self, Geometry, PoolReader};
 use super::outputs::{
     self, CapturePlan, OutputMember, SeenOutput, observed, output_member_record, outputs_to_capture,
@@ -50,6 +60,8 @@ use crate::dissector::{Descriptor, Dissector, FellShort};
 use crate::record::{Correlation, Initiative, Kind, Native, Phase, Record, Resource};
 use crate::timing::{self, ClockSource, Stamp};
 use crate::transport::{Fault, wayland};
+#[cfg(feature = "dmabuf")]
+use dmabuf_capture::{DmabufMaker, look_at_dmabuf};
 
 const MECHANISM_ID: &str = "ext-image-copy";
 const FINDING_PREFIX: &str = "capture.ext_image_copy";
@@ -368,15 +380,32 @@ pub(crate) enum InstrumentOp {
     },
     /// The session of the cursor's image over the source was asked for.
     CreateCursorSession,
-    /// The shared-memory buffer the frames are copied into.
+    /// The buffer the frames are copied into, which the instrument made.
     CreateBuffer {
+        kind: BufferKind,
         width: u32,
         height: u32,
         stride: u32,
         format: String,
+        /// The bytes the buffer was made over.
+        size: u64,
     },
-    /// One frame's capture request.
-    Capture,
+    /// One frame's capture request, the kind of buffer attached for it, and
+    /// whether the request said the whole buffer was damaged.
+    Capture {
+        into: BufferKind,
+        damage_buffer: bool,
+    },
+    /// A DMA-BUF the frames are copied into, which the instrument allocated
+    /// and the compositor took.
+    #[cfg_attr(
+        not(any(test, feature = "dmabuf")),
+        expect(
+            dead_code,
+            reason = "a DMA-BUF is allocated in a build with the dmabuf feature only"
+        )
+    )]
+    CreateDmabuf(Box<dmabuf_buffer::Made>),
 }
 
 /// Map one instrument operation of the source's session to a record.
@@ -433,20 +462,38 @@ pub(crate) fn instrument_op_record_of(
             ("create_cursor_session".to_owned(), Native::Map(vec![]))
         }
         InstrumentOp::CreateBuffer {
+            kind,
             width,
             height,
             stride,
             format,
+            size,
         } => (
             stream.member("create_buffer"),
             Native::Map(vec![
+                kind.field(),
                 ("width".to_owned(), Native::U32(*width)),
                 ("height".to_owned(), Native::U32(*height)),
                 ("stride".to_owned(), Native::U32(*stride)),
                 ("format".to_owned(), Native::Str(format.clone())),
+                ("size".to_owned(), Native::U64(*size)),
             ]),
         ),
-        InstrumentOp::Capture => (stream.member("capture"), Native::Map(vec![])),
+        InstrumentOp::Capture {
+            into,
+            damage_buffer,
+        } => (
+            stream.member("capture"),
+            Native::Map(vec![
+                into.field(),
+                ("damage_buffer".to_owned(), Native::Bool(*damage_buffer)),
+            ]),
+        ),
+        InstrumentOp::CreateDmabuf(made) => {
+            let mut fields = vec![BufferKind::Dmabuf.field()];
+            fields.extend(dmabuf_buffer::made_fields(made));
+            (stream.member("create_buffer"), Native::Map(fields))
+        }
     };
     Record {
         mechanism_id: MECHANISM_ID.into(),
@@ -535,6 +582,36 @@ fn cursor_shortfall_record(member: &str, reason: &str) -> Record {
     )
 }
 
+/// A buffer the instrument did not make, as a record: The kind that was
+/// asked for, the step it ended at, the fault's kind and words, and what was
+/// known by then.
+#[cfg_attr(
+    not(any(test, feature = "dmabuf")),
+    expect(
+        dead_code,
+        reason = "a buffer that may not be made is a DMA-BUF, allocated in a build with the \
+                  dmabuf feature only"
+    )
+)]
+pub(crate) fn buffer_not_made_record(
+    stream: Stream,
+    kind: BufferKind,
+    step: Step,
+    fault: &Fault,
+    known: Vec<(String, Native)>,
+) -> Record {
+    let mut fields = vec![kind.field()];
+    fields.extend(dmabuf_buffer::not_made_fields(step, fault, known));
+    let mut record = Record::observed_now(
+        (MECHANISM_ID, FINDING_PREFIX),
+        &stream.member("buffer_not_made"),
+        Kind::Snapshot,
+        Native::Map(fields),
+    );
+    record.correlation = Some(Correlation::Id(stream.session_id()));
+    record
+}
+
 /// Pick the window to capture among the toplevels the compositor listed:
 /// The one whose app id, title or identifier is `wanted`. A name no toplevel
 /// has, and a name several have, are answers of their own, and each lists
@@ -594,6 +671,12 @@ struct SessionState {
     buffer_width: u32,
     buffer_height: u32,
     shm_formats: Vec<wl_shm::Format>,
+    /// The device and the formats the session named for a DMA-BUF, kept for
+    /// the buffer `--buffers dmabuf` makes.
+    #[cfg(feature = "dmabuf")]
+    dmabuf_device: Option<Vec<u8>>,
+    #[cfg(feature = "dmabuf")]
+    dmabuf_formats: Vec<dmabuf_buffer::Offered>,
     constraints: Constraints,
     /// The constraints changed after a buffer was made for the earlier ones.
     changed: bool,
@@ -623,6 +706,11 @@ impl SessionState {
         if self.constraints == Constraints::Whole {
             self.constraints = Constraints::Arriving;
             self.shm_formats.clear();
+            #[cfg(feature = "dmabuf")]
+            {
+                self.dmabuf_device = None;
+                self.dmabuf_formats.clear();
+            }
             self.changed = true;
         }
     }
@@ -641,6 +729,9 @@ struct FaithfulCaptureState {
     seat_has_pointer: Option<bool>,
     source: SessionState,
     cursor: SessionState,
+    /// The compositor answered the parameters of a DMA-BUF with `failed`.
+    #[cfg(feature = "dmabuf")]
+    params_failed: bool,
     // Emitted records.
     records: Vec<Record>,
 }
@@ -653,6 +744,8 @@ impl FaithfulCaptureState {
             seat_has_pointer: None,
             source: SessionState::default(),
             cursor: SessionState::default(),
+            #[cfg(feature = "dmabuf")]
+            params_failed: false,
             records: Vec::new(),
         }
     }
@@ -861,13 +954,23 @@ impl Dispatch<ExtImageCopyCaptureSessionV1, Stream> for FaithfulCaptureState {
             }
             ext_image_copy_capture_session_v1::Event::DmabufDevice { device } => {
                 session.constraint_arrives();
+                #[cfg(feature = "dmabuf")]
+                {
+                    session.dmabuf_device = Some(device.clone());
+                }
                 Some(SessionMember::DmabufDevice { device })
             }
             ext_image_copy_capture_session_v1::Event::DmabufFormat { format, modifiers } => {
                 session.constraint_arrives();
+                let modifiers = parse_modifiers(&modifiers);
+                #[cfg(feature = "dmabuf")]
+                session.dmabuf_formats.push(dmabuf_buffer::Offered {
+                    fourcc: format,
+                    modifiers: modifiers.clone(),
+                });
                 Some(SessionMember::DmabufFormat {
                     fourcc: format,
-                    modifiers: parse_modifiers(&modifiers),
+                    modifiers,
                 })
             }
             ext_image_copy_capture_session_v1::Event::Done => {
@@ -1041,31 +1144,52 @@ fn bounded_roundtrip(
     Ok(())
 }
 
+/// What reads the frames' pixels when the plan asks for it: The reader of
+/// the instrument's own pool, and where the last DMA-BUF read through the
+/// helper had its marker.
+#[derive(Default)]
+struct Readers {
+    pool: PoolReader,
+    #[cfg(feature = "dmabuf")]
+    rows_last: Option<crate::screen_marker::Place>,
+}
+
 /// The reader of the frames' pixels, when the plan asks for one, with the
-/// record that says pixel reading is on.
-fn marker_reader(plan: &CapturePlan, state: &mut FaithfulCaptureState) -> Option<PoolReader> {
-    let reader = plan.read_markers.then(PoolReader::default)?;
+/// record that says pixel reading is on and what it reads.
+fn marker_reader(plan: &CapturePlan, state: &mut FaithfulCaptureState) -> Option<Readers> {
+    let readers = plan.read_markers.then(Readers::default)?;
+    let memory = match plan.buffers {
+        BufferKind::Shm => marker_read::OWN_POOL,
+        BufferKind::Dmabuf => dmabuf_buffer::statement_memory(plan.dmabuf_map),
+    };
     state.records.push(marker_read::statement_record(
         (MECHANISM_ID, FINDING_PREFIX),
-        marker_read::OWN_POOL,
+        memory,
         timing::monotonic_now_ns(),
     ));
-    Some(reader)
+    Some(readers)
 }
 
 /// Look for a marker in the frame that just ended, when it ended with its
 /// pixels in the buffer. The frame's ready event was stamped before this,
 /// and the next request waits for it: What it costs is in the record.
-fn look_at_frame(reader: &mut PoolReader, held: &Held, state: &mut FaithfulCaptureState) {
+fn look_at_frame(readers: &mut Readers, held: &Held, state: &mut FaithfulCaptureState) {
     if state.source.frame_end != Some(FrameEnd::Ready) {
         return;
     }
-    let looked = reader.look(&held.backing, &held.geometry);
+    let (looked, memory) = match &held.backing {
+        Backing::Pool(file) => (
+            readers.pool.look(file, &held.geometry),
+            marker_read::OWN_POOL.to_owned(),
+        ),
+        #[cfg(feature = "dmabuf")]
+        Backing::Dmabuf(made) => look_at_dmabuf(made, &held.geometry, &mut readers.rows_last),
+    };
     let serial = state.source.frame_serial;
     state.records.push(marker_read::record(
         (MECHANISM_ID, FINDING_PREFIX),
         &looked,
-        marker_read::OWN_POOL,
+        &memory,
         serial,
         Some(Resource {
             kind: "frame".to_owned(),
@@ -1134,9 +1258,10 @@ pub(crate) fn cursor_image_record(
 }
 
 /// Hash the cursor frame that just became ready, from the instrument's own
-/// pool through the file behind it. The frame's ready event was stamped
-/// before this, and the next request of the cursor's session waits for it:
-/// What it costs is between the record's two stamps.
+/// buffer: A pool through the file behind it, and a DMA-BUF through rows
+/// libgbm's own mapping reads, whatever its modifier. The frame's
+/// ready event was stamped before this, and the next request of the cursor's
+/// session waits for it: What it costs is between the record's two stamps.
 fn hash_cursor_frame(held: &Held, state: &mut FaithfulCaptureState) {
     use std::os::unix::fs::FileExt;
 
@@ -1151,11 +1276,17 @@ fn hash_cursor_frame(held: &Held, state: &mut FaithfulCaptureState) {
              are hashed"
         ))
     } else {
-        let mut bytes = vec![0u8; usize::try_from(size).unwrap_or(0)];
-        held.backing
-            .read_exact_at(&mut bytes, 0)
-            .map(|()| (size, fnv1a_64(&bytes)))
-            .map_err(|error| format!("reading the file behind the buffer: {error}"))
+        match &held.backing {
+            Backing::Pool(file) => {
+                let mut bytes = vec![0u8; usize::try_from(size).unwrap_or(0)];
+                file.read_exact_at(&mut bytes, 0)
+                    .map(|()| (size, fnv1a_64(&bytes)))
+                    .map_err(|error| format!("reading the file behind the buffer: {error}"))
+            }
+            #[cfg(feature = "dmabuf")]
+            Backing::Dmabuf(made) => dmabuf_capture::cursor_bytes(made, &held.geometry)
+                .map(|bytes| (bytes.len() as u64, fnv1a_64(&bytes))),
+        }
     };
     state.records.push(cursor_image_record(
         state.cursor.frame_serial,
@@ -1165,13 +1296,28 @@ fn hash_cursor_frame(held: &Held, state: &mut FaithfulCaptureState) {
     ));
 }
 
-/// A buffer the instrument made for a session, with the file behind it. The
-/// buffer is the instrument's own pool, so its pixels can be read back
-/// through that file, and the geometry is what a reader needs for that.
+/// What is behind a buffer the instrument made, which is what its pixels
+/// are read back through.
+enum Backing {
+    /// The file a `wl_shm` pool was made over.
+    Pool(std::fs::File),
+    /// A DMA-BUF libgbm allocated, with what reads it.
+    #[cfg(feature = "dmabuf")]
+    Dmabuf(Box<dmabuf_capture::DmabufHeld>),
+}
+
+/// A buffer the instrument made for a session, with what is behind it, and
+/// the geometry a reader of its pixels needs.
 struct Held {
-    backing: std::fs::File,
+    backing: Backing,
     buffer: WlBuffer,
+    kind: BufferKind,
     geometry: Geometry,
+    /// Whether a frame was asked for into this buffer. The instrument never
+    /// writes into its buffer, so only the first request says it is damaged:
+    /// Saying so every time made a compositor that echoes a client's damage
+    /// report the whole buffer damaged on every frame.
+    asked_into: bool,
 }
 
 /// The shared-memory buffer a session's frames are copied into, of the size
@@ -1191,11 +1337,7 @@ fn allocate_buffer(
     let session = state.session(stream);
     let width = session.buffer_width;
     let height = session.buffer_height;
-    let format = if session.shm_formats.contains(&preferred) {
-        preferred
-    } else if let Some(&fmt) = session.shm_formats.first() {
-        fmt
-    } else {
+    let Some(format) = dmabuf_buffer::shm_choice(&session.shm_formats, preferred) else {
         bail!("no SHM formats offered by compositor");
     };
     session.changed = false;
@@ -1217,17 +1359,21 @@ fn allocate_buffer(
     state.records.push(instrument_op_record_of(
         stream,
         &InstrumentOp::CreateBuffer {
+            kind: BufferKind::Shm,
             width,
             height,
             stride,
             format: format!("{format:?}"),
+            size: size as u64,
         },
         None,
         timing::monotonic_now_ns(),
     ));
     Ok(Held {
-        backing: file,
+        backing: Backing::Pool(file),
         buffer,
+        kind: BufferKind::Shm,
+        asked_into: false,
         geometry: Geometry {
             width,
             height,
@@ -1235,6 +1381,51 @@ fn allocate_buffer(
             format: format!("{format:?}"),
         },
     })
+}
+
+/// What a session's buffers are made with: The `wl_shm` global, and with
+/// `--buffers dmabuf` what makes a DMA-BUF.
+struct BufferMaker {
+    shm: WlShm,
+    #[cfg(feature = "dmabuf")]
+    dmabuf: Option<DmabufMaker>,
+}
+
+/// Make the buffer a session's frames are copied into, when there is none
+/// or the session's constraints changed since it was made. `false` comes
+/// back, and nothing is made, while the session has named no size.
+fn ensure_buffer(
+    display: &mut wayland::Session<FaithfulCaptureState>,
+    state: &mut FaithfulCaptureState,
+    stream: Stream,
+    held: &mut Option<Held>,
+    maker: &mut BufferMaker,
+) -> Result<bool> {
+    let session = state.session(stream);
+    if session.buffer_width == 0 || session.buffer_height == 0 {
+        return Ok(false);
+    }
+    if held.is_some() && !session.changed {
+        return Ok(true);
+    }
+    let preferred = match stream {
+        Stream::Source => wl_shm::Format::Xrgb8888,
+        // A cursor's image has transparent pixels.
+        Stream::Cursor => wl_shm::Format::Argb8888,
+    };
+    #[cfg(feature = "dmabuf")]
+    if let Some(dmabuf) = maker.dmabuf.as_mut() {
+        *held = Some(dmabuf.make(display, state, stream, preferred)?);
+        return Ok(true);
+    }
+    *held = Some(allocate_buffer(
+        &maker.shm,
+        stream,
+        preferred,
+        state,
+        &display.handle(),
+    )?);
+    Ok(true)
 }
 
 /// The capture sources of the outputs a plan names: Every output is bound,
@@ -1367,9 +1558,7 @@ fn open_cursor(
     }))
 }
 
-/// Ask for the next frame of a session into `held`, which is made anew when
-/// the session's constraints changed. Nothing is asked for, and `false`
-/// comes back, while the session has named no size to make a buffer of.
+/// Ask for the next frame of a session, into the buffer `into`.
 #[expect(
     clippy::cast_possible_wrap,
     reason = "Wayland takes buffer sizes as i32, and these are screen dimensions"
@@ -1377,56 +1566,51 @@ fn open_cursor(
 fn request_frame(
     stream: Stream,
     session: &ExtImageCopyCaptureSessionV1,
-    held: &mut Option<Held>,
-    shm: &WlShm,
+    into: &mut Held,
     state: &mut FaithfulCaptureState,
     qh: &QueueHandle<FaithfulCaptureState>,
-) -> Result<Option<ExtImageCopyCaptureFrameV1>> {
-    let constraints = state.session(stream);
-    if constraints.buffer_width == 0 || constraints.buffer_height == 0 {
-        return Ok(None);
-    }
-    if held.is_none() || constraints.changed {
-        let preferred = match stream {
-            Stream::Source => wl_shm::Format::Xrgb8888,
-            // A cursor's image has transparent pixels.
-            Stream::Cursor => wl_shm::Format::Argb8888,
-        };
-        *held = Some(allocate_buffer(shm, stream, preferred, state, qh)?);
-    }
-    let Some(into) = held.as_ref() else {
-        return Ok(None);
-    };
+) -> ExtImageCopyCaptureFrameV1 {
     let constraints = state.session(stream);
     constraints.frame_end = None;
     let serial = constraints.frame_serial;
     let frame = session.create_frame(qh, stream);
     frame.attach_buffer(&into.buffer);
-    frame.damage_buffer(
-        0,
-        0,
-        into.geometry.width as i32,
-        into.geometry.height as i32,
-    );
+    // The protocol's damage_buffer is what the client changed in the buffer
+    // since it was last captured into. A buffer that is new holds nothing
+    // the compositor knows of, so all of it is damaged; after that the
+    // instrument changes nothing, so it says nothing.
+    let damage_buffer = !into.asked_into;
+    if damage_buffer {
+        frame.damage_buffer(
+            0,
+            0,
+            into.geometry.width as i32,
+            into.geometry.height as i32,
+        );
+    }
+    into.asked_into = true;
     // Stamped before the request leaves, so the request-to-ready time
     // includes the instrument's own flush.
     state.records.push(instrument_op_record_of(
         stream,
-        &InstrumentOp::Capture,
+        &InstrumentOp::Capture {
+            into: into.kind,
+            damage_buffer,
+        },
         Some(serial),
         timing::monotonic_now_ns(),
     ));
     frame.capture();
-    Ok(Some(frame))
+    frame
 }
 
 /// Ask for the cursor's next frame, unless its session has ended, named no
 /// size, or refused too many frames in a row, each of which is said once.
 fn request_cursor_frame(
-    cursor: &mut CursorCapture,
-    shm: &WlShm,
+    display: &mut wayland::Session<FaithfulCaptureState>,
     state: &mut FaithfulCaptureState,
-    qh: &QueueHandle<FaithfulCaptureState>,
+    cursor: &mut CursorCapture,
+    maker: &mut BufferMaker,
 ) -> Result<()> {
     let session = &state.cursor;
     let idle = if session.stopped {
@@ -1453,34 +1637,54 @@ fn request_cursor_frame(
         }
         return Ok(());
     }
-    cursor.frame = request_frame(
-        Stream::Cursor,
-        &cursor.frames,
-        &mut cursor.held,
-        shm,
-        state,
-        qh,
-    )?;
+    if ensure_buffer(display, state, Stream::Cursor, &mut cursor.held, maker)?
+        && let Some(into) = cursor.held.as_mut()
+    {
+        cursor.frame = Some(request_frame(
+            Stream::Cursor,
+            &cursor.frames,
+            into,
+            state,
+            &display.handle(),
+        ));
+    }
     Ok(())
 }
 
 /// The capture, recording into `state`: One source after the other, each
 /// with a session of its own.
 fn capture_frames(plan: &CapturePlan, state: &mut FaithfulCaptureState) -> Result<()> {
+    // A build that makes no DMA-BUF says so before it connects: The command
+    // line takes the value in every build.
+    #[cfg(not(feature = "dmabuf"))]
+    if plan.buffers == BufferKind::Dmabuf {
+        return Err(Fault::not_available(super::buffer_kind::NO_GBM).into());
+    }
     let mut display = wayland::connect::<FaithfulCaptureState>()?;
     let qh = display.handle();
 
     let shm: WlShm = display.bind(1..=1, ())?;
     let capture_mgr: ExtImageCopyCaptureManagerV1 = display.bind(1..=1, ())?;
-    let mut reader = marker_reader(plan, state);
-    let with = Bound {
-        shm: &shm,
-        manager: &capture_mgr,
+    let mut maker = BufferMaker {
+        shm,
+        #[cfg(feature = "dmabuf")]
+        dmabuf: match plan.buffers {
+            BufferKind::Shm => None,
+            BufferKind::Dmabuf => Some(DmabufMaker::bind(&display, state, plan)?),
+        },
     };
+    let mut readers = marker_reader(plan, state);
 
     if let Some(wanted) = &plan.capture_window {
         let source = window_source(&mut display, state, plan, wanted)?;
-        capture_source(&mut display, state, plan, &with, &source, &mut reader)?;
+        capture_source(
+            &mut display,
+            state,
+            plan,
+            (&capture_mgr, &mut maker),
+            &source,
+            &mut readers,
+        )?;
     } else {
         let source_mgr: ExtOutputImageCaptureSourceManagerV1 = display.bind(1..=1, ())?;
         for (chosen, output) in outputs_bound(&mut display, state, plan)? {
@@ -1498,19 +1702,20 @@ fn capture_frames(plan: &CapturePlan, state: &mut FaithfulCaptureState) -> Resul
                 timing::monotonic_now_ns(),
             ));
             let source = source_mgr.create_source(&output, &qh, ());
-            capture_source(&mut display, state, plan, &with, &source, &mut reader)?;
+            capture_source(
+                &mut display,
+                state,
+                plan,
+                (&capture_mgr, &mut maker),
+                &source,
+                &mut readers,
+            )?;
             source.destroy();
         }
     }
 
     debug!(records = state.records.len(), "Capture complete");
     Ok(())
-}
-
-/// The globals every source's capture goes through.
-struct Bound<'a> {
-    shm: &'a WlShm,
-    manager: &'a ExtImageCopyCaptureManagerV1,
 }
 
 /// The session of one source and its frame loop, for the plan's duration
@@ -1520,9 +1725,9 @@ fn capture_source(
     display: &mut wayland::Session<FaithfulCaptureState>,
     state: &mut FaithfulCaptureState,
     plan: &CapturePlan,
-    with: &Bound<'_>,
+    (manager, maker): (&ExtImageCopyCaptureManagerV1, &mut BufferMaker),
     source: &ExtImageCaptureSourceV1,
-    reader: &mut Option<PoolReader>,
+    readers: &mut Option<Readers>,
 ) -> Result<()> {
     let qh = display.handle();
     let first = state.source.frame_serial;
@@ -1534,7 +1739,7 @@ fn capture_source(
         frame_serial: state.cursor.frame_serial,
         ..SessionState::default()
     };
-    let session = with.manager.create_session(
+    let session = manager.create_session(
         source,
         ext_image_copy_capture_manager_v1::Options::empty(),
         &qh,
@@ -1550,7 +1755,7 @@ fn capture_source(
         bail!("session did not send buffer constraints (no done event)");
     }
     let mut cursor = if plan.capture_cursor {
-        open_cursor(display, state, plan, with.manager, source)?
+        open_cursor(display, state, plan, manager, source)?
     } else {
         None
     };
@@ -1567,7 +1772,7 @@ fn capture_source(
         if let Some(cursor) = cursor.as_mut()
             && cursor.frame.is_none()
         {
-            request_cursor_frame(cursor, with.shm, state, &qh)?;
+            request_cursor_frame(display, state, cursor, maker)?;
         }
         let cursor_idle = cursor.as_ref().is_some_and(|c| c.frame.is_none());
         if frame.is_none() {
@@ -1576,10 +1781,11 @@ fn capture_source(
             if state.source.constraints == Constraints::Arriving {
                 bounded_roundtrip(display, state, plan, constraints)?;
             }
-            frame = request_frame(Stream::Source, &session, &mut held, with.shm, state, &qh)?;
-            if frame.is_none() {
+            if !ensure_buffer(display, state, Stream::Source, &mut held, maker)? {
                 bail!("the session named a buffer of no size, so no frame can be asked for");
             }
+            let into = held.as_mut().context("no capture buffer")?;
+            frame = Some(request_frame(Stream::Source, &session, into, state, &qh));
         }
         display.conn.flush()?;
         display.dispatch_until(state, deadline, |s| {
@@ -1590,8 +1796,8 @@ fn capture_source(
         })?;
 
         if state.source.frame_end.is_some() {
-            if let (Some(reader), Some(held)) = (reader.as_mut(), held.as_ref()) {
-                look_at_frame(reader, held, state);
+            if let (Some(readers), Some(held)) = (readers.as_mut(), held.as_ref()) {
+                look_at_frame(readers, held, state);
             }
             if let Some(done) = frame.take() {
                 done.destroy();
@@ -1628,6 +1834,365 @@ fn capture_source(
     session.destroy();
     display.conn.flush()?;
     Ok(())
+}
+
+/// The DMA-BUF a session's frames are copied into with `--buffers dmabuf`:
+/// Its making, and the reading of its pixels.
+#[cfg(feature = "dmabuf")]
+mod dmabuf_capture {
+    use std::os::fd::AsFd;
+    use std::sync::Arc;
+
+    use anyhow::Result;
+    use wayland_client::backend::WaylandError;
+    use wayland_client::protocol::wl_buffer::WlBuffer;
+    use wayland_client::protocol::wl_shm;
+    use wayland_client::{Connection, Dispatch, DispatchError, Proxy, QueueHandle, delegate_noop};
+    use wayland_protocols::wp::linux_dmabuf::zv1::client::{
+        zwp_linux_buffer_params_v1::{self, ZwpLinuxBufferParamsV1},
+        zwp_linux_dmabuf_v1::ZwpLinuxDmabufV1,
+    };
+
+    use super::{
+        Backing, BufferKind, CapturePlan, FINDING_PREFIX, FaithfulCaptureState, Held, InstrumentOp,
+        MECHANISM_ID, Step, Stream, buffer_not_made_record, instrument_op_record_of,
+    };
+    use crate::cli::RequestedWindow;
+    use crate::dissect::capture::dmabuf_buffer::{self, Made};
+    use crate::dissect::capture::marker_read::{self, Geometry, Looked};
+    use crate::record::{Kind, Native, Record};
+    use crate::screen_marker::Place;
+    use crate::timing;
+    use crate::transport::gbm_buffer::{Allocated, Allocator};
+    use crate::transport::{Fault, FaultKind, render_node, wayland};
+
+    /// A DMA-BUF the instrument holds, with what its pixels are read by.
+    pub(super) struct DmabufHeld {
+        allocated: Allocated,
+        render_node: String,
+        modifier: u64,
+        /// Whether libgbm's mapping may read it, which `--no-dmabuf-map`
+        /// turns off.
+        map_allowed: bool,
+    }
+
+    /// What makes a session's DMA-BUFs: The `zwp_linux_dmabuf_v1` global,
+    /// and the libgbm device of the last device number a session named.
+    pub(super) struct DmabufMaker {
+        global: ZwpLinuxDmabufV1,
+        version: u32,
+        window: Arc<RequestedWindow>,
+        map_allowed: bool,
+        allocator: Option<(u64, Allocator)>,
+    }
+
+    /// A buffer that was not made: Its record, and the fault the capture
+    /// ends with.
+    fn not_made(
+        state: &mut FaithfulCaptureState,
+        stream: Stream,
+        step: Step,
+        fault: Fault,
+        known: &[(String, Native)],
+    ) -> anyhow::Error {
+        state.records.push(buffer_not_made_record(
+            stream,
+            BufferKind::Dmabuf,
+            step,
+            &fault,
+            known.to_vec(),
+        ));
+        fault.into()
+    }
+
+    /// A connection the compositor ended with a protocol error is its
+    /// refusal of what was sent; any other break is the display's failure.
+    fn refusal_of(error: &DispatchError) -> Fault {
+        match error {
+            DispatchError::Backend(WaylandError::Protocol(said)) => Fault::refused(format!(
+                "the compositor ended the connection with a protocol error on {}@{}, code {}: {}",
+                said.object_interface, said.object_id, said.code, said.message
+            )),
+            other => Fault::failed(format!("the Wayland display: {other}")),
+        }
+    }
+
+    impl DmabufMaker {
+        /// Bind `zwp_linux_dmabuf_v1` at version 2 or above, which has
+        /// `create_immed`. A compositor that does not advertise it gets no
+        /// DMA-BUF, which the capture records.
+        pub(super) fn bind(
+            display: &wayland::Session<FaithfulCaptureState>,
+            state: &mut FaithfulCaptureState,
+            plan: &CapturePlan,
+        ) -> Result<Self> {
+            match display.bind::<ZwpLinuxDmabufV1, _>(2..=5, ()) {
+                Ok(global) => Ok(Self {
+                    version: global.version(),
+                    global,
+                    window: Arc::clone(&plan.window),
+                    map_allowed: plan.dmabuf_map,
+                    allocator: None,
+                }),
+                Err(fault) => Err(not_made(
+                    state,
+                    Stream::Source,
+                    Step::LinuxDmabuf,
+                    fault,
+                    &[],
+                )),
+            }
+        }
+
+        /// The libgbm device on the render node of `device`, made when it is
+        /// another device than the last one's.
+        fn device_for(&mut self, device: u64) -> Result<&Allocator, (Step, Fault)> {
+            if self.allocator.as_ref().is_none_or(|(of, _)| *of != device) {
+                self.allocator = None;
+                let node = render_node::find(device).map_err(|fault| (Step::RenderNode, fault))?;
+                let allocator = Allocator::open(node).map_err(|fault| (Step::GbmDevice, fault))?;
+                self.allocator = Some((device, allocator));
+            }
+            self.allocator
+                .as_ref()
+                .map(|(_, allocator)| allocator)
+                .ok_or_else(|| (Step::GbmDevice, Fault::failed("no libgbm device was kept")))
+        }
+
+        /// Hand a DMA-BUF to the compositor through `zwp_linux_dmabuf_v1`
+        /// and wait for its answer: The buffer, or the fault of a compositor
+        /// that refused it, with its record.
+        #[expect(
+            clippy::cast_possible_wrap,
+            reason = "Wayland takes buffer sizes as i32, and these are screen dimensions"
+        )]
+        fn hand_over(
+            &self,
+            display: &mut wayland::Session<FaithfulCaptureState>,
+            state: &mut FaithfulCaptureState,
+            stream: Stream,
+            (width, height, fourcc): (u32, u32, u32),
+            allocated: &Allocated,
+            known: &[(String, Native)],
+        ) -> Result<WlBuffer> {
+            let qh = display.handle();
+            let params = self.global.create_params(&qh, stream);
+            for (plane, made) in allocated.planes.iter().enumerate() {
+                params.add(
+                    made.fd.as_fd(),
+                    plane as u32,
+                    made.offset,
+                    made.stride,
+                    (allocated.modifier >> 32) as u32,
+                    allocated.modifier as u32,
+                );
+            }
+            state.params_failed = false;
+            let buffer = params.create_immed(
+                width as i32,
+                height as i32,
+                fourcc,
+                zwp_linux_buffer_params_v1::Flags::empty(),
+                &qh,
+                (),
+            );
+            display.conn.flush()?;
+            let window = Arc::clone(&self.window);
+            let answered = display.roundtrip_within_or(
+                state,
+                "the compositor's answer to a DMA-BUF",
+                || window.is_cut(),
+                refusal_of,
+            );
+            match answered {
+                Err(fault) if fault.kind == FaultKind::Refused => {
+                    return Err(not_made(state, stream, Step::Compositor, fault, known));
+                }
+                Err(fault) => return Err(fault.into()),
+                Ok(Some(unanswered)) => {
+                    state.records.push(
+                        unanswered
+                            .record((MECHANISM_ID, FINDING_PREFIX), timing::monotonic_now_ns()),
+                    );
+                    return Err(unanswered.fault().into());
+                }
+                Ok(None) => {}
+            }
+            params.destroy();
+            if state.params_failed {
+                let fault = Fault::refused(
+                    "the compositor answered the buffer's parameters with `failed`: It did not \
+                     take the DMA-BUF made to the constraints its session named",
+                );
+                return Err(not_made(state, stream, Step::Compositor, fault, known));
+            }
+            Ok(buffer)
+        }
+
+        /// Make a DMA-BUF to the session's constraints, hand it to the
+        /// compositor, and wait for its answer.
+        pub(super) fn make(
+            &mut self,
+            display: &mut wayland::Session<FaithfulCaptureState>,
+            state: &mut FaithfulCaptureState,
+            stream: Stream,
+            preferred: wl_shm::Format,
+        ) -> Result<Held> {
+            let session = state.session(stream);
+            let (width, height) = (session.buffer_width, session.buffer_height);
+            let device_named = session.dmabuf_device.clone();
+            let shm_offered = session.shm_formats.clone();
+            let dmabuf_offered = session.dmabuf_formats.clone();
+            session.changed = false;
+
+            let Some(bytes) = device_named else {
+                let fault = Fault::not_available(
+                    "the session named no DMA-BUF device (no dmabuf_device event), so there is \
+                     no render node to allocate on",
+                );
+                return Err(not_made(state, stream, Step::Device, fault, &[]));
+            };
+            let device = render_node::device_number(&bytes)
+                .map_err(|fault| not_made(state, stream, Step::Device, fault, &[]))?;
+            let mut known = vec![("device".to_owned(), Native::U64(device))];
+            let format = dmabuf_buffer::choose_format(&shm_offered, preferred, &dmabuf_offered)
+                .map_err(|fault| not_made(state, stream, Step::Format, fault, &known))?;
+            known.push((
+                "modifiers_offered".to_owned(),
+                Native::List(format.modifiers.iter().copied().map(Native::U64).collect()),
+            ));
+            let allocator = self
+                .device_for(device)
+                .map_err(|(step, fault)| not_made(state, stream, step, fault, &known))?;
+            let (render_node, render_node_found, gbm_backend) = (
+                allocator.node.path.clone(),
+                allocator.node.how.clone(),
+                allocator.backend.clone(),
+            );
+            known.push(("render_node".to_owned(), Native::Str(render_node.clone())));
+            let allocated = allocator
+                .allocate(width, height, format.fourcc, &format.modifiers)
+                .map_err(|fault| not_made(state, stream, Step::Allocation, fault, &known))?;
+            known.push(("modifier".to_owned(), Native::U64(allocated.modifier)));
+            let buffer = self.hand_over(
+                display,
+                state,
+                stream,
+                (width, height, format.fourcc),
+                &allocated,
+                &known,
+            )?;
+
+            let made = Made {
+                width,
+                height,
+                format: format.clone(),
+                device,
+                render_node: render_node.clone(),
+                render_node_found,
+                gbm_backend,
+                modifier: allocated.modifier,
+                allocated_with: allocated.asked_with.name(),
+                modifier_libgbm_reported: allocated.modifier_libgbm_reported,
+                planes: allocated
+                    .planes
+                    .iter()
+                    .map(|plane| (plane.offset, plane.stride))
+                    .collect(),
+                linux_dmabuf_version: self.version,
+            };
+            state.records.push(instrument_op_record_of(
+                stream,
+                &InstrumentOp::CreateDmabuf(Box::new(made)),
+                None,
+                timing::monotonic_now_ns(),
+            ));
+            let stride = allocated.planes[0].stride;
+            Ok(Held {
+                backing: Backing::Dmabuf(Box::new(DmabufHeld {
+                    modifier: allocated.modifier,
+                    allocated,
+                    render_node,
+                    map_allowed: self.map_allowed,
+                })),
+                buffer,
+                kind: BufferKind::Dmabuf,
+                asked_into: false,
+                geometry: Geometry {
+                    width,
+                    height,
+                    stride,
+                    format: format!("{:?}", format.shm_format),
+                },
+            })
+        }
+    }
+
+    /// Look for a marker in a DMA-BUF the instrument made: Through rows
+    /// libgbm's own mapping reads, whatever the buffer's modifier, unless
+    /// `--no-dmabuf-map` turned that off, with why. What comes back is the
+    /// reading and the memory it was made in, in words.
+    pub(super) fn look_at_dmabuf(
+        made: &DmabufHeld,
+        geometry: &Geometry,
+        last: &mut Option<Place>,
+    ) -> (Looked, String) {
+        match marker_read::through_gbm_map(made.map_allowed) {
+            Ok(()) => (
+                marker_read::look_through_map(
+                    &mut |rows| made.allocated.map_rows(geometry.width, rows),
+                    geometry,
+                    last,
+                ),
+                dmabuf_buffer::memory_of(&made.render_node, made.modifier, true),
+            ),
+            Err(why) => (
+                marker_read::look_in(None, &why, 0, Some(geometry), last),
+                dmabuf_buffer::memory_of(&made.render_node, made.modifier, false),
+            ),
+        }
+    }
+
+    /// The bytes of a cursor's image in a DMA-BUF, every row at the stride
+    /// libgbm's mapping gave, read through that mapping, or why they were
+    /// not.
+    pub(super) fn cursor_bytes(made: &DmabufHeld, geometry: &Geometry) -> Result<Vec<u8>, String> {
+        marker_read::through_gbm_map(made.map_allowed)?;
+        made.allocated
+            .map_rows(geometry.width, 0..geometry.height)
+            .map(|rows| rows.bytes)
+    }
+
+    delegate_noop!(FaithfulCaptureState: ignore ZwpLinuxDmabufV1);
+
+    /// The parameters of a DMA-BUF: The compositor's `failed` is recorded
+    /// as it came, and read by the maker after its round trip. A buffer
+    /// made with `create_immed` gets no `created`.
+    impl Dispatch<ZwpLinuxBufferParamsV1, Stream> for FaithfulCaptureState {
+        fn event(
+            state: &mut Self,
+            _proxy: &ZwpLinuxBufferParamsV1,
+            event: zwp_linux_buffer_params_v1::Event,
+            stream: &Stream,
+            _conn: &Connection,
+            _qh: &QueueHandle<Self>,
+        ) {
+            if let zwp_linux_buffer_params_v1::Event::Failed = event {
+                state.params_failed = true;
+                state.records.push(Record::observed_at(
+                    (MECHANISM_ID, FINDING_PREFIX),
+                    &stream.member("linux_dmabuf_params.failed"),
+                    Kind::Event,
+                    Native::Map(Vec::new()),
+                    timing::monotonic_now_ns(),
+                ));
+            }
+        }
+
+        wayland_client::event_created_child!(FaithfulCaptureState, ZwpLinuxBufferParamsV1, [
+            zwp_linux_buffer_params_v1::EVT_CREATED_OPCODE => (WlBuffer, ()),
+        ]);
+    }
 }
 
 // ── Tests ──────────────────────────────────────────────────────────────────
@@ -1698,8 +2263,62 @@ mod tests {
     }
 
     #[test]
+    fn a_capture_request_says_whether_it_declared_the_buffer_damaged() {
+        for declared in [true, false] {
+            let request = instrument_op_record(
+                &InstrumentOp::Capture {
+                    into: BufferKind::Shm,
+                    damage_buffer: declared,
+                },
+                Some(3),
+                500,
+            );
+            assert!(
+                matches!(
+                    request.payload.get("damage_buffer"),
+                    Some(Native::Bool(said)) if *said == declared
+                ),
+                "{:?}",
+                request.payload
+            );
+        }
+    }
+
+    #[test]
     fn a_capture_request_is_an_operation_in_its_frames_batch() {
-        let request = instrument_op_record(&InstrumentOp::Capture, Some(4), 1_500);
+        let request = instrument_op_record(
+            &InstrumentOp::Capture {
+                into: BufferKind::Shm,
+                damage_buffer: true,
+            },
+            Some(4),
+            1_500,
+        );
+        // The request says which kind of buffer was attached for it.
+        assert_eq!(
+            request.field("buffer_kind").and_then(Native::as_str),
+            Some("shm")
+        );
+        let buffer = instrument_op_record_of(
+            Stream::Cursor,
+            &InstrumentOp::CreateBuffer {
+                kind: BufferKind::Shm,
+                width: 24,
+                height: 24,
+                stride: 96,
+                format: "Argb8888".to_owned(),
+                size: 2304,
+            },
+            None,
+            1_400,
+        );
+        assert_eq!(buffer.member, "cursor.create_buffer");
+        assert_eq!(
+            buffer.field("buffer_kind").and_then(Native::as_str),
+            Some("shm")
+        );
+        assert_eq!(buffer.field("size").and_then(Native::as_u64), Some(2304));
+        assert_eq!(buffer.field("stride").and_then(Native::as_u64), Some(96));
         assert_eq!(request.member, "capture");
         assert!(matches!(request.kind, Kind::Op { .. }));
         assert_eq!(request.batch_ref, Some(4));
@@ -1831,8 +2450,110 @@ mod tests {
     }
 
     #[test]
+    fn a_dmabuf_is_a_create_buffer_of_its_own_kind_with_its_own_members() {
+        use wayland_client::protocol::wl_shm;
+
+        let made = dmabuf_buffer::Made {
+            width: 640,
+            height: 360,
+            format: dmabuf_buffer::FormatChosen {
+                shm_format: wl_shm::Format::Xrgb8888,
+                fourcc: u32::from_le_bytes(*b"XR24"),
+                modifiers: vec![0],
+                because: "the format the shared-memory route takes".to_owned(),
+            },
+            device: (226 << 8) | 128,
+            render_node: "/dev/dri/renderD128".to_owned(),
+            render_node_found: "its device number".to_owned(),
+            gbm_backend: "drm".to_owned(),
+            modifier: 0,
+            allocated_with: "modifiers",
+            modifier_libgbm_reported: None,
+            planes: vec![(0, 2560)],
+            linux_dmabuf_version: 4,
+        };
+        for (stream, member) in [
+            (Stream::Source, "create_buffer"),
+            (Stream::Cursor, "cursor.create_buffer"),
+        ] {
+            let record = instrument_op_record_of(
+                stream,
+                &InstrumentOp::CreateDmabuf(Box::new(made.clone())),
+                None,
+                1_000,
+            );
+            assert_eq!(record.member, member);
+            assert_eq!(
+                record.field("buffer_kind").and_then(Native::as_str),
+                Some("dmabuf")
+            );
+            assert_eq!(
+                record.field("render_node").and_then(Native::as_str),
+                Some("/dev/dri/renderD128")
+            );
+            // What a shared-memory buffer has under these names, it has too.
+            assert_eq!(record.field("stride").and_then(Native::as_u64), Some(2560));
+            assert_eq!(
+                record.field("format").and_then(Native::as_str),
+                Some("Xrgb8888")
+            );
+            // A size is no member of it: Nothing is filled in.
+            assert!(record.field("size").is_none());
+        }
+    }
+
+    #[test]
+    fn a_buffer_not_made_names_its_step_on_its_streams_member() {
+        let steps = [
+            (Step::LinuxDmabuf, "linux_dmabuf"),
+            (Step::Device, "device"),
+            (Step::Format, "format"),
+            (Step::RenderNode, "render_node"),
+            (Step::GbmDevice, "gbm_device"),
+            (Step::Allocation, "allocation"),
+            (Step::Compositor, "compositor"),
+        ];
+        for (step, name) in steps {
+            let record = buffer_not_made_record(
+                Stream::Cursor,
+                BufferKind::Dmabuf,
+                step,
+                &Fault::not_available("not there"),
+                Vec::new(),
+            );
+            assert_eq!(record.member, "cursor.buffer_not_made");
+            assert_eq!(record.field("step").and_then(Native::as_str), Some(name));
+            assert_eq!(
+                record.field("buffer_kind").and_then(Native::as_str),
+                Some("dmabuf")
+            );
+            assert_eq!(
+                record.field("fault_kind").and_then(Native::as_str),
+                Some("not_available")
+            );
+        }
+        let source = buffer_not_made_record(
+            Stream::Source,
+            BufferKind::Dmabuf,
+            Step::Compositor,
+            &Fault::refused("failed"),
+            Vec::new(),
+        );
+        assert_eq!(source.member, "buffer_not_made");
+        assert!(matches!(source.correlation, Some(Correlation::Id(0))));
+    }
+
+    #[test]
     fn the_cursors_stream_has_its_own_members_and_its_own_frames() {
-        let request = instrument_op_record_of(Stream::Cursor, &InstrumentOp::Capture, Some(2), 10);
+        let request = instrument_op_record_of(
+            Stream::Cursor,
+            &InstrumentOp::Capture {
+                into: BufferKind::Shm,
+                damage_buffer: true,
+            },
+            Some(2),
+            10,
+        );
         assert_eq!(request.member, "cursor.capture");
         assert_eq!(request.batch_ref, Some(2));
         assert_eq!(request.resource.as_ref().unwrap().kind, "cursor_frame");

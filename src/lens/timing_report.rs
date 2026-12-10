@@ -18,7 +18,7 @@ use serde::Serialize;
 use super::frame_timing::{self, CursorFramesFit, FrameProtocol};
 use super::{
     audio_loop, cast_cursor, cast_timing, clipboard, cycle_timing, eis_lifecycle, glass, injection,
-    intervals, outputs, restore_token, virtual_monitor,
+    intervals, machine_cost, outputs, restore_token, virtual_monitor,
 };
 use crate::capture::Capture;
 use crate::record::Native;
@@ -59,6 +59,27 @@ pub(crate) struct DurationLine {
     pub one_clock: Option<OneClock>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub rests_on: Option<String>,
+    /// Times of the compositor's that this figure left out, since they
+    /// cannot be on the clock they are said to be on. Absent when none was.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub left_out: Option<LeftOut>,
+}
+
+/// Times a figure left out by `timing::OneClock::NOT_AFTER_ARRIVAL`, and
+/// why, in the rule's words.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub(crate) struct LeftOut {
+    pub count: usize,
+    pub reason: String,
+}
+
+impl LeftOut {
+    pub(crate) fn of(count: usize) -> Option<Self> {
+        (count > 0).then(|| Self {
+            count,
+            reason: OneClock::left_out(count),
+        })
+    }
 }
 
 /// A rate derived from a duration line.
@@ -97,6 +118,21 @@ pub(crate) struct TimingReport {
     pub durations: Vec<DurationLine>,
     pub rates: Vec<RateLine>,
     pub refused: Vec<Refusal>,
+    /// What the machine and the compositor's process spent while
+    /// each capture was taken, for each capture whose `machine_state` records
+    /// hold the counters. Counters, and no lengths of time: They are in no
+    /// line above and are never pooled across captures.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub machine: Vec<MachineOver>,
+}
+
+/// What one capture's readings of the machine's state say was spent.
+#[derive(Debug, Clone, Serialize)]
+pub(crate) struct MachineOver {
+    /// The capture, by the name it was read under.
+    pub source: String,
+    #[serde(flatten)]
+    pub spent: machine_cost::Spent,
 }
 
 /// Why two captures are not pooled.
@@ -136,6 +172,8 @@ struct Series {
 struct Gathered {
     series: Vec<Series>,
     refused: Vec<Refusal>,
+    /// Times each figure left out by `OneClock::NOT_AFTER_ARRIVAL`, by name.
+    left_out: Vec<(String, usize)>,
 }
 
 impl Gathered {
@@ -222,6 +260,68 @@ impl Gathered {
         for span in spans {
             self.add(name, about, span);
         }
+    }
+
+    /// Count times a figure left out, since they cannot be on the clock they
+    /// are said to be on.
+    fn leave_out(&mut self, name: &str, count: usize) {
+        if count == 0 {
+            return;
+        }
+        match self.left_out.iter_mut().find(|(known, _)| known == name) {
+            Some((_, total)) => *total += count,
+            None => self.left_out.push((name.to_owned(), count)),
+        }
+    }
+
+    fn left_out_of(&self, name: &str) -> usize {
+        self.left_out
+            .iter()
+            .find(|(known, _)| known == name)
+            .map_or(0, |(_, count)| *count)
+    }
+
+    /// The lines of every series that has a length, each with what it left
+    /// out, and what was refused. A figure every time of which was left out
+    /// has no line, and says so where a reader looks for what was not
+    /// computed.
+    fn into_lines(mut self) -> (Vec<DurationLine>, Vec<Refusal>) {
+        let durations: Vec<DurationLine> = self
+            .series
+            .iter()
+            .filter_map(|series| {
+                let d = Distribution::of_lengths(&series.lengths_ns)?;
+                Some(DurationLine {
+                    name: series.name.clone(),
+                    count: d.count,
+                    min_ns: d.min_ns,
+                    median_ns: d.median_ns,
+                    p95_ns: d.p95_ns,
+                    p99_ns: d.p99_ns,
+                    max_ns: d.max_ns,
+                    jitter_ns: d.jitter_ns,
+                    clock: series.clock,
+                    basis: series.basis,
+                    waits_for_person: series.waits_for_person,
+                    about: series.about,
+                    one_clock: series.one_clock,
+                    rests_on: series.one_clock.map(OneClock::basis),
+                    left_out: LeftOut::of(self.left_out_of(&series.name)),
+                })
+            })
+            .collect();
+        for (name, count) in self.left_out.clone() {
+            if !durations.iter().any(|line| line.name == name) {
+                self.refuse(
+                    &name,
+                    format!(
+                        "{}, and no length was left to compute it from",
+                        OneClock::left_out(count)
+                    ),
+                );
+            }
+        }
+        (durations, self.refused)
     }
 }
 
@@ -569,16 +669,21 @@ fn gather_service_activation(capture: &Capture, gathered: &mut Gathered) {
 }
 
 /// The frames of one capture protocol. Each protocol has its own names, so
-/// frames that came through two protocols are never pooled.
+/// frames that came through two protocols are never pooled, and so has each
+/// kind of buffer the instrument made other than shared memory
+/// (`frame_timing::buffers_infix`), so frames copied into DMA-BUFs are never
+/// pooled or compared with frames copied into shared memory.
 fn gather_frames(capture: &Capture, protocol: &FrameProtocol, gathered: &mut Gathered) {
     let frames = frame_timing::series(&capture.records, protocol);
+    let infix = frame_timing::buffers_infix(&capture.records, protocol);
+    let named = |name: &str| frame_timing::figure_named(name, infix.as_deref());
     // When a frame of a cursor's own session becomes ready is the
     // compositor's to decide, so its two figures are worded by what the
     // capture's frames fit.
     let of_cursor = !protocol.member_prefix.is_empty();
     let fit = CursorFramesFit::of_records(&capture.records);
     gathered.add_all(
-        protocol.request_to_ready,
+        &named(protocol.request_to_ready),
         if of_cursor {
             about_cursor_request_to_ready(fit)
         } else {
@@ -587,7 +692,7 @@ fn gather_frames(capture: &Capture, protocol: &FrameProtocol, gathered: &mut Gat
         &frames.request_to_ready,
     );
     gathered.add_all(
-        protocol.ready_interval,
+        &named(protocol.ready_interval),
         if of_cursor {
             about_cursor_ready_interval(fit)
         } else {
@@ -596,9 +701,13 @@ fn gather_frames(capture: &Capture, protocol: &FrameProtocol, gathered: &mut Gat
         &intervals::successive(&frames.ready),
     );
     gathered.add_all(
-        protocol.presentation_interval,
+        &named(protocol.presentation_interval),
         ABOUT_PRESENTATION,
-        &intervals::successive(&frames.presentation),
+        &intervals::successive_kept(&frames.presentation),
+    );
+    gathered.leave_out(
+        &named(protocol.presentation_interval),
+        frames.presentation_left_out.len(),
     );
     // Where frames of several outputs were taken, each output's own figure
     // beside the one of them all, so that two monitors that differ are seen
@@ -607,7 +716,7 @@ fn gather_frames(capture: &Capture, protocol: &FrameProtocol, gathered: &mut Gat
     if outputs.len() > 1 {
         for output in &outputs {
             gathered.add_all(
-                &format!("{}[{}]", protocol.request_to_ready, output.label()),
+                &format!("{}[{}]", named(protocol.request_to_ready), output.label()),
                 ABOUT_OUTPUT_REQUEST_TO_READY,
                 &output.request_to_ready,
             );
@@ -616,10 +725,11 @@ fn gather_frames(capture: &Capture, protocol: &FrameProtocol, gathered: &mut Gat
     // The figure a reader would want next is how long after presentation a
     // frame was ready. Its two stamps are on two clocks, so it is asked for
     // and refused here, where the reader can see that it was.
-    if let (Some(presented), Some(ready)) = (frames.presentation.first(), frames.ready.first()) {
+    let first_presented = frames.presentation.iter().flatten().next();
+    if let (Some(presented), Some(ready)) = (first_presented, frames.ready.first()) {
         let across = MeasuredDuration::between((*presented).clone(), (*ready).clone());
         gathered.add(
-            protocol.presentation_to_ready,
+            &named(protocol.presentation_to_ready),
             ABOUT_PRESENTATION_TO_READY,
             &across,
         );
@@ -678,6 +788,7 @@ fn gather(capture: &Capture, gathered: &mut Gathered) {
         .chain(glass::read_cost_series(&capture.records))
     {
         gathered.add_all(&series.name, series.about, &series.spans);
+        gathered.leave_out(&series.name, series.left_out);
     }
 
     let cycles = cycle_timing::series(&capture.records);
@@ -762,6 +873,7 @@ fn gather_glass(captures: &[(String, Capture)], gathered: &mut Gathered) {
         .map(|(_, capture)| glass::Taken::of(capture))
         .collect();
     for series in glass::loop_series(&each) {
+        gathered.leave_out(&series.name, series.left_out);
         for span in &series.spans {
             gathered.add_or_refuse(
                 &series.name,
@@ -890,29 +1002,7 @@ pub(crate) fn report(captures: &[(String, Capture)]) -> Result<TimingReport, Clo
     gather_glass(captures, &mut gathered);
     gather_cursor_motion(captures, &mut gathered);
 
-    let durations: Vec<DurationLine> = gathered
-        .series
-        .iter()
-        .filter_map(|series| {
-            let d = Distribution::of_lengths(&series.lengths_ns)?;
-            Some(DurationLine {
-                name: series.name.clone(),
-                count: d.count,
-                min_ns: d.min_ns,
-                median_ns: d.median_ns,
-                p95_ns: d.p95_ns,
-                p99_ns: d.p99_ns,
-                max_ns: d.max_ns,
-                jitter_ns: d.jitter_ns,
-                clock: series.clock,
-                basis: series.basis,
-                waits_for_person: series.waits_for_person,
-                about: series.about,
-                one_clock: series.one_clock,
-                rests_on: series.one_clock.map(OneClock::basis),
-            })
-        })
-        .collect();
+    let (durations, refused) = gathered.into_lines();
     let rates = frame_timing::PROTOCOLS
         .iter()
         .map(|protocol| {
@@ -966,7 +1056,16 @@ pub(crate) fn report(captures: &[(String, Capture)]) -> Result<TimingReport, Clo
             .collect(),
         durations,
         rates,
-        refused: gathered.refused,
+        refused,
+        machine: captures
+            .iter()
+            .filter_map(|(source, capture)| {
+                Some(MachineOver {
+                    source: source.clone(),
+                    spent: machine_cost::over_window(&capture.records)?,
+                })
+            })
+            .collect(),
     })
 }
 
@@ -1046,6 +1145,13 @@ fn one_clock_text(line: &DurationLine, width: usize) -> String {
     }
 }
 
+/// The line under a figure that left times out, or nothing.
+fn left_out_text(line: &DurationLine, width: usize) -> String {
+    line.left_out.as_ref().map_or_else(String::new, |left| {
+        format!("{:<width$}   left out: {}\n", "", left.reason)
+    })
+}
+
 /// The report as text for a person.
 pub(crate) fn to_text(report: &TimingReport) -> String {
     let mut out = String::with_capacity(4096);
@@ -1099,6 +1205,7 @@ pub(crate) fn to_text(report: &TimingReport) -> String {
             }
         );
         out.push_str(&one_clock_text(line, width));
+        out.push_str(&left_out_text(line, width));
     }
     if report.durations.is_empty() {
         out.push_str("(the capture supports no duration)\n");
@@ -1137,6 +1244,9 @@ pub(crate) fn to_text(report: &TimingReport) -> String {
         for refusal in &report.refused {
             let _ = writeln!(out, "  {}: {}", refusal.name, refusal.reason);
         }
+    }
+    for over in &report.machine {
+        let _ = write!(out, "\n{}: {}", over.source, over.spent.to_text());
     }
     out.push_str(
         "\nJitter is the standard deviation. Percentiles use the nearest rank. A line with a \
@@ -1617,6 +1727,61 @@ mod tests {
         );
     }
 
+    const WALL_CLOCK: &str =
+        include_str!("../../tests/fixtures/captures/cosmic-capture-wall-clock.json");
+    const PAIR_BEFORE: &str = include_str!("../../tests/fixtures/captures/pair-sway-before.json");
+
+    #[test]
+    fn presentation_times_later_than_their_arrival_are_left_out_counted_and_said() {
+        // One of eight times moved past its record's arrival: The intervals
+        // on either side of it go, and the line says why.
+        let mut capture = fixture(PAIR_BEFORE);
+        let moved = capture
+            .records
+            .iter_mut()
+            .filter(|r| r.member == "presentation_time")
+            .nth(3)
+            .unwrap();
+        moved.stamps[0].value_ns = moved.instrument_arrival_ns + 1;
+        let moved_report = report(&named(vec![capture])).unwrap();
+        let presented = line(&moved_report, "ext_image_copy.presentation_interval");
+        assert_eq!(presented.count, 5);
+        assert_eq!(presented.min_ns, 16_666_667);
+        let left = presented.left_out.as_ref().unwrap();
+        assert_eq!(left.count, 1);
+        assert_eq!(left.reason, OneClock::left_out(1));
+        let said = to_text(&moved_report);
+        assert!(said.contains("left out: 1 time(s) left out, since a time on CLOCK_MONOTONIC"));
+        // The other lines leave nothing out and say nothing of it.
+        assert!(
+            line(&moved_report, "ext_image_copy.ready_interval")
+                .left_out
+                .is_none()
+        );
+
+        // Every time but the first left out: No interval is left, and the
+        // figure is listed as not computed, with the rule.
+        let report = report(&named(vec![fixture(WALL_CLOCK)])).unwrap();
+        assert!(
+            !report
+                .durations
+                .iter()
+                .any(|l| l.name == "ext_image_copy.presentation_interval")
+        );
+        let refused = report
+            .refused
+            .iter()
+            .find(|r| r.name == "ext_image_copy.presentation_interval")
+            .unwrap();
+        assert!(
+            refused.reason.starts_with("5 time(s) left out"),
+            "{refused:?}"
+        );
+        assert!(refused.reason.contains(OneClock::NOT_AFTER_ARRIVAL));
+        // The ready events are the instrument's own and are all timed.
+        assert_eq!(line(&report, "ext_image_copy.ready_interval").count, 5);
+    }
+
     #[test]
     fn rates_are_derived_from_medians_and_called_estimates() {
         let report = report(&named(vec![fixture(SWAY)])).unwrap();
@@ -2035,6 +2200,113 @@ mod tests {
             );
             assert!(input.durations.iter().all(|l| l.name != refused));
         }
+    }
+
+    /// What the machine spent is given for each capture that holds the
+    /// counters, by itself and with its two records, and is no line among
+    /// the durations. A capture of a build before the counters has none,
+    /// and the report then says nothing of it.
+    #[test]
+    fn what_the_machine_spent_is_given_for_each_capture_that_holds_the_counters() {
+        const LOAD: &str = include_str!("../../tests/fixtures/captures/sway-load-cpu.json");
+        const KWIN: &str = include_str!("../../tests/fixtures/captures/kwin-witness-by-peer.json");
+        const LISTENER: &str =
+            include_str!("../../tests/fixtures/captures/kwin-witness-by-listener.json");
+        let with = report(&named(vec![fixture(LOAD)])).unwrap();
+        let [over] = &with.machine[..] else {
+            panic!(
+                "one capture, one reading of what was spent: {:?}",
+                with.machine
+            );
+        };
+        let process = over.spent.compositor_process.as_ref().unwrap();
+        assert_eq!((process.user_ticks, process.system_ticks), (310, 95));
+        assert_eq!(over.spent.machine.as_ref().unwrap().total_ticks, 480_000);
+        assert!(with.durations.iter().all(|l| !l.name.contains("machine")));
+        let said = to_text(&with);
+        assert!(
+            said.contains("The process at the Wayland socket (pid 1211, `sway`)"),
+            "{said}"
+        );
+        let document = serde_json::to_value(&with).unwrap();
+        assert_eq!(document["machine"][0]["from"]["record"], 0);
+        assert_eq!(
+            document["machine"][0]["compositor_process"]["user_ticks"],
+            310
+        );
+
+        // A build that found the compositor as the holder of its connection's
+        // server end names it, and the wrapper that made the socket beside it.
+        let kwin = report(&named(vec![fixture(KWIN)])).unwrap();
+        let said = to_text(&kwin);
+        assert!(
+            said.contains(
+                "The compositor's process, which holds the server end of the instrument's Wayland \
+                 connection (pid 1317, `kwin_wayland`): 28 ticks in user mode and 36 in system mode"
+            ),
+            "{said}"
+        );
+        assert!(
+            said.contains(
+                "The Wayland socket was made by another process, pid 1309 (`kwin_wayland_wr`)"
+            ),
+            "{said}"
+        );
+        let document = serde_json::to_value(&kwin).unwrap();
+        assert_eq!(
+            document["machine"][0]["compositor_found_by"],
+            "connection_peer"
+        );
+        assert_eq!(document["machine"][0]["socket_creator"]["pid"], 1309);
+        assert!(
+            serde_json::to_value(&with).unwrap()["machine"][0]
+                .get("socket_creator")
+                .is_none()
+        );
+
+        // Where unix_diag was not loaded, a build that looks up the holders of
+        // the listening socket names the compositor found that way and says
+        // why the first lookup took none.
+        let listener = report(&named(vec![fixture(LISTENER)])).unwrap();
+        let said = to_text(&listener);
+        assert!(
+            said.contains(
+                "The compositor's process, which holds the listening Wayland socket (pid 1311, \
+                 `kwin_wayland`), taken since no holder of the connection's server end was (the \
+                 kernel's unix_diag is not in /proc/modules nor in modules.builtin"
+            ),
+            "{said}"
+        );
+        assert!(
+            said.contains("23 ticks in user mode and 8 in system mode"),
+            "{said}"
+        );
+        assert!(
+            said.contains(
+                "The Wayland socket was made by another process, pid 1305 (`kwin_wayland_wr`)"
+            ),
+            "{said}"
+        );
+        let document = serde_json::to_value(&listener).unwrap();
+        assert_eq!(
+            document["machine"][0]["compositor_found_by"],
+            "listening_holder"
+        );
+        assert!(
+            document["machine"][0]
+                .get("why_not_listening_holder")
+                .is_none()
+        );
+
+        let without = report(&named(vec![fixture(SWAY)])).unwrap();
+        assert!(without.machine.is_empty());
+        assert!(!to_text(&without).contains("Processor time"));
+        assert!(
+            serde_json::to_value(&without)
+                .unwrap()
+                .get("machine")
+                .is_none()
+        );
     }
 
     #[test]

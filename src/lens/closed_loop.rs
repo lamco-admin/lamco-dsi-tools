@@ -35,7 +35,7 @@ use std::fmt::Write;
 
 use serde::Serialize;
 
-use super::injection;
+use super::{glass, injection};
 use crate::record::{Native, Record};
 use crate::timing::{ClockIdentity, Distribution, MeasuredDuration, OneClock, Stamp};
 
@@ -570,6 +570,10 @@ pub(crate) struct LoopReport {
     /// after the injection's capture had ended, and that were therefore
     /// paired with no step.
     pub events_after_injection: usize,
+    /// Pairs whose frame's presentation time `delivered_to_presented` left
+    /// out, since it cannot be on the clock the compositor named
+    /// (`timing::OneClock::NOT_AFTER_ARRIVAL`).
+    pub presented_left_out: usize,
 }
 
 impl LoopReport {
@@ -711,7 +715,7 @@ fn timed_pair(
     event: &Record,
     (witness, clock): (&[Record], &ClockIdentity),
     not_computed: &mut Vec<Refused>,
-) -> (Pair, [Option<MeasuredDuration>; 5]) {
+) -> (Pair, [Option<MeasuredDuration>; 5], bool) {
     let number = event.field("event").and_then(Native::as_u64).unwrap_or(0);
     let delivered = event.stamp("observed");
     let commit = answering_commit(witness, number)
@@ -722,8 +726,11 @@ fn timed_pair(
             .and_then(|commit| of_commit(witness, member, commit))
             .and_then(|record| record.stamp("observed"))
     };
-    // The compositor's own time for the frame is on the clock it named.
+    // The compositor's own time for the frame is on the clock it named, and
+    // is not used where it cannot be on it.
     let feedback = commit.and_then(|commit| of_commit(witness, "presented", commit));
+    let left_out = feedback.is_some_and(glass::presented_after_arrival);
+    let feedback = feedback.filter(|_| !left_out);
     let check = OneClock::check(
         feedback
             .and_then(|record| record.field("clock_id"))
@@ -776,7 +783,7 @@ fn timed_pair(
         delivered_to_presented_told_ns: length(3),
         delivered_to_presented_ns: length(4),
     };
-    (paired, measured)
+    (paired, measured, left_out)
 }
 
 /// The times the witness window had the keyboard focus, each from the
@@ -963,6 +970,7 @@ pub(crate) fn pair_within(
     let mut not_seen = Vec::new();
     let mut spans: [Vec<MeasuredDuration>; 5] = Default::default();
     let mut not_computed: Vec<Refused> = Vec::new();
+    let mut presented_left_out = 0usize;
     let mut steps = 0;
     let focus = focus_intervals(witness);
     let mut touch_points = TouchPoints::default();
@@ -995,7 +1003,7 @@ pub(crate) fn pair_within(
         };
         taken[index] = true;
         touch_points.learn(step, events[index]);
-        let (paired, measured) = timed_pair(
+        let (paired, measured, left_out) = timed_pair(
             step,
             seq,
             events[index],
@@ -1003,6 +1011,7 @@ pub(crate) fn pair_within(
             &mut not_computed,
         );
         pairs.push(paired);
+        presented_left_out += usize::from(left_out);
         for (series, one) in spans.iter_mut().zip(measured) {
             series.extend(one);
         }
@@ -1032,6 +1041,7 @@ pub(crate) fn pair_within(
         witness: witnessed(witness),
         injection_ended_ns,
         events_after_injection,
+        presented_left_out,
     }
 }
 
@@ -1275,6 +1285,15 @@ pub(crate) fn to_text(report: &LoopReport) -> String {
             Some(figures),
         );
     }
+    if report.presented_left_out > 0 {
+        let _ = writeln!(
+            out,
+            "\n{DELIVERED_TO_PRESENTED}: The answering frame's presentation time was not used \
+             for {} pair(s): {}.",
+            report.presented_left_out,
+            OneClock::left_out(report.presented_left_out)
+        );
+    }
     if !report.not_computed.is_empty() {
         out.push_str("\nNot computed:\n");
         for refused in &report.not_computed {
@@ -1502,6 +1521,28 @@ mod tests {
                     .contains("not taken for one clock")
             );
         }
+    }
+
+    #[test]
+    fn a_presentation_time_later_than_its_arrival_is_left_out_of_the_check_and_counted() {
+        let drive = vec![key_step(0, 30, true, 100 * MS)];
+        let mut witness = vec![key_event(0, 30, true, 104 * MS)];
+        witness.extend(answer(1, 0, 105 * MS));
+        for record in witness.iter_mut().filter(|r| r.member == "presented") {
+            // Read from the wall clock, and later than the record's arrival.
+            record.stamps[0].value_ns = 1_796_406_660_841_460_830;
+        }
+        let report = pair(&drive, &witness, &STAMPS_WITH_1);
+        assert_eq!(report.presented_left_out, 1);
+        assert!(report.delivered_to_presented.is_none());
+        assert_eq!(report.pairs[0].delivered_to_presented_ns, None);
+        // Not refused as two clocks: The time was not used at all.
+        assert_eq!(report.not_computed, Vec::new());
+        // The witness being told is the instrument's own stamp, and stays.
+        assert!(report.pairs[0].delivered_to_presented_told_ns.is_some());
+        let said = to_text(&report);
+        assert!(said.contains("was not used for 1 pair(s)"), "{said}");
+        assert!(said.contains(OneClock::NOT_AFTER_ARRIVAL), "{said}");
     }
 
     #[test]

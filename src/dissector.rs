@@ -17,7 +17,9 @@ use crate::cli::{CUT_GRACE, Interrupted, ReportedShortfall, WorkingTime};
 use crate::dissect::session::session_watch::{self, SessionWatch};
 use crate::environment;
 use crate::fault::{Fault, FaultKind};
+use crate::lens::machine_cost;
 use crate::record::Record;
+use crate::soak::{Compositor, MachineBetween};
 use crate::soak::{StreamPlan, StreamReport};
 use crate::timing::{self, ClockIdentity, MeasuredDuration, Stamp};
 
@@ -136,6 +138,14 @@ pub(crate) struct Observation {
     environment: Environment,
     outcomes: Vec<DissectorOutcome>,
     records: Vec<Record>,
+    /// The compositor's process, looked up at the first reading of the
+    /// machine's state and kept: One connection to the socket and one round
+    /// trip are all the instrument does there for it, so the readings that
+    /// follow add nothing to what the compositor has to answer.
+    compositor: Option<Compositor>,
+    /// The readings of the machine's state at the two ends of the run, kept
+    /// for the command of a long run, whose records are in its file.
+    machine_ends: Vec<Record>,
 }
 
 impl Observation {
@@ -148,6 +158,8 @@ impl Observation {
             environment: environment::fingerprint(),
             outcomes: Vec::new(),
             records: Vec::new(),
+            compositor: None,
+            machine_ends: Vec::new(),
         }
     }
 
@@ -304,12 +316,22 @@ impl Observation {
         ));
     }
 
-    /// Record the machine's state, which a long run does when it starts and
-    /// when it ends. It is the instrument's own reading and is listed like a
-    /// dissector, once, with both records counted under it.
+    /// The compositor's process, as the kernel's answers about a connection
+    /// of the instrument's own give it, or why there is none. Looked up once.
+    fn compositor(&mut self) -> Compositor {
+        self.compositor.get_or_insert_with(Compositor::find).clone()
+    }
+
+    /// Record the machine's state, which a command that records for a
+    /// window, a long run and a load do when they start and when they end.
+    /// It is the instrument's own reading and is listed like a dissector,
+    /// once, with every record counted under it.
     fn note_machine_state(&mut self, when: &str) {
         self.list_reading(crate::soak::MECHANISM, "machine", "host", 1);
-        self.records.push(crate::soak::machine_state_now(when));
+        let compositor = self.compositor();
+        let reading = crate::soak::machine_state_now(when, &compositor);
+        self.machine_ends.push(reading.clone());
+        self.records.push(reading);
     }
 
     /// Run one dissector as [`Self::run_within`] does, with the display
@@ -326,17 +348,43 @@ impl Observation {
         budget: &WorkingTime<'_>,
     ) -> Option<Result<(), Fault>> {
         let window = budget.window();
-        if !window.session_is_watched() {
-            return self.run_within(dissector, budget).await;
-        }
-        let mut watch = SessionWatch::begin().await;
+        let mut machine = window
+            .machine_every()
+            .map(|every| MachineBetween::every(every, self.compositor()));
+        let mut watch = if window.session_is_watched() {
+            Some(SessionWatch::begin().await)
+        } else {
+            None
+        };
+        // Neither reading is there in a window made for a test, and the
+        // dissector then runs as it does alone.
+        let follow_session = async {
+            match watch.as_mut() {
+                Some(watch) => watch.follow(window).await,
+                None => std::future::pending().await,
+            }
+        };
+        let follow_machine = async {
+            match machine.as_mut() {
+                Some(machine) => machine.follow(window).await,
+                None => std::future::pending().await,
+            }
+        };
         let ran = tokio::select! {
             ran = self.run_within(dissector, budget) => ran,
-            never = watch.follow(window) => match never {},
+            never = follow_session => match never {},
+            never = follow_machine => match never {},
         };
-        let seen = watch.end().await;
-        self.list_reading(session_watch::MECHANISM, "session", "dbus", seen.len());
-        self.records.extend(seen);
+        if let Some(watch) = watch {
+            let seen = watch.end().await;
+            self.list_reading(session_watch::MECHANISM, "session", "dbus", seen.len());
+            self.records.extend(seen);
+        }
+        if let Some(machine) = machine {
+            let read = machine.end();
+            self.list_reading(crate::soak::MECHANISM, "machine", "host", read.len());
+            self.records.extend(read);
+        }
         ran
     }
 
@@ -500,7 +548,16 @@ pub(crate) async fn capture_within(
     budget: &WorkingTime<'_>,
 ) -> Taken {
     let mut observation = Observation::begin(tool);
+    // A program's command line asks for the machine's state at both ends of
+    // every such capture; a window made for a test asks for none.
+    let machine_read = budget.window().machine_is_read();
+    if machine_read {
+        observation.note_machine_state("start");
+    }
     let ran = observation.run_watched(dissector, budget).await;
+    if machine_read {
+        observation.note_machine_state("end");
+    }
     let capture = observation.close();
     Taken {
         capture,
@@ -509,9 +566,9 @@ pub(crate) async fn capture_within(
 }
 
 /// As [`capture_within`], with the machine's state recorded before the
-/// dissector starts and after it has returned. This is what a command that
-/// loads the machine does, since its capture is read for what the machine
-/// was doing.
+/// dissector starts and after it has returned whatever the window asks for.
+/// This is what a command that loads the machine does, since its capture is
+/// read for what the machine was doing.
 pub(crate) async fn capture_with_machine_state(
     tool: &'static str,
     dissector: &mut dyn Dissector,
@@ -595,6 +652,7 @@ pub(crate) async fn stream_within(
     observation.note_machine_state("end");
     let fell_short = matches!(ran, Some(Err(_)));
     let shortfall = shortfall_of(ran, budget);
+    let machine_ends = std::mem::take(&mut observation.machine_ends);
     let mut capture = observation.close();
 
     let Some(spilled) = window.stream().end(&mut capture.records) else {
@@ -638,6 +696,14 @@ pub(crate) async fn stream_within(
         asked_ms: plan.asked.duration_ms,
         ran_ns: capture.window.elapsed_ns(),
         by_member: spilled.by_member.into_iter().collect(),
+        // The first record of the file is the reading at the start and its
+        // last the reading at the end, which is written also when the file
+        // had reached its cap. A file that could not be written to its end
+        // may not hold it, and then nothing is said that rests on it.
+        machine: (write_error.is_none() && records_written >= 2)
+            .then(|| machine_cost::over_window(&machine_ends))
+            .flatten()
+            .map(|spent| spent.at_records(0, (records_written - 1) as usize)),
         write_error,
     };
     Ok(Streamed {
@@ -853,6 +919,117 @@ mod tests {
             2
         );
         assert!(streamed.taken.verdict().is_ok());
+
+        // What the run's own report says was spent rests on the first and
+        // the last record of the file, which are the two readings.
+        let spent = streamed.report.machine.as_ref().unwrap();
+        assert_eq!((spent.from.record, spent.to.record), (0, 122));
+        assert_eq!(
+            (spent.from.when.as_str(), spent.to.when.as_str()),
+            ("start", "end")
+        );
+        for at in [0, 122] {
+            let reading = &read.records[at];
+            assert_eq!(
+                reading.instrument_arrival_ns,
+                if at == 0 {
+                    spent.from.arrival_ns
+                } else {
+                    spent.to.arrival_ns
+                }
+            );
+            assert!(reading.field("cpu_ticks").is_some());
+            assert!(reading.field("compositor_process").is_some());
+            assert!(
+                reading
+                    .field("clock_ticks_per_second")
+                    .and_then(crate::record::Native::as_u64)
+                    .is_some_and(|rate| rate > 0)
+            );
+        }
+        assert!(streamed.report.to_text().contains("[records 0, 122]"));
+    }
+
+    /// A window a program's command line made has the machine's state read
+    /// at both ends of a capture, around the dissector's records, and a
+    /// window made for a test has none, which the tests beside this one
+    /// rest on.
+    #[tokio::test]
+    async fn a_windowed_capture_holds_the_machines_state_at_both_ends_when_the_window_asks() {
+        let bounds = bounds(0);
+        bounds.window.read_machine(None);
+        let budget = bounds.working_time();
+        let taken = capture_within("dsisee", &mut windowed(&bounds, 40), &budget).await;
+        let members: Vec<&str> = taken
+            .capture
+            .records
+            .iter()
+            .map(|r| r.member.as_str())
+            .collect();
+        assert_eq!(
+            members,
+            [crate::soak::MEMBER, "fact", "fact", crate::soak::MEMBER]
+        );
+        let when = |at: usize| {
+            taken.capture.records[at]
+                .field("when")
+                .and_then(crate::record::Native::as_str)
+        };
+        assert_eq!((when(0), when(3)), (Some("start"), Some("end")));
+        assert_eq!(
+            taken
+                .capture
+                .dissector(crate::soak::MECHANISM.0)
+                .unwrap()
+                .record_count,
+            2
+        );
+        let spent = machine_cost::over_window(&taken.capture.records).unwrap();
+        assert_eq!((spent.from.record, spent.to.record), (0, 3));
+        assert!(spent.elapsed_ns >= 40_000_000);
+    }
+
+    /// With an interval, readings are taken between the two ends while the
+    /// dissector runs, each marked as one, and all are counted under the
+    /// one listing.
+    #[tokio::test]
+    async fn an_interval_adds_readings_of_the_machines_state_between_the_two_ends() {
+        let bounds = bounds(0);
+        bounds
+            .window
+            .read_machine(Some(std::time::Duration::from_millis(100)));
+        let budget = bounds.working_time();
+        let taken = capture_within("dsisee", &mut windowed(&bounds, 450), &budget).await;
+        let readings: Vec<&Record> = taken
+            .capture
+            .records
+            .iter()
+            .filter(|r| r.member == crate::soak::MEMBER)
+            .collect();
+        let between = readings
+            .iter()
+            .filter(|r| r.field("when").and_then(crate::record::Native::as_str) == Some("interval"))
+            .count();
+        assert!((2..=5).contains(&between), "{between}");
+        assert_eq!(readings.len(), between + 2);
+        assert_eq!(
+            taken
+                .capture
+                .dissector(crate::soak::MECHANISM.0)
+                .unwrap()
+                .record_count,
+            readings.len()
+        );
+        // In a capture written whole the readings between follow the
+        // dissector's records, and a reader takes them by arrival.
+        let spent = machine_cost::over_window(&taken.capture.records).unwrap();
+        assert_eq!(spent.readings, readings.len());
+        assert_eq!(
+            (spent.from.when.as_str(), spent.to.when.as_str()),
+            ("start", "end")
+        );
+        assert_eq!(spent.from.record, 0);
+        assert_eq!(spent.to.record, taken.capture.records.len() - 1);
     }
 
     #[tokio::test]

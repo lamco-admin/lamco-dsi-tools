@@ -20,7 +20,7 @@ notes say which targets it has. A tarball holds the four programs, `dsisee`, `ds
 | Target | Feature set | What it needs to run |
 |---|---|---|
 | `x86_64-unknown-linux-musl`, `aarch64-unknown-linux-musl` | `portable` | Nothing. The programs are statically linked and can be copied to any Linux machine of that architecture |
-| `x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu` | `full` | glibc 2.34 or later, and libpipewire-0.3 (`libpipewire-0.3-0` on Debian and Ubuntu, `pipewire-libs` on Fedora) |
+| `x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu` | `full` | glibc 2.34 or later, libpipewire-0.3 (`libpipewire-0.3-0` on Debian and Ubuntu, `pipewire-libs` on Fedora), and, since 0.5.0, libgbm (`libgbm1` on Debian and Ubuntu, `mesa-libgbm` on Fedora) |
 
 ```bash
 tar -xzf lamco-dsi-tools-<version>-<target>.tar.gz
@@ -37,8 +37,9 @@ The two differ in one thing. A static program cannot link libpipewire, so a `por
 not read a screen cast's stream, which is how the screen is captured on GNOME and KDE:
 `dsisee capture observe` opens the portal's session there and records each stream as not read, with
 the reason. Its two audio commands,
-`dsisee audio stream` and `dsido audio play`, end as not available. Everything else is in it. The
-`full` programs do both. On GNOME or KDE, take a `full` tarball where the machine has the two
+`dsisee audio stream` and `dsido audio play`, end as not available, and so does `--buffers dmabuf` of
+the two `capture` commands, which allocates through libgbm. Everything else is in it. The
+`full` programs do all of it. On GNOME or KDE, take a `full` tarball where the machine has the two
 libraries, and the `portable` one elsewhere.
 
 The `full` programs are built on Debian 12 against libpipewire 1.4.2, and `dsisee` and `dsido` are
@@ -69,9 +70,10 @@ cargo install lamco-dsi-tools --features portable
 That builds and installs `dsisee`, `dsido`, `dsitell` and `dsido-uinput` from source, and needs Rust 1.89
 or later. `--features portable` is every feature that links no system library; without it only the
 default feature is built, which leaves several commands out. `--features full` adds the PipeWire
-client, and then the build needs libpipewire's development files, `pkg-config` and libclang, as
-[Building](#building) says. The crate is published from this repository at each release's tag. The helper
-crate it depends on with the `pipewire` feature, `lamco-dmabuf-read`, is published beside it.
+client and the DMA-BUFs of `--buffers dmabuf`, and then the build needs libpipewire's and libgbm's
+development files, `pkg-config` and libclang, as [Building](#building) says. The crate is published from
+this repository at each release's tag. The helper crate it depends on with the `pipewire` feature,
+`lamco-dmabuf-read`, is published beside it.
 
 ### From source
 
@@ -81,7 +83,7 @@ Building needs Rust 1.89 or later and, for every feature set but `full`, nothing
 git clone https://github.com/lamco-admin/lamco-dsi-tools.git
 cd lamco-dsi-tools
 cargo build --release --features portable    # every command that links no system library
-cargo build --release --features full        # and the PipeWire client; needs libpipewire's development files
+cargo build --release --features full        # and the PipeWire client and libgbm; needs their development files
 ```
 
 The programs are written to `target/release/`. A plain `cargo build --release` builds the default
@@ -264,6 +266,50 @@ virtual machines with no GPU:
 Both desktops announced their libei devices at version 2 of `ei_device`, so neither run sent the `ready`
 request; see the list below.
 
+The `full` build of the development tree after 0.4.2, at the commits named, was run on 2026-12-04 (UTC)
+on two more desktops, virtual machines on virtio-gl, to try `--buffers dmabuf` and the processor times in
+`machine_state`. Each run of every row but the last was `capture probe --route ext-image-copy` for 5
+seconds with `--machine-every 1s`, once of the whole output and once with `--window dsisee-input-witness`
+beside a still witness window, once with `--buffers shm` and once with `--buffers dmabuf`; the last row
+says what it ran:
+
+| Desktop | What was run |
+|---|---|
+| cosmic-comp 1.0.0 (Pop!_OS, virtio-gl), at `f4e42b6` | Every DMA-BUF format was offered with the implicit modifier alone, so the buffer was allocated with no modifier (`allocated_with` `implicit`), in Abgr8888, the format the shared-memory route takes; the compositor took it. Whole output: 374 frames with shared memory and 5,420 with a DMA-BUF, none failed, every frame with full damage in both. Window alone: 2,210 and 498 frames, full damage. `presentation_time` on the compositor's monotonic clock. The process at the Wayland socket was `cosmic-comp`, whose processor time over each 5 second capture was 2.16 s (shared memory) and 1.57 s (DMA-BUF); steal 0.14 % |
+| cosmic-comp 1.0.0 (Pop!_OS, virtio-gl), at `2364197`, which declares a buffer damaged only for its first frame | A still screen. Whole output: 370 frames with shared memory, all with full damage, at 74.9 a second; 15,043 with a DMA-BUF, of which 15,042 came with no damage event. Window alone: 64,926 frames with shared memory and 7,596 with a DMA-BUF, all but 2 of each with no damage. Every frame with no damage carried a `presentation_time` read from the wall clock (`tv_sec` about 1.796e9), and every frame with damage one on the monotonic clock, 72 to 96 seconds since boot. Such times have been left out of every figure since, and raise `CAP-015` |
+| labwc 0.20.3, wlroots 0.20.2 (CachyOS), at `740ed34` | No format was offered both in shared memory (Xbgr8888) and as a DMA-BUF (XR24, AR24), so the DMA-BUF was made in Xrgb8888 and the record says its channels are in another order. libgbm chose the linear modifier among the linear and the implicit one, and the compositor took the buffer. On a still screen one frame came in 5 seconds with each kind of buffer, with full damage. The process at the Wayland socket was `labwc`, with 0 or 1 tick of processor time over 5 seconds |
+| labwc 0.20.3 (CachyOS), virtio-gpu with virgl, a 0.4.2 build of the development tree | `capture probe --route ext-image-copy --window dsido-screen-animate --read-markers` beside `dsido screen animate` at 30 frames a second. With `--buffers dmabuf` (Xrgb8888, 640 by 360, the linear modifier, 921,600 bytes) all 151 buffers were read through the helper crate's `mmap` and no marker was found in any; with `--buffers shm`, 121 of 121 were decoded. The reason first supposed, that virgl renders into the host's memory where a raw `mmap` of the guest's DMA-BUF does not see it, was not borne out by the run in the next row |
+| labwc 0.20.3 and cosmic-comp 1.0.0, virtio-gpu with virgl, the development tree at `63fc377`, the same day | The same pair of commands, with the DMA-BUF read through libgbm's own mapping (`read_path` `libgbm map (gbm_bo_map), read-only`, `map_stride` 2560). labwc: 121 buffers (Xrgb8888, the linear modifier), no marker found in any; with `--buffers shm`, 122 of 122 decoded. cosmic-comp: 8,174 buffers (Abgr8888, the implicit modifier, the same format as its shared-memory buffer), no marker found in any; with `--buffers shm`, 22,522 of 22,522 decoded. So the rows the instrument reads from a DMA-BUF on virgl hold no marker through either mapping, and since the format was the shared-memory buffer's on cosmic-comp, the order of the channels is not why. What they hold is not recorded, since no pixel is kept. `--no-dmabuf-map` read nothing, as meant |
+
+The same labwc machine on a virtio display with no 3D, the same day: An earlier build refused the DMA-BUF
+for want of a format offered both ways, which `740ed34` changed. With `740ed34`, libgbm allocated nothing:
+The kernel answered `Permission denied` on the render node, which a device with no 3D driver gives for
+the dumb buffer Mesa falls back to. The capture records it as `buffer_not_made` at the step `allocation`.
+`--buffers dmabuf` with `--route wlr-screencopy` was refused, as it is meant to be.
+
+A build of the development tree after 0.4.2 that recorded the processor times, from before the
+compositor's process was found through the instrument's own connection, was run on 2026-12-04 (UTC) on two
+more desktops. Each run was `dsisee input witness` for 10 seconds:
+
+| Desktop | What was run |
+|---|---|
+| GNOME Shell 51.1 (Fedora 45, a virtual machine) | `dsisee input witness --duration 10 --machine-every 2s`. The process the socket named was `gnome-shell`, the compositor itself, which spent 0.25 s of processor time over the run; steal was 0.59 % of the machine's time |
+| KDE Plasma 6.8 (KDE neon) | The process the socket named was `kwin_wayland_wrapper`, which made the socket and handed it to `kwin_wayland`. It spent 0 ticks of processor time over the run, while the compositor, `kwin_wayland`, was another process. This is what led to finding the process as the holder of the server end of the instrument's connection |
+
+The build at commit 076d8b6 of the development tree, which looks for the process that holds the server end
+of the instrument's own Wayland connection, was run on 2026-12-04 (UTC) on one desktop:
+
+| Desktop | What was run |
+|---|---|
+| KDE Plasma 6.8 (KDE neon, kernel 7.0.0-44-generic) | `dsisee input witness --duration 10 --machine-every 2s`. The kernel's `unix_diag` was not loaded, so the lookup stood down and the record said why, and the process taken was the one that made the socket, `kwin_wayland_wrapper` (pid 1305), with 0 ticks of processor time over the run, while the compositor, `kwin_wayland`, was its child. This is what led to the lookup of the holder of the listening socket |
+
+The build at commit e6030ed of the development tree was run on 2026-12-05 (UTC) on two more desktops:
+
+| Desktop | What was run |
+|---|---|
+| KDE Plasma 6.8 (KDE neon, kernel 7.0.0-44-generic) | `dsisee input witness --duration 10 --machine-every 2s`. The kernel's `unix_diag` was not loaded, so the holder of the connection's server end was not looked for, and the process was found as the holder of the listening socket: `/proc/net/unix` had one listening line bound to `wayland-1`, and two processes held it, `kwin_wayland_wrapper` (pid 1305) and its child `kwin_wayland` (pid 1315), so the child was taken (`found_by` `listening_holder`). `kwin_wayland` spent 6 ticks of processor time over 10 seconds, and the wrapper was named beside it as the socket's creator. Steal was 0 ticks |
+| cosmic-comp 1.0.0 (Pop!_OS, virtio-gpu with virgl) | `capture probe --route ext-image-copy --window dsido-screen-animate --read-markers` beside `dsido screen animate` at 30 frames a second. With `--buffers dmabuf` (Abgr8888, the implicit modifier, read through libgbm's mapping), 4,136 buffers: No marker in any, and `rows_held` said every one held only zero bytes, every row like the first. With `--buffers shm`, 21,398 of 21,398 decoded. So on virgl the rows the guest reads from such a DMA-BUF are blank: What the compositor wrote did not reach them |
+
 The builds for 64-bit ARM (aarch64) of release 0.4.0 were run on 2026-12-04 (UTC) on one desktop: GNOME
 Shell 48.7 on Debian 13, with PipeWire 1.4.2, on a fully emulated machine, so no time taken there says
 anything of a real one.
@@ -313,11 +359,25 @@ Not run anywhere:
 - The output order from `kde_output_order_v1`
 - `--memory-buffers` of the two `capture` commands, and `--modifiers` with `all` or with a list other
   than `linear`
-- The reading of a marker from a DMA-BUF of any graphics driver but the one in the table above, and
-  from a DMA-BUF whose modifier is not the linear one, which is never read as pixels
+- On the portal route, the reading of a marker from a DMA-BUF of any graphics driver but the one in the
+  table above, and from a DMA-BUF whose modifier is not the linear one, which that route never reads as
+  pixels
 - `--no-dmabuf-map`
+- Of `--buffers dmabuf`: A marker read through libgbm's own mapping on any driver but virgl, where it
+  was run and found none, the rows reading as all zero bytes (above); a mapping libgbm refused; the hash of a cursor's image through it (`--cursor`); `CAP-014`; the render node found through
+  a primary node's sibling; and any desktop but cosmic-comp 1.0.0 and labwc 0.20.3
 - `--cursor-mode metadata` on any desktop but KWin 6.8.2, the cursor lines of `dsitell timing` for a
   capture taken with it, and `CAP-013`
+- The kind of buffer in the records of wlr-screencopy, and the statement of it in `dsitell health`
+- The processor times in `machine_state` on any desktop but cosmic-comp 1.0.0, labwc 0.20.3, GNOME Shell
+  51.1 and KDE Plasma 6.8, and the lines of the soak report that rest on them
+- The search for the process that holds the server end of the instrument's Wayland connection
+  (`connection_peer`, and `found_by` `connection_peer`), on any desktop and on any kernel: The request to
+  the kernel's socket diagnostics has not been answered by a kernel, since `unix_diag` was loaded on none
+  of the machines it could be tried on, and the instrument does not load it. On the KDE run of the build
+  at 076d8b6 above it stood down for that reason
+- The lookup of the process that holds the listening Wayland socket (`listening_socket`, and `found_by`
+  `listening_holder`), on any desktop but KDE Plasma 6.8 (above)
 
 Not recorded either way. A run in the tables above may have used one of these, and the record of that
 run does not say so, so each is listed neither as run nor as not run:
@@ -390,8 +450,8 @@ or `[side effects]`.
 | `input routes` | Says which input routes this desktop advertises, in both directions, from four dissectors: The uinput node and the kernel's device list, the registry (the two wlroots virtual device managers), the portal (RemoteDesktop and InputCapture) and what of libei is installed. It prints the input part of the health summary of that capture. Sends and captures nothing. |
 | `input witness` | Opens one window and records every keyboard, pointer and touch event the compositor delivers to it, each with the event's own time and the instrument's arrival time, and the frame it commits in answer. The watching half of the closed loop. Injects nothing. `input` feature. With `--markers` the frame it commits in answer carries a screen marker that encodes the commit's number, which a capture taken with `--read-markers` reads back. With `--soak <duration>` it is a long run: See [Long runs and load](#long-runs-and-load). `--output <name>` makes the window fill the output of that name. |
 | `input capture` | Opens an InputCapture portal session and records what the portal reports: The version, the capabilities supported and granted, the zones, and its answer to a barrier on each edge of every zone. The session is not enabled, so nothing is captured. Shows a permission dialog. `eis` feature. |
-| `capture probe` | Picks the capture route, says which one it took and why, captures frames and summarizes the records: Request-to-ready time and the interval between ready events as distributions, gaps in that interval, and damage. The route is the Wayland capture protocol the compositor advertises, ext-image-copy-capture-v1 or wlr-screencopy. `--output` picks the output by name, and `--route` the route. Through the ScreenCast portal (`--route portal` or `--allow-dialogs`, which show a dialog) a build with the `pipewire` feature times the stream's buffers instead: The interval between them by arrival and by the producer's `pts`, gaps, damage, and the share of DMA-BUF and memory buffers. A build without the feature exits 1 there and says why, before any dialog. With `--read-markers` it reads each buffer's pixels, looks for a screen marker and records the counter it decoded, where it found it and a confidence, and never a pixel; a buffer whose memory it could not read is recorded as not read, with the reason. A DMA-BUF of the portal route that the PipeWire client library did not map is read through the helper crate, which maps it read-only and copies its rows between two `DMA_BUF_IOCTL_SYNC` calls, when the stream's format is fixed on the linear modifier; `--no-dmabuf-map` turns that off. `--memory-buffers` asks the portal route for buffers in shared memory. `--modifiers <auto|linear|all|LIST>` says which DRM format modifiers the portal route offers with its DMA-BUF formats: The default, `auto`, is the implicit and the linear one, as before; `all` reads the formats the stream's node lists first and offers back every modifier it lists; a list offers exactly those. The summary says what was offered, what the node lists, which modifier was chosen, and whether a second Format arrived when it was fixed. |
-| `capture observe` | Picks the route the same way, runs the capture and records every session and frame event and every request the instrument made, with the compositor's clock and the instrument's clock kept apart. Through the portal route (`--route portal`, or `--allow-dialogs` where no Wayland protocol is advertised) it opens a ScreenCast session, which shows the dialog in which a person chooses what is shared, and records each step with its length, what was asked for, and each stream the portal answered with. A build with the `pipewire` feature then reads the stream up to `--frames` buffers or `--duration`: The formats it offered, the formats the node enumerates, the format chosen, each change of state, and each buffer with both of its times, its data blocks and its metadata. A build without the feature records the stream as not read. `--source-types` and `--cursor-mode` choose what is asked for (default: A monitor, with the cursor embedded). With `--cursor-mode metadata` the cursor comes beside the frames, and what the buffers say of it is measured: How many carried a cursor block, how often the position and the image changed, and the interval between position updates; of the image a capture holds its size, hotspot, length and SHA-256, never the image. `--session remote-desktop` opens the one RemoteDesktop session with devices and sources that a remote desktop server opens, in the place of a ScreenCast session. With `virtual` among the source types the desktop is asked for a virtual monitor, and a second Wayland client watches the `wl_output` globals from before the session is created until after it is closed, so the capture holds whether an output appeared, how long after `Start` was answered, and whether it was gone once the session was closed. No restore token is used unless `--persist` and `--restore-token <file>` ask for one: The session then asks the portal to keep the permission, a token the file holds is sent, and the token `Start` answers with is written to the file, mode 0600. A capture holds a token's length and SHA-256 and never its text. With `--read-markers` it reads each buffer's pixels, looks for a screen marker and records the counter it decoded, where it found it and a confidence, and never a pixel; a buffer whose memory it could not read is recorded as not read, with the reason. On the portal route a linear DMA-BUF the client library did not map is read through the helper crate, and `--no-dmabuf-map` turns that off, as for `capture probe`. `--memory-buffers` asks the portal route for buffers in shared memory. `--modifiers <auto|linear|all|LIST>` says which DRM format modifiers the portal route offers with its DMA-BUF formats, as for `capture probe`; what was offered, each modifier the node lists and whether each Format had its modifier fixed are in the records. A modifier the instrument could not import is still a valid observation, since no buffer is mapped unless `--read-markers` asks for it. With `--soak <duration>`, on the two Wayland capture protocols, it is a long run written to `--out` as it goes: See [Long runs and load](#long-runs-and-load). Through ext-image-copy-capture, `--window [<app-id\|title\|identifier>]` captures a window in the place of an output (with no value, the window of `dsido screen animate`), after recording every toplevel the compositor lists with its title, app id and identifier, and `--cursor` also captures the cursor's own session over the source: Its position, hotspot, enter and leave events and the frames of its image, as a stream of its own. |
+| `capture probe` | Picks the capture route, says which one it took and why, captures frames and summarizes the records: Request-to-ready time and the interval between ready events as distributions, gaps in that interval, and damage. The route is the Wayland capture protocol the compositor advertises, ext-image-copy-capture-v1 or wlr-screencopy. `--output` picks the output by name, and `--route` the route. Through the ScreenCast portal (`--route portal` or `--allow-dialogs`, which show a dialog) a build with the `pipewire` feature times the stream's buffers instead: The interval between them by arrival and by the producer's `pts`, gaps, damage, and the share of DMA-BUF and memory buffers. A build without the feature exits 1 there and says why, before any dialog. With `--read-markers` it reads each buffer's pixels, looks for a screen marker and records the counter it decoded, where it found it and a confidence, and never a pixel, and of a buffer in which it decoded none, figures of what its rows held from which no image can be rebuilt; a buffer whose memory it could not read is recorded as not read, with the reason. A DMA-BUF of the portal route that the PipeWire client library did not map is read through the helper crate, which maps it read-only and copies its rows between two `DMA_BUF_IOCTL_SYNC` calls, when the stream's format is fixed on the linear modifier; `--no-dmabuf-map` turns that off. `--memory-buffers` asks the portal route for buffers in shared memory. `--modifiers <auto|linear|all|LIST>` says which DRM format modifiers the portal route offers with its DMA-BUF formats: The default, `auto`, is the implicit and the linear one, as before; `all` reads the formats the stream's node lists first and offers back every modifier it lists; a list offers exactly those. The summary says what was offered, what the node lists, which modifier was chosen, and whether a second Format arrived when it was fixed. `--buffers <shm\|dmabuf>` says what the instrument copies frames into on ext-image-copy-capture-v1, as for `capture observe`, and the summary's buffer line names the kind and, for a DMA-BUF, its modifier. |
+| `capture observe` | Picks the route the same way, runs the capture and records every session and frame event and every request the instrument made, with the compositor's clock and the instrument's clock kept apart. Through the portal route (`--route portal`, or `--allow-dialogs` where no Wayland protocol is advertised) it opens a ScreenCast session, which shows the dialog in which a person chooses what is shared, and records each step with its length, what was asked for, and each stream the portal answered with. A build with the `pipewire` feature then reads the stream up to `--frames` buffers or `--duration`: The formats it offered, the formats the node enumerates, the format chosen, each change of state, and each buffer with both of its times, its data blocks and its metadata. A build without the feature records the stream as not read. `--source-types` and `--cursor-mode` choose what is asked for (default: A monitor, with the cursor embedded). With `--cursor-mode metadata` the cursor comes beside the frames, and what the buffers say of it is measured: How many carried a cursor block, how often the position and the image changed, and the interval between position updates; of the image a capture holds its size, hotspot, length and SHA-256, never the image. `--session remote-desktop` opens the one RemoteDesktop session with devices and sources that a remote desktop server opens, in the place of a ScreenCast session. With `virtual` among the source types the desktop is asked for a virtual monitor, and a second Wayland client watches the `wl_output` globals from before the session is created until after it is closed, so the capture holds whether an output appeared, how long after `Start` was answered, and whether it was gone once the session was closed. No restore token is used unless `--persist` and `--restore-token <file>` ask for one: The session then asks the portal to keep the permission, a token the file holds is sent, and the token `Start` answers with is written to the file, mode 0600. A capture holds a token's length and SHA-256 and never its text. With `--read-markers` it reads each buffer's pixels, looks for a screen marker and records the counter it decoded, where it found it and a confidence, and never a pixel, and of a buffer in which it decoded none, figures of what its rows held from which no image can be rebuilt; a buffer whose memory it could not read is recorded as not read, with the reason. On the portal route a linear DMA-BUF the client library did not map is read through the helper crate, and `--no-dmabuf-map` turns that off, as for `capture probe`. `--memory-buffers` asks the portal route for buffers in shared memory. `--modifiers <auto|linear|all|LIST>` says which DRM format modifiers the portal route offers with its DMA-BUF formats, as for `capture probe`; what was offered, each modifier the node lists and whether each Format had its modifier fixed are in the records. A modifier the instrument could not import is still a valid observation, since no buffer is mapped unless `--read-markers` asks for it. With `--soak <duration>`, on the two Wayland capture protocols, it is a long run written to `--out` as it goes: See [Long runs and load](#long-runs-and-load). Through ext-image-copy-capture, `--window [<app-id\|title\|identifier>]` captures a window in the place of an output (with no value, the window of `dsido screen animate`), after recording every toplevel the compositor lists with its title, app id and identifier, and `--cursor` also captures the cursor's own session over the source: Its position, hotspot, enter and leave events and the frames of its image, as a stream of its own. `--buffers <shm\|dmabuf>` applies to ext-image-copy-capture-v1 only, and says what the instrument makes for the frames to be copied into: Shared memory by default, or with `dmabuf` a DMA-BUF. That is allocated through libgbm on the render node whose device number the session names (found by `stat` on the nodes under `/dev/dri`, and through sysfs from a primary node to the render node of the same device), in the format the shared-memory buffer would have when the session offers it as a DMA-BUF too, with every modifier the session offered for it, and handed over through `zwp_linux_dmabuf_v1`. The buffer's record names the device, the node, the format's DRM code, the modifier libgbm chose by its number, and each plane's offset and stride. A buffer that cannot be made (no render node, no format offered both ways, libgbm refused, the compositor refused) is a `buffer_not_made` record with the step and the fault, and the command ends as not available, refused or failed by the fault's kind: It never falls back to shared memory. With `--read-markers` such a DMA-BUF is read through libgbm's own read-only mapping (`gbm_bo_map`), whatever modifier libgbm chose, since the mapping gives linear rows of any buffer it made; each reading names that path and the stride the mapping gave, a mapping libgbm refused is recorded as not read with libgbm's words, and `--no-dmabuf-map` turns the reading off. The cursor's session takes the same kind, and its image is hashed through the same mapping. wlr-screencopy stays on shared memory, and the portal route's buffers are the producer's, so the option is refused on both. A build without the `dmabuf` feature takes the option and ends as not available when it is `dmabuf`. |
 | `clipboard routes` | Says which routes to the clipboard this desktop offers, from the registry (the two data-control managers), the portal (Clipboard and RemoteDesktop) and, with the `clipboard` feature, the two data-control dissectors, which record what the selections offer. It prints the clipboard part of the health summary of that capture. No dialog, no content read, nothing set. |
 | `clipboard observe` | Picks the clipboard route, says which and why, and records the selections through it: Each offer and its mime types, which offer is the selection and which the primary selection, and their changes for `--duration`. The offers and selections that were already there when it bound are marked `initial`, apart from the changes it watched. With `--read` it reads each selection's content as one mime type and records its length, its SHA-256 and when it was asked for, when its first byte came and when it ended. A read waits for the content on every route: The pipe the portal's `SelectionRead` hands out is waited on until it can be read, and one that never becomes readable within `--read-timeout` ends as `timed_out` and not as `failed`. The content is never stored unless `--keep-content` says how many bytes. The route is ext-data-control-v1 or wlr-data-control where the compositor advertises one, and the portal's Clipboard interface on a RemoteDesktop session where it advertises neither (`--route portal` or `--allow-dialogs`, which show a dialog; needs the `eis` feature too). Through the portal each `SelectionOwnerChanged` signal is recorded as sent, every option with its D-Bus signature, and its mime types are read from an array of strings or from a structure that holds one, which is how GNOME Shell 48.7 sends them; a selection is called cleared only when the signal names no mime type. `clipboard` feature. |
 | `output observe` | Records every output through each interface that describes it and prints them side by side, then the outputs part of the health summary: wl_output with xdg-output, wlr-output-management and KWin's kde_output_device_v2 (`outputs` feature), and in every build Mutter's `GetCurrentState` and KScreen's `getConfig` on the session bus, each answer raw, each only when its bus name has an owner. With `--duration` it goes on recording wl_output events, so that a change made meanwhile is in the capture. `--output <name>` describes only the output of that name; every output is recorded either way. Changes nothing. |
@@ -404,6 +464,12 @@ or `[side effects]`.
 Every one of these commands takes a capture. `--out <file>`, on any of them, also writes the capture to a
 file as JSON; `--json` prints the same document on standard output. The text a command prints without
 `--json` is a summary for a person and is not something `dsitell` can read.
+
+The capture is written whole when the command ends, which with `--duration` is after the time asked for.
+Until then the file `--out` names is not there, and a file a shell made for the output of `--json` is
+empty. Only a run with `--soak` writes its capture as it goes. `dsitell` says which of these is the case
+of a file it is given too early: That there is no such file, that it is empty, or that its JSON ends
+before the document does.
 
 `eis probe` and `eis observe` are compiled with the `eis` feature, `capture probe` and `capture observe`
 with the `capture` feature, and `clipboard observe` with the `clipboard` feature. A command that a build
@@ -768,7 +834,11 @@ later, where the changed pixels reach whatever captures the screen. Measuring th
 which frame they are, so a window of the toolkit draws a screen marker: A block of 9 by 9 black and white
 cells in its top left corner, 24 pixels a cell, that encodes the number of the frame in 16 bits with a
 CRC-8 over them (`dsido help screen animate` has the layout). A capture taken with `--read-markers` looks
-for it in each buffer and records the number it read, where, and how sure it is. It stores no pixel.
+for it in each buffer and records the number it read, where, and how sure it is. It stores no pixel. Of a
+buffer in which it decoded no marker it records what the rows held as figures from which no image can be
+rebuilt: How many pixels were zero, the one value every pixel had where they all had one, how many
+distinct values there were up to 256, the smallest and largest byte in each place of a pixel, and how many
+rows were the first row again. `dsitell glass` sums them in one line.
 
 Two measurements come of it. Both need every capture taken on one machine since one boot.
 
@@ -810,8 +880,18 @@ stream's format is fixed on the linear modifier (`0x0`), it is read through a he
 this repository, `crates/lamco-dmabuf-read`, that maps the buffer read-only, copies the rows asked for
 between a `DMA_BUF_IOCTL_SYNC` that starts a read and one that ends it, and unmaps. It is the one place
 here with `unsafe` code; the main package forbids it as before, and a test fails if the keyword appears
-anywhere else. The helper is in a build with the `pipewire` feature only. What it copies is searched for
-the marker and dropped, and a capture still holds no pixel.
+anywhere else. The helper is in a build with the `pipewire` feature only, and the screen cast's stream
+reader is its one caller. What it copies is searched for the marker and dropped, and a capture still
+holds no pixel.
+
+A DMA-BUF the instrument allocated itself with `--buffers dmabuf` on ext-image-copy-capture is read
+through libgbm's own read-only mapping (`gbm_bo_map`), whatever modifier libgbm chose: The mapping gives
+linear rows of any buffer libgbm made, copying back one that is tiled. On virtio-gpu with virgl no
+marker has been found through it on two desktops, while shared memory found every one (see the table of
+runs). The reading's `read_path` is `libgbm map (gbm_bo_map), read-only`
+and its `map_stride` the stride the mapping laid the rows out at. A mapping libgbm refused is recorded as
+not read, with libgbm's words and the path, and raises `CAP-012`. `--no-dmabuf-map` turns this off too.
+Until 2026-12-04 such a buffer was read through the helper, and only a linear one.
 
 Every other DMA-BUF is recorded as not read, with the reason: One of a format that names no modifier but
 the implicit one, whose layout is the driver's own (`DMA-BUF not mappable`, with the data flags it came
@@ -999,6 +1079,56 @@ dsitell health cast.jsonl inhibit.json                                          
 dsitell timing cast.jsonl --series portal_screencast.buffer_interval --exclude-locked
 ```
 
+#### The machine during a run
+
+A session measuring a compositor on 2026-12-04 had to record the compositor's processor time and the
+virtual machine's steal with other tools beside each capture, and the two could not be set against the
+capture's own window afterwards. They are now in the capture.
+
+Every command that records for a window, makes a long run or drives the machine writes a `machine_state`
+record when it starts and when it ends. Through release 0.4.2 only a run with `--soak` and `dsido load`
+did. Beside the load averages, the memory and the loads of this toolkit that were running, the record
+holds two sets of counters, in the kernel's clock ticks, with the tick rate beside them:
+
+- The first line of `/proc/stat`: The time all processors spent in each state, `steal` among them.
+- The processor time, in user and in system mode, of the compositor's process, from its
+  `/proc/<pid>/stat`, with its number, its name and when it started.
+
+The process is found once when the command starts, and never looked up by a name. The instrument opens a
+Wayland connection of its own, and once the compositor has answered on it, asks the kernel which socket is
+the other end of it (`NETLINK_SOCK_DIAG`) and which process holds that socket (`/proc/<pid>/fd`). That
+process is the compositor, also on a desktop whose socket is made by another process, as KWin's is by
+`kwin_wayland_wrapper`. The record also names the process that made the socket, which the kernel gives
+through `SO_PEERCRED`, and every process found holding the other end.
+
+The kernel answers that question through its `unix_diag` module, and loads it when it is asked and the
+module is not loaded. The instrument loads no module, so it asks only where `unix_diag` is already loaded
+or built in, which on a kernel that builds it as a module, as Debian's does, it often is not. Where it is
+not, where no process that holds the other end can be read, or where several do, the process is the one
+that holds the listening socket: `/proc/net/unix`, which any user may read and which loads nothing, gives
+the inode of the socket bound to the display's path, and `/proc/<pid>/fd` the processes that hold it. Where
+a wrapper that made the socket and a child of it both hold it, the child is taken. Where that finds no one
+process either, the record is of the process that made the socket, says so, and says why for each lookup. On a desktop whose socket a
+wrapper makes, the figure is then the wrapper's and not the compositor's. Where there is no Wayland socket,
+or a file cannot be read, the value is recorded as not read with the reason.
+
+`--machine-every 1s` adds a reading each second. The capture holds counters only. `dsitell timing`
+subtracts the first reading from the last and gives what the process and the machine spent between
+them, with the two records it rests on, and so does the report a run with `--soak` prints:
+
+```
+dsisee capture observe --duration 20 --out capture.json
+dsitell timing capture.json
+  ...
+  The process at the Wayland socket (pid 1423, `cosmic-comp`): 1290 ticks in user mode and 310 in
+  system mode at 100 ticks a second: 16.000 s of processor time, 0.800 of one processor over that
+  time  [records 0, 4521]
+  All processors: 12 of 16003 ticks were steal (0.07%); ...  [records 0, 4521]
+```
+
+It is a reading and no verdict: No threshold is applied and no finding is raised. The readings at an
+interval are in the capture for a reader to subtract; `dsitell` gives the whole window.
+
 ### The audio loop
 
 Timing a sound from playing to hearing takes a stream at each end, and both need a build with the
@@ -1064,7 +1194,7 @@ at a terminal, the command says so and exits 2.
 | `glass <animation> <capture>`, `glass <injection> <witness> <capture>` | Input to pixels: Pairs each frame a window committed with a screen marker with the captured buffer that shows it. With an animation, the time from a commit to its buffer, and the frames the capture route dropped or showed twice. With an injection and a witness taken with `--markers`, each step's path from being requested, to delivered, to committed, to the captured buffer, each figure with its clock named. Exits 1 when a frame that was presented was not captured. |
 | `clipboard <set> <watch>` | The clipboard's closed loop: Pairs the content `dsido clipboard set` offered with what `dsisee clipboard observe --read` read, by length and SHA-256, and gives the time from the selection being asked for to the watcher being told of it, from there to the content having arrived whole, and the round trip. A selection the watcher found already there when it bound (`initial`) was not seen being set, so the two figures that start at the set are left out for it, with the reason, and the figures of the read stand: Start the watcher before the set to get them. Refuses two captures that do not name one machine and one boot. Exit code 1 when the content did not come back. |
 | `audio <play> <stream>` | The audio loop: Pairs each marker `dsido audio play` played with the marker `dsisee audio stream` heard, and gives the time from playing to hearing as a distribution over the markers of the run, with its uncertainty, apart from the delay each stream reported for itself. Refuses two captures that do not name one machine and one boot. Exit code 1 when a marker was not heard. |
-| `timing [<capture>...]` | Every duration the capture supports, in one form: Name, count, minimum, median, 95th and 99th percentile, maximum, jitter, the clock, and whether it is measured or estimated. |
+| `timing [<capture>...]` | Every duration the capture supports, in one form: Name, count, minimum, median, 95th and 99th percentile, maximum, jitter, the clock, and whether it is measured or estimated. For each capture whose `machine_state` records hold processor times, also what the compositor's process and the machine spent from the first reading to the last, in clock ticks, with the two records it rests on, and how the process was found. Where it holds the server end of the instrument's connection and another process made the socket, that process is named too. |
 | `compare <baseline> <candidate>` | What differs between two captures: The environment and versions, how each dissector fared, what the Wayland registry and the portal advertise, the portal's capabilities, the state of each function and route, the findings gained and lost, and every timing figure side by side. `--fail-on <class>` makes a regression of that class exit 1, and `--junit <file>` writes one test case per class. |
 | `matrix <capture>...` | Several captures side by side, one column each: Functions and routes with their states, the findings raised, and each timing figure's median. Text, `--markdown` or `--json`. |
 | `replay [<capture>...]` | Reads a capture again with this build's lenses, says which build wrote it and which reads it, names the mechanisms this build has no lens for, and sets a reading stored in the file against this build's. `--out <file>` writes the capture with the new reading beside its records. |
@@ -1386,6 +1516,9 @@ changes the machine.
   A command that the limit, Ctrl-C or a termination signal ends while it records writes the capture of what
   it had, with the dissector marked `cut_short_by`, and exits 2, 130 or 143.
 - `--junit <file>`: Writes a JUnit XML file with one test case, which fails when the command fails.
+- `--machine-every <duration>`: While a command records for a window, also reads the machine's state at
+  this interval (as `1s` or `500ms`; 100 ms at least). The readings at the start and at the end are taken
+  without it. See "The machine during a run".
 
 `dsisee` also takes `--out <file>`, which writes the command's capture to a file.
 
@@ -1467,17 +1600,18 @@ runs the helper's own tests, which need no system library.
 | `clipboard` | no | `dsisee clipboard observe`, `dsido clipboard set`, and the data-control dissectors of `observe` and `clipboard routes`. The portal route also needs `eis` | `wayland-protocols`, `wayland-protocols-wlr` |
 | `outputs` | no | `dsido output set`, and the wl_output, wlr-output-management and kde_output_device_v2 dissectors of `dsisee output observe` and `observe` | `wayland-protocols`, `wayland-protocols-wlr`, `wayland-protocols-plasma`, `wayland-scanner` and `bitflags` (the last two generate and carry the types of the two definitions under `protocols/`, KWin's output devices and its output management, and both were in the tree already) |
 | `pipewire` | no | The PipeWire client: It reads a screen cast's stream, for `capture observe`, `capture probe` and `observe` on GNOME and KDE, and it is what `dsisee audio stream` listens with and `dsido audio play` plays with. It turns on `capture` | `pipewire` (which links the system's libpipewire-0.3), and `lamco-dmabuf-read`, the helper crate of this repository, whose one dependency is `rustix` with its `mm` and `fs` features |
+| `dmabuf` | no | `--buffers dmabuf` of `capture probe` and `capture observe`: DMA-BUF client buffers on ext-image-copy-capture-v1, allocated through libgbm and handed over through `zwp_linux_dmabuf_v1`. It turns on `capture`. Without it the option is there and `dmabuf` ends as not available | `gbm` 0.18 without its default features (which links the system's libgbm, through `gbm-sys` and its stored bindings, and brings `drm-fourcc`). A buffer is read for `--read-markers` through libgbm's own mapping, so the helper crate is not brought in |
 | `portable` | no | Every feature that needs no system library: `eis`, `capture`, `input`, `kernel`, `clipboard` and `outputs`. The set for a static build that can be copied to any machine | |
-| `full` | no | Everything: `portable` and `pipewire` | |
+| `full` | no | Everything: `portable`, `pipewire` and `dmabuf` | |
 
 ```bash
 cargo build --release --features portable        # everything that links no system library
-cargo build --release --features full            # and the PipeWire streams; needs libpipewire
+cargo build --release --features full            # and the PipeWire streams and libgbm; needs both
 cargo build --release --no-default-features      # no libei connection, no capture protocol
 ```
 
-`portable` is everything that still builds as a static program, and `full` adds the one feature that
-cannot, `pipewire`. A `portable` build opens the screen cast session and records each stream as not read,
+`portable` is everything that still builds as a static program, and `full` adds the two features that
+cannot, `pipewire` and `dmabuf`. A `portable` build opens the screen cast session and records each stream as not read,
 with the reason, which names the feature. Its `dsisee audio stream` and `dsido audio play` take their
 arguments and end as not available, with exit code 1 and a message that names the feature. These two are
 the commands that are in a build whose feature is off; every other command of a feature that is off is
@@ -1488,8 +1622,8 @@ With no feature `dsisee` still has the portal, PipeWire, compositor, protocol, s
 commands, and `dsido` has `audio play` alone, which ends as not available there. `dsitell` is the same in
 every build: It reads a capture taken by any build, whatever features its own was compiled with.
 
-No feature but `pipewire` links a system library, so every combination without it builds as a static
-program, for example `cargo build --release --features portable --target x86_64-unknown-linux-musl`.
+No feature but `pipewire` and `dmabuf` links a system library, so every combination without them builds
+as a static program, for example `cargo build --release --features portable --target x86_64-unknown-linux-musl`.
 
 The `pipewire` feature is different. It links libpipewire-0.3, which is a shared library, so a build with
 it is dynamically linked and runs only where that library is installed. Building it needs the library's
@@ -1503,6 +1637,11 @@ been found either.
 PipeWire 1.6.12 is the current upstream release and has not been tried. The tables of SPA identifiers in
 `src/dissect/capture/spa_pod.rs` were checked against the headers of PipeWire 1.4.2, and a test in the
 `pipewire` build compares the parameters the client sends with what libspa reads them as.
+
+The `dmabuf` feature links libgbm, a shared library of Mesa, so a build with it runs only where libgbm is
+installed. Building it needs libgbm's development files (`libgbm-dev` on Debian); the `gbm-sys` bindings
+are stored in the crate, so it needs no libclang of its own. It has been built and its tests run against
+libgbm of Mesa 25.0.7 (Debian 13). Debian has `rust-gbm` 0.18.0.
 
 ## What it calls and connects to
 
@@ -1534,7 +1673,9 @@ an output configuration, through wlr-output-management or KWin's kde_output_mana
 The portal route of the capture commands, asked for a virtual monitor, opens a second Wayland connection
 that binds each `wl_output` and listens. A command that records for a window opens one more, which binds
 `zwlr_output_power_manager_v1` where it is advertised, asks for each output's power object and listens;
-it never sets an output's power. In a build with the `pipewire` feature it is also a PipeWire client: Of the
+it never sets an output's power. With `--buffers dmabuf` the capture commands bind `zwp_linux_dmabuf_v1`
+on their Wayland connection, read `/dev/dri` (the device number of each node) and `/sys/dev/char` (which
+device a node belongs to), open one render node read and write, and allocate on it through libgbm. In a build with the `pipewire` feature it is also a PipeWire client: Of the
 connection the ScreenCast portal hands out, on which it reads a screen cast's stream, and of the session's
 own PipeWire daemon, on which `dsisee audio stream` makes a capture stream on a sink's monitor and `dsido
 audio play` a playback stream. It no longer runs `wayland-info`. These are `dsisee` and `dsido`
@@ -1578,11 +1719,16 @@ src/
                     token and the file it is kept in), machine (three files of /proc, and the
                     notes a running load and a held inhibitor leave), logind (the instrument's
                     own session, its signals, and an inhibitor lock), screen_saver (the session
-                    bus name a desktop's idle handling is asked through). Each reports a fault as not available, refused,
-                    failed or timed out
+                    bus name a desktop's idle handling is asked through), render_node (the
+                    node of the device number a capture session names), gbm_buffer (a DMA-BUF
+                    allocated through libgbm, and read back through libgbm's own mapping),
+                    dmabuf_rows (the one caller of the helper crate, for the screen cast's stream).
+                    Each reports a fault as not available, refused, failed or timed out
   dissect/          one module per protocol, grouped by function:
                     capture/ (ext_image_copy, pipewire_graph, pipewire_profiler; marker_read, what
                     a capture route reads of a buffer's pixels and all it keeps of them;
+                    buffer_kind and dmabuf_buffer, the kind of buffer a frame is copied into and
+                    the pure half of a DMA-BUF the instrument makes;
                     output_watch, the wl_output globals that come and go beside a session that
                     asked for a virtual monitor)
                     input/ (eis, libei_install, kernel_input, input_capture, routes; witness, the

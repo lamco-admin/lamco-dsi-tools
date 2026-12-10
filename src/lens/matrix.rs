@@ -558,6 +558,24 @@ mod tests {
             .collect()
     }
 
+    #[test]
+    fn frames_of_two_kinds_of_buffer_are_two_rows() {
+        const SHM: &str = include_str!("../../tests/fixtures/captures/cosmic-window-capture.json");
+        const DMABUF: &str =
+            include_str!("../../tests/fixtures/captures/cosmic-capture-dmabuf.json");
+        let both = matrix(&named(&[("shm.json", SHM), ("dmabuf.json", DMABUF)]), false);
+        let row = |name: &str| {
+            both.timing
+                .iter()
+                .find(|row| row.name == name)
+                .unwrap_or_else(|| panic!("no row {name}"))
+        };
+        let shm = row("ext_image_copy.request_to_ready");
+        assert!(shm.cells[0].is_some() && shm.cells[1].is_none());
+        let dmabuf = row("ext_image_copy.dmabuf.request_to_ready");
+        assert!(dmabuf.cells[0].is_none() && dmabuf.cells[1].is_some());
+    }
+
     fn three() -> Matrix {
         matrix(
             &named(&[

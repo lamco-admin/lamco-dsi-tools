@@ -388,9 +388,13 @@ fn inode_and_size(descriptor: BorrowedFd<'_>) -> Result<(u64, u64), Refused> {
 /// Examine the descriptor a buffer's data block names, and lend it to
 /// `read` for as long as `read` runs.
 ///
-/// `holder` is the borrow of that buffer, or of the data block, that the
-/// caller has for the length of the stream's `process` callback, and
-/// `reported` is read from that data block and nowhere else.
+/// `holder` is what keeps the descriptor open while this runs, and
+/// `reported` is read from what the holder describes and nowhere else. The
+/// crate has two kinds of caller: A `PipeWire` stream's reader, whose holder is
+/// the borrow of the dequeued buffer, or of its data block, that it has for
+/// the length of the stream's `process` callback; and a caller that made the
+/// DMA-BUF itself, whose holder is the owned descriptor it lends, which it
+/// keeps open for longer than the call.
 ///
 /// # The contract
 ///
@@ -425,15 +429,21 @@ where
         .ok_or(Refused::NoDescriptor { raw: reported.raw })?;
     // SAFETY: `borrow_raw` needs the descriptor to stay open for the
     // lifetime it is given, and to be no `-1`. The number is not negative.
-    // It is the descriptor of a buffer of a `PipeWire` stream, read from the
-    // buffer the caller holds dequeued: The client library owns that
-    // descriptor and closes it only when it removes the buffer from the
-    // stream, which it does on the loop's thread, the thread the `process`
-    // callback runs on. So for as long as the caller's borrow of the buffer
-    // lasts, which is inside that callback, nothing closes the descriptor.
     // The borrow made here does not outlive this function: It is held by a
     // `Lent` that is dropped before the function returns and that the
-    // closure sees only by a reference of a lifetime it cannot name.
+    // closure sees only by a reference of a lifetime it cannot name. So the
+    // descriptor has to stay open only for this call, which each kind of
+    // caller ensures through `holder`, borrowed for the whole call:
+    // - A buffer of a `PipeWire` stream, read from the buffer the caller holds
+    //   dequeued: The client library owns that descriptor and closes it only
+    //   when it removes the buffer from the stream, which it does on the
+    //   loop's thread, the thread the `process` callback runs on. So for as
+    //   long as the caller's borrow of the buffer lasts, which is inside that
+    //   callback, nothing closes the descriptor.
+    // - A DMA-BUF the caller allocated: `holder` is the `OwnedFd` whose
+    //   number `reported` carries. A descriptor an `OwnedFd` holds is closed
+    //   only when the `OwnedFd` is dropped, which the shared borrow of it
+    //   prevents until this function has returned.
     let descriptor = unsafe { BorrowedFd::borrow_raw(number) };
     let (inode, buffer_size) = dma_buf_named(descriptor)?;
     if reported.max_size > buffer_size {

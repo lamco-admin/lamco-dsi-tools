@@ -380,6 +380,12 @@
       "payload": {
         "map": [
           [
+            "buffer_kind",
+            {
+              "str": "shm"
+            }
+          ],
+          [
             "width",
             {
               "u32": 2560
@@ -401,6 +407,12 @@
             "format",
             {
               "str": "Xrgb8888"
+            }
+          ],
+          [
+            "size",
+            {
+              "u64": 14745600
             }
           ]
         ]
@@ -433,7 +445,14 @@
         "phase": "updated"
       },
       "payload": {
-        "map": []
+        "map": [
+          [
+            "buffer_kind",
+            {
+              "str": "shm"
+            }
+          ]
+        ]
       }
     },
     {
@@ -826,7 +845,14 @@
         "phase": "updated"
       },
       "payload": {
-        "map": []
+        "map": [
+          [
+            "buffer_kind",
+            {
+              "str": "shm"
+            }
+          ]
+        ]
       }
     },
     {
@@ -1270,7 +1296,14 @@
         "phase": "updated"
       },
       "payload": {
-        "map": []
+        "map": [
+          [
+            "buffer_kind",
+            {
+              "str": "shm"
+            }
+          ]
+        ]
       }
     },
     {
@@ -1714,7 +1747,14 @@
         "phase": "updated"
       },
       "payload": {
-        "map": []
+        "map": [
+          [
+            "buffer_kind",
+            {
+              "str": "shm"
+            }
+          ]
+        ]
       }
     },
     {
@@ -2158,7 +2198,14 @@
         "phase": "updated"
       },
       "payload": {
-        "map": []
+        "map": [
+          [
+            "buffer_kind",
+            {
+              "str": "shm"
+            }
+          ]
+        ]
       }
     },
     {

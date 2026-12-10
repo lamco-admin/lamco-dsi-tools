@@ -1089,7 +1089,7 @@ static COMMANDS: &[CommandDoc] = &[
                 deadline_to_commit, animation.commit_interval and animation.\
                 presented_interval. The window closes when the duration ends or when it is \
                 closed; when the global --timeout, Ctrl-C or a termination signal ends the \
-                command first, the capture of what was recorded until then is still written. With --soak the run lasts as long as --soak says and its capture is written to --out as a stream (one line of JSON for the header, one for each record as it is handed over, and one that closes it; docs/reference/capture-format.md), so that the command holds the records of one frame and a 64 KiB buffer in front of the file that is flushed after every hand-over. A run that is killed leaves the file without its closing line, which every reader accepts and says. The machine's state is recorded at the start and at the end as machine_state: The processors, load averages and memory /proc lists, and each `dsido load` that was running. The run ends itself when the file reaches --soak-cap, with the closing line written, cut_short_by size_cap and exit code 1. In place of the command's summary it prints how the run ended and how many records of each member were written, since the records are in the file and not in memory; `dsitell timing <file> --series <figure>` and `dsitell health <file>` read it. With --output the window is made fullscreen on the output of that name: A client cannot place a window any other way, since an output is named only in the request for fullscreen. The outputs' names are read with one round trip before the window is mapped, the placement is recorded as placed_on_output with the output's name and global, and window_requested holds the name asked for. With --inhibit-idle the command first takes the idle inhibitors `dsido session inhibit` takes, logind's Inhibit for idle in block mode and org.freedesktop.ScreenSaver.Inhibit where a service of the session owns that name and its object declares the call, and gives them back when the window has closed, also when a signal or the time limit ended it; `dsido help session inhibit` says what each is and is not known to hold off. The records of it (inhibitor, inhibitor_names, inhibitor_announced, inhibitor_released) are in this capture under the animation's mechanism, in front of and behind the window's own, and a capture taken meanwhile lists the inhibitor in its display_session record. An inhibitor that could not be taken ends nothing: The animation runs, and the records say what each service answered. While the command runs the display session is followed, as for every command that records for a window (session-state records: display_session at the start and at the end, with how the session was found, and instrument_session where the command's own session is another, session_changed for each PropertiesChanged of the session, session_signal for Lock and Unlock, and the outputs' power where the compositor advertises wlr-output-power-management), so the capture says whether the session locked all the same.",
+                command first, the capture of what was recorded until then is still written. With --soak the run lasts as long as --soak says and its capture is written to --out as a stream (one line of JSON for the header, one for each record as it is handed over, and one that closes it; docs/reference/capture-format.md), so that the command holds the records of one frame and a 64 KiB buffer in front of the file that is flushed after every hand-over. A run that is killed leaves the file without its closing line, which every reader accepts and says. The machine's state is recorded at the start and at the end as machine_state, as it is by every command that records for a window (`dsido --help` says what it holds). The run ends itself when the file reaches --soak-cap, with the closing line written, cut_short_by size_cap and exit code 1. In place of the command's summary it prints how the run ended and how many records of each member were written, since the records are in the file and not in memory; `dsitell timing <file> --series <figure>` and `dsitell health <file>` read it. With --output the window is made fullscreen on the output of that name: A client cannot place a window any other way, since an output is named only in the request for fullscreen. The outputs' names are read with one round trip before the window is mapped, the placement is recorded as placed_on_output with the output's name and global, and window_requested holds the name asked for. With --inhibit-idle the command first takes the idle inhibitors `dsido session inhibit` takes, logind's Inhibit for idle in block mode and org.freedesktop.ScreenSaver.Inhibit where a service of the session owns that name and its object declares the call, and gives them back when the window has closed, also when a signal or the time limit ended it; `dsido help session inhibit` says what each is and is not known to hold off. The records of it (inhibitor, inhibitor_names, inhibitor_announced, inhibitor_released) are in this capture under the animation's mechanism, in front of and behind the window's own, and a capture taken meanwhile lists the inhibitor in its display_session record. An inhibitor that could not be taken ends nothing: The animation runs, and the records say what each service answered. While the command runs the display session is followed, as for every command that records for a window (session-state records: display_session at the start and at the end, with how the session was found, and instrument_session where the command's own session is another, session_changed for each PropertiesChanged of the session, session_signal for Lock and Unlock, and the outputs' power where the compositor advertises wlr-output-power-management), so the capture says whether the session locked all the same.",
         layer: None,
         maturity: None,
     },
@@ -1139,8 +1139,8 @@ static COMMANDS: &[CommandDoc] = &[
                 threads got done and compare two runs of one build on one machine; they are no \
                 unit of work. While the load runs, a note of it (its kind, workers, process and \
                 start) is kept as a file under XDG_RUNTIME_DIR/lamco-dsi-tools and removed at \
-                the end; a run with --soak taken meanwhile lists the notes whose process is \
-                still there in its own machine_state records, which is how a capture states \
+                the end; a capture taken meanwhile by a command that records for a window lists \
+                the notes whose process is still there in its own machine_state records, which is how a capture states \
                 the load it was taken under, and `dsitell compare` sets the two beside each \
                 other. Without XDG_RUNTIME_DIR the load still runs, and load_announced says \
                 that no note was written. Ctrl-C, a termination signal and the time limit end \
@@ -1424,6 +1424,7 @@ fn after_help() -> String {
     out.push_str("  [side effects]  the command changes the machine's state\n\n");
 
     out.push_str(cli::SESSION_WATCH_HELP);
+    out.push_str(cli::MACHINE_STATE_HELP);
     out.push_str(cli::TIME_LIMITS_HELP);
     out.push_str(cli::EXIT_CODES_HELP);
 
@@ -1468,6 +1469,7 @@ fn full_help() -> String {
          protocol). Each command writes a capture of what it sent.\n",
     );
     out.push_str(cli::SESSION_WATCH_LINE);
+    out.push_str(cli::MACHINE_STATE_LINE);
     out.push_str("[dialog] marks a command that needs a person to approve a permission dialog.\n");
     out.push_str("[privileged] marks a command that needs more rights than the user has.\n");
     out.push_str(cli::EXIT_CODES_LINE);
@@ -1485,6 +1487,9 @@ pub async fn run_cli() {
     // machine has the display session followed meanwhile, so that its
     // capture says when the session was locked or idle.
     bounds.window.watch_session();
+    // The same commands record the machine's state at both ends, so that a
+    // capture holds what the machine and the compositor spent meanwhile.
+    bounds.window.read_machine(cli.flags.machine_every);
     let command = Box::pin(dispatch(&cli, &bounds));
     // Every driving command writes a capture of what it did, also when the
     // limit runs out or a signal arrives, so each holds itself to the limit.

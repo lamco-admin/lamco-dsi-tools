@@ -287,6 +287,43 @@ impl OneClock {
             id = self.clock_id
         )
     }
+
+    /// The rule a time said to be on `CLOCK_MONOTONIC` is held to before
+    /// any figure uses it, in the words every output that applies it uses.
+    ///
+    /// The check above is of names: Which clock a peer said its times are
+    /// on. This rule is of each time. A peer on the same machine sends a time
+    /// and the instrument stamps the record that carried it when it arrives,
+    /// from `CLOCK_MONOTONIC`, so a time on that clock is never later than
+    /// that stamp. A time that is later was read from another clock, whatever
+    /// the peer or its protocol named (one sent from the wall clock is about
+    /// 1.8e9 seconds, against a stamp of seconds since boot). The rule can
+    /// only refuse: A time that passes is not thereby shown to be on the
+    /// clock.
+    pub(crate) const NOT_AFTER_ARRIVAL: &'static str = "a time on CLOCK_MONOTONIC cannot be later \
+         than the instrument's arrival stamp of the record that carried it, which is read from \
+         CLOCK_MONOTONIC of the same machine after the time was sent";
+
+    /// Whether a clock named by its id is the one [`Self::NOT_AFTER_ARRIVAL`]
+    /// speaks of: The instrument's own, `CLOCK_MONOTONIC`, compared by id.
+    pub(crate) fn names_monotonic(named: Option<u64>) -> bool {
+        named == Some(u64::from(instrument_clock_id()))
+    }
+
+    /// Whether a time said to be on `CLOCK_MONOTONIC` can be on it, by
+    /// [`Self::NOT_AFTER_ARRIVAL`]: Not when it is later than the arrival of
+    /// the record that carried it.
+    pub(crate) fn could_be_monotonic(time_ns: u64, arrival_ns: u64) -> bool {
+        time_ns <= arrival_ns
+    }
+
+    /// What an output says of the times it left out by the rule.
+    pub(crate) fn left_out(count: usize) -> String {
+        format!(
+            "{count} time(s) left out, since {}",
+            Self::NOT_AFTER_ARRIVAL
+        )
+    }
 }
 
 /// A duration, kept as the two stamps it was measured between.
@@ -583,6 +620,27 @@ mod tests {
         assert!(
             refused(Some(1), &unnamed, Some(&unnamed.clone())).contains("one machine and one boot")
         );
+    }
+
+    #[test]
+    fn a_time_on_the_monotonic_clock_is_never_later_than_its_arrival() {
+        // A time sent before the record arrived, and one sent in the same
+        // nanosecond, can be on the clock.
+        assert!(OneClock::could_be_monotonic(72_851_843_000, 72_877_848_414));
+        assert!(OneClock::could_be_monotonic(5, 5));
+        // cosmic-comp 1.0.0 of 2026-12-04: A frame with no damage carried
+        // the wall clock, against an arrival of seconds since boot.
+        assert!(!OneClock::could_be_monotonic(
+            1_796_406_661_841_460_830,
+            90_254_724_569
+        ));
+        assert!(OneClock::names_monotonic(Some(1)));
+        for other in [None, Some(0), Some(4)] {
+            assert!(!OneClock::names_monotonic(other), "{other:?}");
+        }
+        let said = OneClock::left_out(3);
+        assert!(said.starts_with("3 time(s) left out"), "{said}");
+        assert!(said.contains(OneClock::NOT_AFTER_ARRIVAL), "{said}");
     }
 
     #[test]

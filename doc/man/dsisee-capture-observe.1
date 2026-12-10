@@ -1,10 +1,10 @@
 .ie \n(.g .ds Aq \(aq
 .el .ds Aq '
-.TH dsisee-capture-observe 1  "lamco-dsi-tools 0.4.2" "User Commands"
+.TH dsisee-capture-observe 1  "lamco-dsi-tools 0.5.0" "User Commands"
 .SH NAME
 dsisee\-capture\-observe \- Record every capture session and frame event
 .SH SYNOPSIS
-\fBdsisee capture observe\fR [\fB\-d\fR|\fB\-\-duration\fR] [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-\-json\fR] [\fB\-o\fR|\fB\-\-output\fR] [\fB\-f\fR|\fB\-\-frames\fR] [\fB\-\-timeout\fR] [\fB\-\-junit\fR] [\fB\-\-route\fR] [\fB\-\-allow\-dialogs\fR] [\fB\-\-out\fR] [\fB\-\-dialog\-timeout\fR] [\fB\-\-source\-types\fR] [\fB\-\-cursor\-mode\fR] [\fB\-\-session\fR] [\fB\-\-persist\fR] [\fB\-\-restore\-token\fR] [\fB\-\-window\fR] [\fB\-\-cursor\fR] [\fB\-\-read\-markers\fR] [\fB\-\-memory\-buffers\fR] [\fB\-\-modifiers\fR] [\fB\-\-no\-dmabuf\-map\fR] [\fB\-\-soak\fR] [\fB\-\-soak\-cap\fR] [\fB\-\-soak\-progress\fR] [\fB\-\-until\-file\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBdsisee capture observe\fR [\fB\-d\fR|\fB\-\-duration\fR] [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-\-json\fR] [\fB\-o\fR|\fB\-\-output\fR] [\fB\-f\fR|\fB\-\-frames\fR] [\fB\-\-timeout\fR] [\fB\-\-junit\fR] [\fB\-\-route\fR] [\fB\-\-allow\-dialogs\fR] [\fB\-\-machine\-every\fR] [\fB\-\-dialog\-timeout\fR] [\fB\-\-out\fR] [\fB\-\-source\-types\fR] [\fB\-\-cursor\-mode\fR] [\fB\-\-session\fR] [\fB\-\-persist\fR] [\fB\-\-restore\-token\fR] [\fB\-\-window\fR] [\fB\-\-cursor\fR] [\fB\-\-read\-markers\fR] [\fB\-\-memory\-buffers\fR] [\fB\-\-modifiers\fR] [\fB\-\-no\-dmabuf\-map\fR] [\fB\-\-buffers\fR] [\fB\-\-soak\fR] [\fB\-\-soak\-cap\fR] [\fB\-\-soak\-progress\fR] [\fB\-\-until\-file\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Record every capture session and frame event
 .SH OPTIONS
@@ -50,11 +50,14 @@ portal: The portal\*(Aqs screen cast and its stream, which shows a permission di
 \fB\-\-allow\-dialogs\fR
 Let \-\-route auto take the portal route, which shows a permission dialog
 .TP
-\fB\-\-out\fR \fI<FILE>\fR
-Also write the command\*(Aqs capture, as JSON, to this file
+\fB\-\-machine\-every\fR \fI<DURATION>\fR
+Beside the readings at the start and at the end, read the machine\*(Aqs state this often while a command records for a window (as 1s or 500ms; 100ms at least)
 .TP
 \fB\-\-dialog\-timeout\fR \fI<DIALOG_TIMEOUT>\fR [default: 120]
 Longest wait for the permission dialog to be answered, in seconds (0 = no limit)
+.TP
+\fB\-\-out\fR \fI<FILE>\fR
+Also write the command\*(Aqs capture, as JSON, to this file
 .TP
 \fB\-\-source\-types\fR \fI<SOURCE_TYPES>\fR [default: monitor]
 Portal route: The kinds of source the dialog may offer, separated by commas; `virtual` asks the desktop for a virtual monitor
@@ -124,7 +127,7 @@ ext\-image\-copy\-capture: Capture a window in the place of an output, the one w
 ext\-image\-copy\-capture: Also capture the cursor\*(Aqs own session over the source, which gives where the cursor is, its hotspot, when it enters and leaves, and the frames of its image
 .TP
 \fB\-\-read\-markers\fR
-Read each buffer\*(Aqs pixels and look for a screen marker; only its counter, place and a confidence are stored
+Read each buffer\*(Aqs pixels and look for a screen marker; its counter, place and a confidence are stored, or figures of what its rows held, and no pixel
 .TP
 \fB\-\-memory\-buffers\fR
 Portal route: Ask for memory buffers and no DMA\-BUF, which are the buffers \-\-read\-markers can read
@@ -133,7 +136,20 @@ Portal route: Ask for memory buffers and no DMA\-BUF, which are the buffers \-\-
 Portal route: The DRM format modifiers to offer with the DMA\-BUF formats, which is auto (the implicit and the linear one), linear, all (every one the stream\*(Aqs node lists), or a list such as 0x100000000000009,0
 .TP
 \fB\-\-no\-dmabuf\-map\fR
-Portal route, with \-\-read\-markers: Map no DMA\-BUF in the instrument\*(Aqs helper, so that one is read only where the stream\*(Aqs client library mapped it
+With \-\-read\-markers: Map no DMA\-BUF, neither in the instrument\*(Aqs helper on the portal route nor through libgbm with \-\-buffers dmabuf. On the portal route a DMA\-BUF is then read only where the stream\*(Aqs client library mapped it, and with \-\-buffers dmabuf none is read
+.TP
+\fB\-\-buffers\fR \fI<KIND>\fR [default: shm]
+ext\-image\-copy\-capture: The kind of buffer the instrument makes for the frames, shm or dmabuf. dmabuf allocates through libgbm on the render node the session names and needs the dmabuf build feature; wlr\-screencopy and the portal route are not changed by it
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+shm: A buffer of a `wl_shm` pool over a file of the instrument\*(Aqs own
+.IP \(bu 2
+dmabuf: A DMA\-BUF the instrument allocates through libgbm on the render node the session names, handed over through `zwp_linux_dmabuf_v1`
+.RE
 .TP
 \fB\-\-soak\fR \fI<DURATION>\fR
 Record for this long (as 90s, 30m or 2h) in the place of \-\-duration, and write the capture to \-\-out as a stream while the run goes

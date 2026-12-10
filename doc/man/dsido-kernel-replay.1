@@ -1,10 +1,10 @@
 .ie \n(.g .ds Aq \(aq
 .el .ds Aq '
-.TH dsido-kernel-replay 1  "lamco-dsi-tools 0.4.2" "User Commands"
+.TH dsido-kernel-replay 1  "lamco-dsi-tools 0.5.0" "User Commands"
 .SH NAME
 dsido\-kernel\-replay \- Send the action an injection capture recorded again
 .SH SYNOPSIS
-\fBdsido kernel replay\fR [\fB\-\-helper\fR] [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-\-elevate\-with\fR] [\fB\-\-json\fR] [\fB\-\-settle\-ms\fR] [\fB\-\-timeout\fR] [\fB\-\-junit\fR] [\fB\-\-settle\-after\-ms\fR] [\fB\-\-out\fR] [\fB\-h\fR|\fB\-\-help\fR] <\fICAPTURE\fR> 
+\fBdsido kernel replay\fR [\fB\-\-helper\fR] [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-\-elevate\-with\fR] [\fB\-\-json\fR] [\fB\-\-settle\-ms\fR] [\fB\-\-timeout\fR] [\fB\-\-junit\fR] [\fB\-\-settle\-after\-ms\fR] [\fB\-\-machine\-every\fR] [\fB\-\-out\fR] [\fB\-h\fR|\fB\-\-help\fR] <\fICAPTURE\fR> 
 .SH DESCRIPTION
 Send the action an injection capture recorded again
 .SH OPTIONS
@@ -32,6 +32,9 @@ Write a JUnit XML test report after execution
 .TP
 \fB\-\-settle\-after\-ms\fR \fI<SETTLE_AFTER_MS>\fR [default: 250]
 How long the device is kept after the last step before it is removed, in milliseconds
+.TP
+\fB\-\-machine\-every\fR \fI<DURATION>\fR
+Beside the readings at the start and at the end, read the machine\*(Aqs state this often while a command records for a window (as 1s or 500ms; 100ms at least)
 .TP
 \fB\-\-out\fR \fI<FILE>\fR
 Also write the command\*(Aqs capture, as JSON, to this file

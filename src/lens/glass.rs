@@ -41,7 +41,9 @@ use std::fmt::Write;
 use serde::Serialize;
 
 use super::closed_loop::{self, Refused};
+use super::frame_timing;
 use super::injection;
+use super::timing_report::LeftOut;
 use crate::capture::Capture;
 use crate::record::{Native, Record};
 use crate::timing::{ClockIdentity, Distribution, MeasuredDuration, OneClock, Stamp};
@@ -77,6 +79,28 @@ pub(crate) fn presented_on_instrument_clock(
         beside,
         against,
     )
+}
+
+/// Whether the time a `presented` record holds cannot be on the clock the
+/// compositor named for it: The record names `CLOCK_MONOTONIC` by id, and
+/// the time is later than the record's own arrival
+/// (`timing::OneClock::NOT_AFTER_ARRIVAL`). A record that names another
+/// clock, or none, is not held to the rule, since nothing says what its
+/// times may be.
+pub(crate) fn presented_after_arrival(record: &Record) -> bool {
+    OneClock::names_monotonic(number(record, "clock_id"))
+        && record.stamp("presented").is_some_and(|presented| {
+            !OneClock::could_be_monotonic(presented.value_ns, record.instrument_arrival_ns)
+        })
+}
+
+/// The `presented` record of a frame, where its time may be used, and
+/// whether one was there and was left out.
+fn presented_kept(presented: Option<&Record>) -> (Option<&Record>, bool) {
+    match presented {
+        Some(record) if presented_after_arrival(record) => (None, true),
+        other => (other, false),
+    }
 }
 
 /// The animation's mechanism identifier, which is a driver's.
@@ -285,9 +309,10 @@ pub(crate) struct ReadAccount {
     /// The buffer's memory was not read, with each reason and how often.
     pub not_read: usize,
     pub not_read_reasons: BTreeMap<String, usize>,
-    /// The paths a screen cast's buffers were read through, or were tried
-    /// through and refused, each with how often: The records' `read_path`.
-    /// Empty for a route that has one path and names none.
+    /// The paths the buffers were read through, or were tried through and
+    /// refused, each with how often: The records' `read_path`. Empty for a
+    /// route that has one path and names none, which is a Wayland route into
+    /// shared memory.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub read_paths: BTreeMap<String, usize>,
     /// Buffers read from the bottom up, as a route that hands them over
@@ -297,11 +322,164 @@ pub(crate) struct ReadAccount {
     pub lowest_confidence: Option<String>,
     /// What the route says it read the pixels from.
     pub memory: Option<String>,
+    /// What the rows of the buffers searched with no marker decoded held, as
+    /// their records count it. Absent where no record holds the figures,
+    /// which is every capture of a build before 2026-12-04.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rows_held: Option<HeldAccount>,
+}
+
+/// What the rows of the buffers with no marker decoded held, summed from
+/// the `rows_held` of their records. Each buffer is in the first group it
+/// fits, in the order of the members. It is what was read and says nothing
+/// of why.
+#[derive(Debug, Clone, Default, Serialize, PartialEq, Eq)]
+pub(crate) struct HeldAccount {
+    /// Buffers searched with no marker decoded, `not_found` and
+    /// `not_decodable` together.
+    pub unmarked: usize,
+    /// Of those, the buffers whose record counts what their rows held.
+    pub counted: usize,
+    /// Every byte of every pixel zero.
+    pub only_zero: usize,
+    /// One value in every pixel, not zero, by its four bytes in the order of
+    /// memory, each with how many buffers held it.
+    pub one_value: BTreeMap<String, usize>,
+    /// Several values, and the three color bytes of every pixel zero.
+    pub colors_zero: usize,
+    /// More distinct values than the record counted to.
+    pub more_values: usize,
+    /// The most a record counted to, where one stopped counting.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub counted_to: Option<u64>,
+    /// From two distinct values to as many as were counted, with the most
+    /// any of them held.
+    pub few_values: usize,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub most_few: Option<u64>,
+    /// Buffers every row of which was byte for byte the first, whatever
+    /// group they are in.
+    pub rows_alike: usize,
+    /// Buffers whose rows were not counted, each reason with how often.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub not_counted: BTreeMap<String, usize>,
+}
+
+impl HeldAccount {
+    /// Add one record's `rows_held`. A record without one adds nothing.
+    fn add(&mut self, held: Option<&Native>) {
+        let Some(held) = held else {
+            return;
+        };
+        if let Some(why) = held.why_not_read() {
+            *self.not_counted.entry(why.to_owned()).or_default() += 1;
+            return;
+        }
+        self.counted += 1;
+        let figure = |name: &str| held.get(name).and_then(Native::as_u64);
+        let pixels = figure("pixels");
+        if figure("rows").is_some() && figure("rows_like_first") == figure("rows") {
+            self.rows_alike += 1;
+        }
+        if let Some(value) = only_value(held) {
+            if value == [0; 4] {
+                self.only_zero += 1;
+            } else {
+                *self
+                    .one_value
+                    .entry(
+                        value
+                            .iter()
+                            .map(|byte| format!("{byte:02x}"))
+                            .collect::<Vec<_>>()
+                            .join(" "),
+                    )
+                    .or_default() += 1;
+            }
+        } else if pixels.is_some() && figure("color_zero") == pixels {
+            self.colors_zero += 1;
+        } else if let Some(cap) = figure("distinct_values_more_than") {
+            self.more_values += 1;
+            self.counted_to = Some(self.counted_to.map_or(cap, |most| most.max(cap)));
+        } else if let Some(count) = figure("distinct_values") {
+            self.few_values += 1;
+            self.most_few = Some(self.most_few.map_or(count, |most| most.max(count)));
+        }
+    }
+
+    /// The line a report prints: What the rows held, as read.
+    pub(crate) fn line(&self) -> Option<String> {
+        if self.counted == 0 && self.not_counted.is_empty() {
+            return None;
+        }
+        let mut parts = Vec::new();
+        if self.only_zero > 0 {
+            parts.push(format!("{} held only zero bytes", self.only_zero));
+        }
+        if !self.one_value.is_empty() {
+            let values: Vec<String> = self
+                .one_value
+                .iter()
+                .map(|(value, count)| format!("{value} in {count}"))
+                .collect();
+            parts.push(format!(
+                "{} held one value in every pixel ({})",
+                self.one_value.values().sum::<usize>(),
+                values.join(", ")
+            ));
+        }
+        if self.colors_zero > 0 {
+            parts.push(format!(
+                "{} held several values, each with its three color bytes zero",
+                self.colors_zero
+            ));
+        }
+        if let Some(most) = self.most_few {
+            parts.push(format!(
+                "{} held from 2 to {most} distinct values",
+                self.few_values
+            ));
+        }
+        if let Some(cap) = self.counted_to {
+            parts.push(format!(
+                "{} held more than {cap} distinct values",
+                self.more_values
+            ));
+        }
+        if self.counted > 0 {
+            parts.push(format!(
+                "{} had every row byte for byte the same as the first",
+                self.rows_alike
+            ));
+        }
+        for (why, count) in &self.not_counted {
+            parts.push(format!("{count} not counted: {why}"));
+        }
+        Some(format!(
+            "What the rows held, as read, of {} of {} buffer(s) with no marker decoded: {}.",
+            self.counted,
+            self.unmarked,
+            parts.join("; ")
+        ))
+    }
+}
+
+/// The four bytes of a `rows_held`'s `only_value`, when it has one.
+fn only_value(held: &Native) -> Option<[u8; 4]> {
+    let Some(Native::List(bytes)) = held.get("only_value") else {
+        return None;
+    };
+    let bytes: Vec<u8> = bytes
+        .iter()
+        .filter_map(|byte| u8::try_from(byte.as_u64()?).ok())
+        .collect();
+    <[u8; 4]>::try_from(bytes).ok()
 }
 
 /// Sum up the marker reads of one route.
 pub(crate) fn read_account(records: &[Record], route: &str) -> ReadAccount {
     let mut account = ReadAccount::default();
+    let mut held = HeldAccount::default();
     let mut lowest: Option<f64> = None;
     for record in records
         .iter()
@@ -321,8 +499,16 @@ pub(crate) fn read_account(records: &[Record], route: &str) -> ReadAccount {
                     account.flipped += 1;
                 }
             }
-            Some("not_decodable") => account.not_decodable += 1,
-            Some("not_found") => account.not_found += 1,
+            Some("not_decodable") => {
+                account.not_decodable += 1;
+                held.unmarked += 1;
+                held.add(record.field("rows_held"));
+            }
+            Some("not_found") => {
+                account.not_found += 1;
+                held.unmarked += 1;
+                held.add(record.field("rows_held"));
+            }
             _ => {
                 account.not_read += 1;
                 let reason = text(record, "reason").unwrap_or("no reason was recorded");
@@ -337,6 +523,7 @@ pub(crate) fn read_account(records: &[Record], route: &str) -> ReadAccount {
         }
     }
     account.lowest_confidence = lowest.map(|low| format!("{low:.3}"));
+    account.rows_held = (held.counted > 0 || !held.not_counted.is_empty()).then_some(held);
     account
 }
 
@@ -434,6 +621,10 @@ pub(crate) struct Figure {
     pub one_clock: Option<OneClock>,
     pub rests_on: Option<String>,
     pub distribution: Distribution,
+    /// Frames whose presentation time this figure left out, since it cannot
+    /// be on the clock the compositor named. Absent when none was.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub left_out: Option<LeftOut>,
 }
 
 /// Which two or three captures a report was made from.
@@ -498,6 +689,9 @@ struct Spans {
     /// why the two were not taken for one. It has no length, and is what
     /// the figure is refused with.
     across: Vec<(&'static str, MeasuredDuration, Option<String>)>,
+    /// Spans of each figure not taken, since the compositor's time they
+    /// would start or end at cannot be on the clock it named.
+    left_out: Vec<(&'static str, usize)>,
 }
 
 /// Why a span on two clocks has no length, in the words of the refusal.
@@ -517,6 +711,22 @@ pub(crate) fn two_clock_reason(span: &MeasuredDuration, not_one: Option<&str>) -
 }
 
 impl Spans {
+    /// Count a span of a figure that was not taken, since its time of the
+    /// compositor's was left out.
+    fn leave_out(&mut self, name: &'static str) {
+        match self.left_out.iter_mut().find(|(known, _)| *known == name) {
+            Some((_, count)) => *count += 1,
+            None => self.left_out.push((name, 1)),
+        }
+    }
+
+    fn left_out_of(&self, name: &str) -> usize {
+        self.left_out
+            .iter()
+            .find(|(known, _)| *known == name)
+            .map_or(0, |(_, count)| *count)
+    }
+
     /// Keep a span under a name. One whose stamps are on two clocks has no
     /// length: It is kept once, to be listed as refused with its clocks.
     fn add(
@@ -570,12 +780,24 @@ impl Spans {
     }
 
     fn not_computed(&self) -> Vec<Refused> {
+        let every_time_left_out = self
+            .left_out
+            .iter()
+            .filter(|(name, _)| !self.series.iter().any(|(known, _)| known == name))
+            .map(|(name, count)| Refused {
+                name,
+                reason: format!(
+                    "{}, and no span was left to compute it from",
+                    OneClock::left_out(*count)
+                ),
+            });
         self.across
             .iter()
             .map(|(name, span, not_one)| Refused {
                 name,
                 reason: two_clock_reason(span, not_one.as_deref()),
             })
+            .chain(every_time_left_out)
             .collect()
     }
 
@@ -593,6 +815,7 @@ impl Spans {
                     one_clock,
                     rests_on: one_clock.map(OneClock::basis),
                     distribution: Distribution::of_durations(spans)?,
+                    left_out: LeftOut::of(self.left_out_of(name)),
                 })
             })
             .collect()
@@ -609,6 +832,9 @@ pub(crate) struct Series {
     /// For a series that holds the one span a figure is refused with: Why
     /// its two clocks were not taken for one.
     pub not_one_clock: Option<String>,
+    /// Spans not taken, since a time of the compositor's they would rest
+    /// on cannot be on the clock it named (`OneClock::NOT_AFTER_ARRIVAL`).
+    pub left_out: usize,
 }
 
 /// The buffer that shows a frame: The first one decoded with the frame's
@@ -917,22 +1143,29 @@ fn animation_paths(
     for (frame, showing) in frames.iter().zip(&paired) {
         let committed = frame.record.stamp("requested");
         let told = frame.presented.and_then(|record| record.stamp("observed"));
-        let shown = frame.presented.and_then(|record| record.stamp("presented"));
+        let (kept, left_out) = presented_kept(frame.presented);
+        let shown = kept.and_then(|record| record.stamp("presented"));
         let told_ns = spans.add(COMMITTED_TO_PRESENTED_TOLD, committed, told);
+        if left_out {
+            spans.leave_out(COMMITTED_TO_PRESENTED);
+        }
         spans.add_checked(
             COMMITTED_TO_PRESENTED,
             committed,
             shown,
-            &presented_on_instrument_clock(frame.presented, animation.clock, None),
+            &presented_on_instrument_clock(kept, animation.clock, None),
         );
         let Some(read) = showing.map(|position| &reads[position]) else {
             continue;
         };
+        if left_out {
+            spans.leave_out(PRESENTED_TO_CAPTURED);
+        }
         spans.add_checked(
             PRESENTED_TO_CAPTURED,
             shown,
             read.arrived,
-            &presented_on_instrument_clock(frame.presented, animation.clock, Some(capture.clock)),
+            &presented_on_instrument_clock(kept, animation.clock, Some(capture.clock)),
         );
         frame_pairs.push(FramePair {
             commit: frame.commit,
@@ -1002,23 +1235,30 @@ fn input_paths(
         let committed = frame.and_then(|frame| frame.record.stamp("requested"));
         let presented = frame.and_then(|frame| frame.presented);
         let told = presented.and_then(|record| record.stamp("observed"));
-        let shown = presented.and_then(|record| record.stamp("presented"));
+        let (kept, left_out) = presented_kept(presented);
+        let shown = kept.and_then(|record| record.stamp("presented"));
         let read = answer
             .and_then(|position| paired[position])
             .map(|position| &reads[position]);
         let arrived = read.and_then(|read| read.arrived);
 
+        if left_out {
+            spans.leave_out(COMMITTED_TO_PRESENTED);
+            if arrived.is_some() {
+                spans.leave_out(PRESENTED_TO_CAPTURED);
+            }
+        }
         spans.add_checked(
             COMMITTED_TO_PRESENTED,
             committed,
             shown,
-            &presented_on_instrument_clock(presented, taken.clock, None),
+            &presented_on_instrument_clock(kept, taken.clock, None),
         );
         spans.add_checked(
             PRESENTED_TO_CAPTURED,
             shown,
             arrived,
-            &presented_on_instrument_clock(presented, taken.clock, Some(capture.clock)),
+            &presented_on_instrument_clock(kept, taken.clock, Some(capture.clock)),
         );
         events.push(EventPath {
             seq: pair.seq,
@@ -1081,8 +1321,9 @@ pub(crate) fn pair_input(
 /// captures have to share a clock, which the caller has checked.
 pub(crate) fn loop_series(captures: &[Taken<'_>]) -> Vec<Series> {
     let mut all = Vec::new();
-    let mut keep = |form: &str, route: &str, spans: Spans| {
-        let within = format!("glass.{form}.{}.", route.replace('-', "_"));
+    let mut keep = |form: &str, stem: &str, spans: Spans| {
+        let within = format!("glass.{form}.{stem}.");
+        let left_out: Vec<(&'static str, usize)> = spans.left_out.clone();
         let measured = spans
             .series
             .into_iter()
@@ -1091,26 +1332,46 @@ pub(crate) fn loop_series(captures: &[Taken<'_>]) -> Vec<Series> {
             .across
             .into_iter()
             .map(|(name, span, not_one)| (name, vec![span], not_one));
-        all.extend(
-            measured
-                .chain(refused)
-                .map(|(name, spans, not_one_clock)| Series {
-                    name: name.replacen("glass.", &within, 1),
-                    about: about(name),
-                    spans,
-                    not_one_clock,
-                }),
-        );
+        // A figure every span of which was left out is handed over with no
+        // span, so that the report says it was.
+        let only_left_out = left_out.iter().map(|(name, _)| (*name, Vec::new(), None));
+        let mut counted: Vec<&'static str> = Vec::new();
+        for (name, spans, not_one_clock) in measured.chain(refused).chain(only_left_out) {
+            if spans.is_empty() && counted.contains(&name) {
+                continue;
+            }
+            // The count goes with the first series of a name, once.
+            let count = if counted.contains(&name) {
+                0
+            } else {
+                counted.push(name);
+                left_out
+                    .iter()
+                    .find(|(known, _)| *known == name)
+                    .map_or(0, |(_, count)| *count)
+            };
+            all.push(Series {
+                name: name.replacen("glass.", &within, 1),
+                about: about(name),
+                spans,
+                not_one_clock,
+                left_out: count,
+            });
+        }
     };
     for capture in captures {
         for route in routes_read(capture.records) {
+            // The route's name in a figure says the kind of buffer too, so
+            // that buffers copied into DMA-BUFs are never pooled with ones
+            // copied into shared memory.
+            let stem = frame_timing::route_stem(capture.records, &route);
             for animation in captures
                 .iter()
                 .filter(|taken| holds_marked_frames(taken.records, ANIMATION))
             {
                 keep(
                     "animation",
-                    &route,
+                    &stem,
                     animation_paths(*animation, *capture, &route).2,
                 );
             }
@@ -1125,7 +1386,7 @@ pub(crate) fn loop_series(captures: &[Taken<'_>]) -> Vec<Series> {
                     let closed = closed_loop::pair(drive.records, witness.records, witness.clock);
                     keep(
                         "input",
-                        &route,
+                        &stem,
                         input_paths(&closed, drive.records, *witness, *capture, &route).2,
                     );
                 }
@@ -1163,12 +1424,20 @@ pub(crate) struct Animated {
     /// after the one before: A frame the animation committed in time was not
     /// on the screen for the refresh it was due in.
     pub presented_late: Option<usize>,
+    /// Presentation times left out of `presented_interval` and
+    /// `presented_late`, since they cannot be on the clock the compositor
+    /// named (`timing::OneClock::NOT_AFTER_ARRIVAL`).
+    pub presented_left_out: usize,
     pub ended: Option<String>,
 }
 
 fn of_animation(records: &[Record]) -> impl Iterator<Item = &Record> {
     records.iter().filter(|r| r.mechanism_id == ANIMATION)
 }
+
+/// The name of the interval between the times an animation's frames were
+/// presented.
+pub(crate) const ANIMATION_PRESENTED_INTERVAL: &str = "animation.presented_interval";
 
 /// The spans of an animation capture, for the timing report.
 pub(crate) fn animation_series(records: &[Record]) -> Vec<Series> {
@@ -1179,10 +1448,23 @@ pub(crate) fn animation_series(records: &[Record]) -> Vec<Series> {
         .iter()
         .filter_map(|r| r.stamp("requested"))
         .collect();
-    let presented: Vec<&Stamp> = of_animation(records)
-        .filter(|r| r.member == "presented")
-        .filter_map(|r| r.stamp("presented"))
+    // A time that cannot be on the clock the compositor named is left out
+    // in its place, so that no interval reaches across it.
+    let carried: Vec<&Record> = of_animation(records)
+        .filter(|r| r.member == "presented" && r.stamp("presented").is_some())
         .collect();
+    let presented: Vec<Option<&Stamp>> = carried
+        .iter()
+        .map(|r| {
+            presented_kept(Some(r))
+                .0
+                .and_then(|kept| kept.stamp("presented"))
+        })
+        .collect();
+    let presented_left_out = carried
+        .iter()
+        .filter(|r| presented_after_arrival(r))
+        .count();
     let series = [
         (
             "animation.deadline_to_commit",
@@ -1203,20 +1485,29 @@ pub(crate) fn animation_series(records: &[Record]) -> Vec<Series> {
             super::intervals::successive(&requested),
         ),
         (
-            "animation.presented_interval",
+            ANIMATION_PRESENTED_INTERVAL,
             "between the times the compositor says successive frames of the animation were \
              presented",
-            super::intervals::successive(&presented),
+            super::intervals::successive_kept(&presented),
         ),
     ];
     series
         .into_iter()
-        .filter(|(_, _, spans)| !spans.is_empty())
-        .map(|(name, about, spans)| Series {
+        .map(|(name, about, spans)| {
+            let left_out = if name == ANIMATION_PRESENTED_INTERVAL {
+                presented_left_out
+            } else {
+                0
+            };
+            (name, about, spans, left_out)
+        })
+        .filter(|(_, _, spans, left_out)| !spans.is_empty() || *left_out > 0)
+        .map(|(name, about, spans, left_out)| Series {
             name: name.to_owned(),
             about,
             spans,
             not_one_clock: None,
+            left_out,
         })
         .collect()
 }
@@ -1238,11 +1529,12 @@ pub(crate) fn read_cost_series(records: &[Record]) -> Vec<Series> {
                 })
                 .collect();
             (!spans.is_empty()).then(|| Series {
-                name: format!("{}.marker_read", route.replace('-', "_")),
+                name: format!("{}.marker_read", frame_timing::route_stem(records, &route)),
                 about: "what looking for a marker in one buffer took: Reading its memory and \
                         decoding, which is the instrument's own cost",
                 spans,
                 not_one_clock: None,
+                left_out: 0,
             })
         })
         .collect()
@@ -1273,7 +1565,7 @@ pub(crate) fn animated(records: &[Record]) -> Animated {
     let presented_late = refresh_ns.map(|refresh| {
         series
             .iter()
-            .find(|one| one.name == "animation.presented_interval")
+            .find(|one| one.name == ANIMATION_PRESENTED_INTERVAL)
             .map_or(0, |one| {
                 one.spans
                     .iter()
@@ -1294,7 +1586,11 @@ pub(crate) fn animated(records: &[Record]) -> Animated {
         ticks_missed: by_reason.values().sum(),
         ticks_missed_by_reason: by_reason,
         deadline_to_commit: distribution("animation.deadline_to_commit"),
-        presented_interval: distribution("animation.presented_interval"),
+        presented_interval: distribution(ANIMATION_PRESENTED_INTERVAL),
+        presented_left_out: series
+            .iter()
+            .find(|one| one.name == ANIMATION_PRESENTED_INTERVAL)
+            .map_or(0, |one| one.left_out),
         presentation_clock_id: of_animation(records)
             .find(|r| r.member == "presentation_clock")
             .and_then(|r| number(r, "clock_id")),
@@ -1386,6 +1682,13 @@ pub(crate) fn animated_text(seen: &Animated) -> String {
             ms(refresh)
         );
     }
+    if seen.presented_left_out > 0 {
+        let _ = writeln!(
+            out,
+            "Presentation times not used above: {}.",
+            OneClock::left_out(seen.presented_left_out)
+        );
+    }
     if let Some(ended) = &seen.ended {
         let _ = writeln!(out, "Ended: {ended}");
     }
@@ -1411,6 +1714,9 @@ fn reads_text(out: &mut String, route: &str, reads: &ReadAccount) {
     }
     for (reason, count) in &reads.not_read_reasons {
         let _ = writeln!(out, "  Not read, {count} buffer(s): {reason}");
+    }
+    if let Some(line) = reads.rows_held.as_ref().and_then(HeldAccount::line) {
+        let _ = writeln!(out, "  {line}");
     }
     if let Some(lowest) = &reads.lowest_confidence {
         let _ = writeln!(
@@ -1635,6 +1941,9 @@ pub(crate) fn to_text(report: &GlassReport) -> String {
             ms(d.max_ns),
             d.jitter_ns / 1e6
         );
+        if let Some(left) = &figure.left_out {
+            let _ = writeln!(out, "    Left out: {}", left.reason);
+        }
     }
     if report.figures.is_empty() {
         out.push_str("  (no frame was paired with a buffer, so nothing was measured)\n");
@@ -1854,6 +2163,123 @@ mod tests {
             .collect()
     }
 
+    /// A buffer searched with no marker decoded whose record says what its
+    /// rows held: `only` the one value, or `distinct` values counted, or
+    /// more than 256 with `None`.
+    fn held(
+        serial: u64,
+        outcome: &str,
+        only: Option<[u8; 4]>,
+        distinct: Option<u32>,
+        rows_alike: bool,
+    ) -> Vec<Record> {
+        let four =
+            |bytes: [u8; 4]| Native::List(bytes.map(|byte| Native::U32(u32::from(byte))).to_vec());
+        let mut fields = vec![
+            ("rows".to_owned(), Native::U32(4)),
+            ("pixels".to_owned(), Native::U64(16)),
+            (
+                "all_zero".to_owned(),
+                Native::U64(if only == Some([0; 4]) { 16 } else { 0 }),
+            ),
+            ("color_zero".to_owned(), Native::U64(0)),
+        ];
+        if let Some(value) = only {
+            fields.push(("only_value".to_owned(), four(value)));
+        }
+        fields.push(match distinct {
+            Some(count) => ("distinct_values".to_owned(), Native::U32(count)),
+            None => ("distinct_values_more_than".to_owned(), Native::U32(256)),
+        });
+        fields.extend([
+            ("byte_min".to_owned(), four([0; 4])),
+            ("byte_max".to_owned(), four([0xFF; 4])),
+            (
+                "rows_like_first".to_owned(),
+                Native::U32(if rows_alike { 4 } else { 1 }),
+            ),
+        ]);
+        let mut records = captured(serial, serial * 16 * MS, outcome, 0, "");
+        if let Native::Map(payload) = &mut records[1].payload {
+            payload.push(("rows_held".to_owned(), Native::Map(fields)));
+        }
+        records
+    }
+
+    #[test]
+    fn what_the_rows_of_buffers_with_no_marker_held_is_summed_and_said_in_one_line() {
+        let mut capture: Vec<Record> = (0..3)
+            .flat_map(|serial| held(serial, "not_found", Some([0; 4]), Some(1), true))
+            .collect();
+        capture.extend(held(3, "not_found", Some([0, 0, 0, 0xFF]), Some(1), true));
+        capture.extend(held(4, "not_decodable", None, Some(12), false));
+        capture.extend(held(5, "not_found", None, Some(40), false));
+        capture.extend(held(6, "not_found", None, None, false));
+        // A buffer of an earlier build, which counted nothing, and one whose
+        // rows were not counted.
+        capture.extend(captured(7, 7 * 16 * MS, "not_found", 0, ""));
+        let mut short = captured(8, 8 * 16 * MS, "not_found", 0, "");
+        if let Native::Map(payload) = &mut short[1].payload {
+            payload.push((
+                "rows_held".to_owned(),
+                Native::not_read("the rows in hand are 64 bytes"),
+            ));
+        }
+        capture.extend(short);
+        capture.extend(captured(9, 9 * 16 * MS, "decoded", 9, "animation"));
+
+        let account = read_account(&capture, SCREENCOPY.0);
+        let rows = account.rows_held.clone().unwrap();
+        assert_eq!((rows.unmarked, rows.counted), (9, 7));
+        assert_eq!(rows.only_zero, 3);
+        assert_eq!(rows.one_value.get("00 00 00 ff"), Some(&1));
+        assert_eq!((rows.few_values, rows.most_few), (2, Some(40)));
+        assert_eq!((rows.more_values, rows.counted_to), (1, Some(256)));
+        assert_eq!(rows.rows_alike, 4);
+        assert_eq!(
+            rows.line().unwrap(),
+            "What the rows held, as read, of 7 of 9 buffer(s) with no marker decoded: 3 held \
+             only zero bytes; 1 held one value in every pixel (00 00 00 ff in 1); 2 held from 2 \
+             to 40 distinct values; 1 held more than 256 distinct values; 4 had every row byte \
+             for byte the same as the first; 1 not counted: the rows in hand are 64 bytes."
+        );
+        let mut out = String::new();
+        reads_text(&mut out, SCREENCOPY.0, &account);
+        assert!(
+            out.contains("\n  What the rows held, as read, of 7 of 9"),
+            "{out}"
+        );
+
+        // The case of 2026-12-04, as a capture of only zero bytes would say it.
+        let blank: Vec<Record> = (0..121)
+            .flat_map(|serial| held(serial, "not_found", Some([0; 4]), Some(1), true))
+            .collect();
+        assert_eq!(
+            read_account(&blank, SCREENCOPY.0)
+                .rows_held
+                .unwrap()
+                .line()
+                .unwrap(),
+            "What the rows held, as read, of 121 of 121 buffer(s) with no marker decoded: 121 \
+             held only zero bytes; 121 had every row byte for byte the same as the first."
+        );
+
+        // No record that counts: No account, and no line.
+        let earlier: Vec<Record> = (0..3)
+            .flat_map(|serial| captured(serial, serial * MS, "not_found", 0, ""))
+            .collect();
+        let account = read_account(&earlier, SCREENCOPY.0);
+        assert_eq!(account.rows_held, None);
+        let mut out = String::new();
+        reads_text(&mut out, SCREENCOPY.0, &account);
+        assert!(!out.contains("rows held"), "{out}");
+        assert!(
+            !serde_json::to_string(&account)
+                .unwrap()
+                .contains("rows_held")
+        );
+    }
+
     #[test]
     fn each_frame_is_paired_with_the_buffer_that_shows_its_counter() {
         let animation = ten_frames();
@@ -1936,6 +2362,116 @@ mod tests {
             .find(|one| one.name.ends_with("presented_to_captured"))
             .unwrap();
         assert_eq!(checked.spans[0].elapsed_ns(), Some(3 * MS));
+    }
+
+    /// Ten frames whose presented times for `on_wall` are read from the wall
+    /// clock, as cosmic-comp 1.0.0 sent for frames with no damage: Later
+    /// than the arrival of the record that carries them.
+    fn frames_partly_on_the_wall_clock(on_wall: &[u64]) -> Vec<Record> {
+        let mut animation = ten_frames();
+        for presented in animation.iter_mut().filter(|r| r.member == "presented") {
+            let commit = number(presented, "commit").unwrap();
+            if on_wall.contains(&commit) {
+                presented.stamps[0].value_ns = 1_796_406_660_000_000_000 + commit * 16 * MS;
+            }
+        }
+        animation
+    }
+
+    #[test]
+    fn a_presented_time_later_than_its_arrival_is_left_out_and_counted() {
+        let animation = frames_partly_on_the_wall_clock(&[0, 4, 5]);
+        let capture: Vec<Record> = [0, 4, 7]
+            .into_iter()
+            .flat_map(|commit| {
+                captured(
+                    commit,
+                    1_000 * MS + commit * 16 * MS + 12 * MS,
+                    "decoded",
+                    commit,
+                    "animation",
+                )
+            })
+            .collect();
+        let clock = header("boot", 1);
+        let taken = |records| Taken {
+            clock: &clock,
+            records,
+        };
+        let report = pair_animation(taken(&animation), taken(&capture), "wlr-screencopy");
+        let figure = |name: &str| report.figures.iter().find(|f| f.name == name).unwrap();
+        let to_presented = figure(COMMITTED_TO_PRESENTED);
+        assert_eq!(to_presented.distribution.count, 7);
+        assert_eq!(to_presented.distribution.max_ns, 9 * MS);
+        assert_eq!(to_presented.left_out.as_ref().unwrap().count, 3);
+        // Of the three buffers, two show a frame whose time was left out.
+        let to_captured = figure(PRESENTED_TO_CAPTURED);
+        assert_eq!(to_captured.distribution.count, 1);
+        assert_eq!(to_captured.left_out.as_ref().unwrap().count, 2);
+        // The window being told is the instrument's own stamp, and stays.
+        assert_eq!(figure(COMMITTED_TO_PRESENTED_TOLD).distribution.count, 10);
+        assert!(report.not_computed.is_empty(), "{:?}", report.not_computed);
+        let said = to_text(&report);
+        assert!(
+            said.contains(&format!("Left out: {}", OneClock::left_out(3))),
+            "{said}"
+        );
+
+        // A figure every time of which was left out is refused with the rule.
+        let first_on_wall = frames_partly_on_the_wall_clock(&[0]);
+        let first_captured = captured(0, 1_012 * MS, "decoded", 0, "animation");
+        let report = pair_animation(
+            taken(&first_on_wall),
+            taken(&first_captured),
+            "wlr-screencopy",
+        );
+        let refused = report
+            .not_computed
+            .iter()
+            .find(|refused| refused.name == PRESENTED_TO_CAPTURED)
+            .unwrap();
+        assert!(
+            refused
+                .reason
+                .starts_with("1 time(s) left out, since a time on CLOCK_MONOTONIC")
+        );
+        let series = loop_series(&[taken(&first_on_wall), taken(&first_captured)]);
+        let handed = series
+            .iter()
+            .find(|one| one.name.ends_with("presented_to_captured"))
+            .unwrap();
+        assert_eq!((handed.spans.len(), handed.left_out), (0, 1));
+
+        // The interval between presented frames takes none that reaches
+        // across a time left out: 1-2, 2-3, 6-7, 7-8, 8-9.
+        let series = animation_series(&animation);
+        let presented = series
+            .iter()
+            .find(|one| one.name == ANIMATION_PRESENTED_INTERVAL)
+            .unwrap();
+        assert_eq!((presented.spans.len(), presented.left_out), (5, 3));
+        assert!(
+            presented
+                .spans
+                .iter()
+                .all(|span| span.elapsed_ns() == Some(16 * MS))
+        );
+        let summed = animated(&animation);
+        assert_eq!(summed.presented_left_out, 3);
+        assert!(animated_text(&summed).contains("3 time(s) left out"));
+
+        // A time on a clock the compositor named otherwise is not held to it.
+        let mut raw = frames_partly_on_the_wall_clock(&[4]);
+        for presented in raw.iter_mut().filter(|r| r.member == "presented") {
+            if let Native::Map(fields) = &mut presented.payload {
+                for (key, value) in fields.iter_mut() {
+                    if key == "clock_id" {
+                        *value = Native::U32(4);
+                    }
+                }
+            }
+        }
+        assert!(raw.iter().all(|r| !presented_after_arrival(r)));
     }
 
     #[test]

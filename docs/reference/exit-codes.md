@@ -306,8 +306,8 @@ With `--json`, an exit code of `2` also prints an object on standard output:
 
 | `kind` | Meaning |
 |---|---|
-| `unreadable` | The file could not be opened or read. |
-| `not_a_capture` | The file was read and is not a capture: Not JSON, not an object, or without the members a capture has. |
+| `unreadable` | The file could not be opened or read, or there is no such file. |
+| `not_a_capture` | The file was read and is not a capture: Empty, JSON that ends before the document does, not JSON, not an object, or without the members a capture has. |
 | `unknown_schema_version` | It is a capture in a format version this build does not read. |
 | `clock_mismatch` | `timing` was given captures that cannot be combined. |
 | `output` | An output file, or standard output, could not be written. |
@@ -315,6 +315,14 @@ With `--json`, an exit code of `2` also prints an object on standard output:
 
 A command line that cannot be parsed is reported by the argument parser on standard error, with no JSON
 object.
+
+Three of these cases are what a reader finds of a capture whose command has not ended, and the message
+says which one it is. A capture is written whole when its command ends, which with `--duration` is after
+the time asked for, so until then its file is not there, or is empty where a shell made it for the
+command's output, or for the moment of the writing holds the first part of the document. Only a capture
+taken with `--soak` is written as it goes. The message says what is true of the file and when a capture
+comes to be at its path. It does not say that a command is running, which `dsitell` cannot know. The
+exit code is `2` in each case, and the kinds are the two above.
 
 ## The JUnit report of `dsitell health`
 

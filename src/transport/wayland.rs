@@ -21,7 +21,7 @@ use wayland_client::{
     ConnectError, Connection, Dispatch, DispatchError, EventQueue, Proxy, QueueHandle,
 };
 
-use super::Fault;
+use super::{Fault, connection_peer, host, listening_socket};
 
 /// One global as the compositor advertised it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -59,12 +59,7 @@ pub(crate) fn connect<State>() -> Result<Session<State>, Fault>
 where
     State: Dispatch<WlRegistry, GlobalListContents> + 'static,
 {
-    let conn = Connection::connect_to_env().map_err(|e| match e {
-        ConnectError::NoCompositor => Fault::not_available(
-            "no Wayland display: WAYLAND_DISPLAY is unset or its socket could not be opened",
-        ),
-        other => Fault::failed(format!("connecting to the Wayland display: {other}")),
-    })?;
+    let conn = open_display()?;
     first_answer(&conn)?;
     let (globals, queue) = registry_queue_init::<State>(&conn)
         .map_err(|e| Fault::failed(format!("reading the Wayland registry: {e}")))?;
@@ -72,6 +67,15 @@ where
         conn,
         globals,
         queue,
+    })
+}
+
+fn open_display() -> Result<Connection, Fault> {
+    Connection::connect_to_env().map_err(|e| match e {
+        ConnectError::NoCompositor => Fault::not_available(
+            "no Wayland display: WAYLAND_DISPLAY is unset or its socket could not be opened",
+        ),
+        other => Fault::failed(format!("connecting to the Wayland display: {other}")),
     })
 }
 
@@ -737,9 +741,11 @@ pub(crate) struct SocketPeer {
 /// Ask the kernel which process listens on the display socket.
 ///
 /// `SO_PEERCRED` on a connected Unix socket gives the credentials of the
-/// process that set the socket listening, which for a Wayland display is the
-/// compositor. That is an observation, where a desktop name in an environment
-/// variable is only what the session was told to call itself.
+/// process that set the socket listening. For a Wayland display that is the
+/// compositor, or the wrapper that made the socket for it (`KWin`'s
+/// `kwin_wayland_wrapper`). That is an observation, where a desktop name in
+/// an environment variable is only what the session was told to call itself.
+/// [`compositor_by_connection`] finds the process that answers.
 pub(crate) fn socket_peer() -> Result<SocketPeer, Fault> {
     let path = socket_path()
         .ok_or_else(|| Fault::not_available("no Wayland display: WAYLAND_DISPLAY is not set"))?;
@@ -754,6 +760,65 @@ pub(crate) fn socket_peer() -> Result<SocketPeer, Fault> {
     Ok(SocketPeer {
         pid: credentials.pid.as_raw_nonzero().get(),
         uid: credentials.uid.as_raw(),
+    })
+}
+
+/// The process that made the display socket and the one that holds the
+/// server end of a connection of the instrument's own, both from the kernel
+/// (see [`connection_peer`]), and the holders of the listening socket bound
+/// to the path [`socket_path`] gives (see [`listening_socket`]). The server
+/// end exists once the compositor has
+/// accepted the connection, so the lookup is made after the compositor has
+/// answered a first round trip, and while the connection is open. A
+/// compositor that did not answer still has the socket's creator read.
+///
+/// This blocks on the display socket and reads `/proc`. Call it once.
+pub(crate) fn compositor_by_connection() -> Result<connection_peer::Found, Fault> {
+    // The library connects on a descriptor this variable names before it
+    // looks at a path, and then takes the variable away.
+    let handed_over = std::env::var_os("WAYLAND_SOCKET").is_some();
+    let conn = open_display()?;
+    let answered = first_answer(&conn);
+    let backend = conn.backend();
+    let fd = backend.poll_fd();
+    let creator = rustix::net::sockopt::socket_peercred(fd)
+        .map_err(|e| {
+            Fault::failed(format!(
+                "reading SO_PEERCRED of the Wayland connection: {e}"
+            ))
+        })
+        .map(|credentials| {
+            let pid = credentials.pid.as_raw_nonzero().get();
+            connection_peer::Creator {
+                pid,
+                uid: credentials.uid.as_raw(),
+                comm: host::process_name(pid),
+            }
+        });
+    let peer = match answered {
+        Ok(()) => connection_peer::search(fd),
+        Err(fault) => Err(Fault {
+            message: format!(
+                "the server end of the connection was not looked for: {}",
+                fault.message
+            ),
+            ..fault
+        }),
+    };
+    let listening = if handed_over {
+        Err(Fault::not_available(
+            "the connection was made on the descriptor WAYLAND_SOCKET named, which says nothing \
+             of the path the listening socket is bound to",
+        ))
+    } else {
+        socket_path()
+            .ok_or_else(|| Fault::not_available("no Wayland display: WAYLAND_DISPLAY is not set"))
+            .and_then(|path| listening_socket::search(&path))
+    };
+    Ok(connection_peer::Found {
+        creator,
+        peer,
+        listening,
     })
 }
 

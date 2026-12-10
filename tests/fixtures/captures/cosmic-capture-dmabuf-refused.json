@@ -1,0 +1,458 @@
+{
+  "schema_version": "v1",
+  "tool": "dsisee",
+  "tool_version": "0.1.0",
+  "timestamp": "2026-12-04T15:12:51.402715920+00:00",
+  "host": "example-cosmic",
+  "clock": {
+    "machine_id": "3b9e0d417c5a4f62b1d08e6a9f2c7d15",
+    "boot_id": "7a1d3c9e-5b20-4f68-9c1a-2e4d6f8a0b13",
+    "instrument_clock_id": 1
+  },
+  "window": {
+    "start": {
+      "clock": "instrument_arrival",
+      "value_ns": 6410000000000,
+      "role": "capture_start"
+    },
+    "end": {
+      "clock": "instrument_arrival",
+      "value_ns": 6410003870000,
+      "role": "capture_end"
+    },
+    "spans_two_clocks": false,
+    "uncertainty_ns": null
+  },
+  "instrument": {
+    "process_cpu_ns": 6100000
+  },
+  "environment": {
+    "wayland_display": "wayland-1",
+    "xdg_runtime_dir": "/run/user/1000",
+    "present": [
+      "wayland_socket",
+      "session_bus",
+      "system_bus",
+      "pw_dump",
+      "pw_profiler"
+    ]
+  },
+  "dissectors": [
+    {
+      "mechanism_id": "ext-image-copy",
+      "finding_prefix": "capture.ext_image_copy",
+      "function": "capture",
+      "transport": "wayland",
+      "observability": "first-party",
+      "gates": {
+        "permission_dialog": false,
+        "needs_privilege": false,
+        "side_effects": false
+      },
+      "status": "refused",
+      "record_count": 10,
+      "detail": "the compositor answered the buffer's parameters with `failed`: It did not take the DMA-BUF made to the constraints its session named",
+      "took": {
+        "start": {
+          "clock": "instrument_arrival",
+          "value_ns": 6410000040000,
+          "role": "dissector_start"
+        },
+        "end": {
+          "clock": "instrument_arrival",
+          "value_ns": 6410003845000,
+          "role": "dissector_end"
+        },
+        "spans_two_clocks": false,
+        "uncertainty_ns": null
+      }
+    }
+  ],
+  "records": [
+    {
+      "mechanism_id": "ext-image-copy",
+      "finding_prefix": "capture.ext_image_copy",
+      "member": "wl_output.name",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 6410000740000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 6410000740000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": {
+        "kind": "output",
+        "id": 41,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "name",
+            {
+              "str": "eDP-1"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "ext-image-copy",
+      "finding_prefix": "capture.ext_image_copy",
+      "member": "create_source",
+      "kind": {
+        "op": {
+          "initiative": "protocol_push"
+        }
+      },
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 6410000830000,
+          "role": "requested"
+        }
+      ],
+      "instrument_arrival_ns": 6410000830000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "source",
+            {
+              "str": "output"
+            }
+          ],
+          [
+            "output_global",
+            {
+              "u32": 41
+            }
+          ],
+          [
+            "output_name",
+            {
+              "str": "eDP-1"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "ext-image-copy",
+      "finding_prefix": "capture.ext_image_copy",
+      "member": "buffer_size",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 6410001170000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 6410001170000,
+      "batch_ref": null,
+      "correlation": {
+        "id": 0
+      },
+      "resource": {
+        "kind": "session",
+        "id": 0,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "width",
+            {
+              "u32": 1280
+            }
+          ],
+          [
+            "height",
+            {
+              "u32": 720
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "ext-image-copy",
+      "finding_prefix": "capture.ext_image_copy",
+      "member": "shm_format",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 6410001171000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 6410001171000,
+      "batch_ref": null,
+      "correlation": {
+        "id": 0
+      },
+      "resource": {
+        "kind": "session",
+        "id": 0,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "format",
+            {
+              "str": "Argb8888"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "ext-image-copy",
+      "finding_prefix": "capture.ext_image_copy",
+      "member": "shm_format",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 6410001172000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 6410001172000,
+      "batch_ref": null,
+      "correlation": {
+        "id": 0
+      },
+      "resource": {
+        "kind": "session",
+        "id": 0,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "format",
+            {
+              "str": "Xrgb8888"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "ext-image-copy",
+      "finding_prefix": "capture.ext_image_copy",
+      "member": "dmabuf_device",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 6410001173000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 6410001173000,
+      "batch_ref": null,
+      "correlation": {
+        "id": 0
+      },
+      "resource": {
+        "kind": "session",
+        "id": 0,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "device",
+            {
+              "bytes": [
+                128,
+                226,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "ext-image-copy",
+      "finding_prefix": "capture.ext_image_copy",
+      "member": "dmabuf_format",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 6410001174000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 6410001174000,
+      "batch_ref": null,
+      "correlation": {
+        "id": 0
+      },
+      "resource": {
+        "kind": "session",
+        "id": 0,
+        "phase": "updated"
+      },
+      "payload": {
+        "map": [
+          [
+            "fourcc",
+            {
+              "u32": 875713112
+            }
+          ],
+          [
+            "modifiers",
+            {
+              "list": [
+                {
+                  "u64": 144115188075855875
+                }
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "mechanism_id": "ext-image-copy",
+      "finding_prefix": "capture.ext_image_copy",
+      "member": "done",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 6410001175000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 6410001175000,
+      "batch_ref": null,
+      "correlation": {
+        "id": 0
+      },
+      "resource": {
+        "kind": "session",
+        "id": 0,
+        "phase": "created"
+      },
+      "payload": {
+        "map": []
+      }
+    },
+    {
+      "mechanism_id": "ext-image-copy",
+      "finding_prefix": "capture.ext_image_copy",
+      "member": "linux_dmabuf_params.failed",
+      "kind": "event",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 6410003775000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 6410003775000,
+      "batch_ref": null,
+      "correlation": null,
+      "resource": null,
+      "payload": {
+        "map": []
+      }
+    },
+    {
+      "mechanism_id": "ext-image-copy",
+      "finding_prefix": "capture.ext_image_copy",
+      "member": "buffer_not_made",
+      "kind": "snapshot",
+      "stamps": [
+        {
+          "clock": "instrument_arrival",
+          "value_ns": 6410003815000,
+          "role": "observed"
+        }
+      ],
+      "instrument_arrival_ns": 6410003815000,
+      "batch_ref": null,
+      "correlation": {
+        "id": 0
+      },
+      "resource": null,
+      "payload": {
+        "map": [
+          [
+            "buffer_kind",
+            {
+              "str": "dmabuf"
+            }
+          ],
+          [
+            "step",
+            {
+              "str": "compositor"
+            }
+          ],
+          [
+            "fault_kind",
+            {
+              "str": "refused"
+            }
+          ],
+          [
+            "reason",
+            {
+              "str": "the compositor answered the buffer's parameters with `failed`: It did not take the DMA-BUF made to the constraints its session named"
+            }
+          ],
+          [
+            "device",
+            {
+              "u64": 57984
+            }
+          ],
+          [
+            "modifiers_offered",
+            {
+              "list": [
+                {
+                  "u64": 144115188075855875
+                }
+              ]
+            }
+          ],
+          [
+            "render_node",
+            {
+              "str": "/dev/dri/renderD128"
+            }
+          ],
+          [
+            "modifier",
+            {
+              "u64": 144115188075855875
+            }
+          ]
+        ]
+      }
+    }
+  ]
+}

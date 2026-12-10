@@ -17,13 +17,14 @@ Commands:
   help           Show command help: all commands, one group, or one command
 
 Options:
-  -v, --verbose            Enable verbose output
-      --json               Output JSON instead of human-readable text
-      --timeout <TIMEOUT>  Limit on the command's working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit) [default: 30]
-      --junit <JUNIT>      Write a JUnit XML test report after execution
-      --out <FILE>         Also write the command's capture, as JSON, to this file
-  -h, --help               Print help
-  -V, --version            Print version
+  -v, --verbose                   Enable verbose output
+      --json                      Output JSON instead of human-readable text
+      --timeout <TIMEOUT>         Limit on the command's working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit) [default: 30]
+      --junit <JUNIT>             Write a JUnit XML test report after execution
+      --machine-every <DURATION>  Beside the readings at the start and at the end, read the machine's state this often while a command records for a window (as 1s or 500ms; 100ms at least)
+      --out <FILE>                Also write the command's capture, as JSON, to this file
+  -h, --help                      Print help
+  -V, --version                   Print version
 
 COMMANDS:
   dsido changes the machine: Its input reaches the live desktop, its
@@ -90,6 +91,31 @@ THE SESSION DURING A RUN:
   session is then read at the start and at the end and recorded as
   instrument_session, and is not followed. Nothing is called that changes a
   session. `observe` and `check`, which read once, follow none.
+
+THE MACHINE DURING A RUN:
+  A command that records for a window, makes a long run with --soak or drives
+  the machine records the machine's state when it starts and when it ends, as
+  machine_state records in the capture: The processors, load averages and
+  memory /proc lists, each `dsido load` and idle inhibitor of this toolkit
+  that was running, the first line of /proc/stat (the time all processors
+  spent in each state, with the time stolen from a virtual machine), and the
+  processor time in user and in system mode of the compositor's process,
+  from its /proc/<pid>/stat. That process is found once when the command
+  starts, and never by a name: It is the one that holds the server end of a
+  Wayland connection of the instrument's own, which the kernel's socket
+  diagnostics and /proc/<pid>/fd show. Where no one holder is found (the
+  kernel's unix_diag is not already loaded, or no holder could be read, or
+  several hold it), it is the holder of the listening Wayland socket, which
+  /proc/net/unix and /proc/<pid>/fd show and which loads nothing; of a
+  wrapper that made the socket and a child of it that both hold it, the
+  child. Where neither is found, it is the process that made the socket
+  (SO_PEERCRED), which on a desktop whose socket a wrapper makes is the
+  wrapper. The record says how and why, and holds every process. The times are
+  counters in the kernel's clock ticks with the tick rate beside them, and
+  nothing is subtracted or converted in the capture; `dsitell timing` gives
+  what was spent between the first reading and the last. --machine-every
+  adds a reading at that interval. What could not be read is recorded as not
+  read, with the reason. `observe` and `check`, which read once, record none.
 
 TIME LIMITS:
   --timeout bounds the command's working time (default 30 seconds, 0 for none).
@@ -198,6 +224,7 @@ Info:
 Every driving command changes the machine: Its input reaches the live desktop, the frames of `screen animate` the screen, the sound of `audio play` the sink it is played into, and the locks of `session inhibit` what the session does when nobody is at it.
 Every input route takes the same actions, which are key, text, click, move, scroll and touch (one finger: tap or drag; not on the wlroots route, which has no touch protocol). Each command writes a capture of what it sent.
 A command that records for a window, makes a long run or drives the machine also records the display session meanwhile (session-state), the one the compositor runs in, also when the command was started from a remote shell: Locked, idle and active as logind says them, and the outputs' power where it can be read.
+Such a command also records the machine's state when it starts and when it ends (machine_state), and with --machine-every between: The load, the kernel's processor times with steal, and the processor time of the compositor's process.
 [dialog] marks a command that needs a person to approve a permission dialog.
 [privileged] marks a command that needs more rights than the user has.
 Exit codes: 0 the command ran, 1 it failed, 2 a time limit ran out or bad command line
@@ -1388,8 +1415,8 @@ NOTES:
   one frame and a 64 KiB buffer in front of the file that is flushed after
   every hand-over. A run that is killed leaves the file without its closing
   line, which every reader accepts and says. The machine's state is recorded
-  at the start and at the end as machine_state: The processors, load averages
-  and memory /proc lists, and each `dsido load` that was running. The run ends
+  at the start and at the end as machine_state, as it is by every command that
+  records for a window (`dsido --help` says what it holds). The run ends
   itself when the file reaches --soak-cap, with the closing line written,
   cut_short_by size_cap and exit code 1. In place of the command's summary it
   prints how the run ended and how many records of each member were written,
@@ -1823,14 +1850,14 @@ NOTES:
   clock). The steps say what the threads got done and compare two runs of one
   build on one machine; they are no unit of work. While the load runs, a note
   of it (its kind, workers, process and start) is kept as a file under
-  XDG_RUNTIME_DIR/lamco-dsi-tools and removed at the end; a run with --soak
-  taken meanwhile lists the notes whose process is still there in its own
-  machine_state records, which is how a capture states the load it was taken
-  under, and `dsitell compare` sets the two beside each other. Without
-  XDG_RUNTIME_DIR the load still runs, and load_announced says that no note
-  was written. Ctrl-C, a termination signal and the time limit end the load at
-  once, and the capture is written with how it ended. Exit code 0 when the
-  load ran its length.
+  XDG_RUNTIME_DIR/lamco-dsi-tools and removed at the end; a capture taken
+  meanwhile by a command that records for a window lists the notes whose
+  process is still there in its own machine_state records, which is how a
+  capture states the load it was taken under, and `dsitell compare` sets the
+  two beside each other. Without XDG_RUNTIME_DIR the load still runs, and
+  load_announced says that no note was written. Ctrl-C, a termination signal
+  and the time limit end the load at once, and the capture is written with how
+  it ended. Exit code 0 when the load ran its length.
 
 NEEDS:
   Nothing but the machine: No display, no bus and no other program. /proc for

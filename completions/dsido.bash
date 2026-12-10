@@ -98,7 +98,7 @@ _dsido() {
 
     case "${cmd}" in
         dsido)
-            opts="-v -h -V --verbose --json --timeout --junit --out --help --version eis wlr kernel input-capture clipboard output screen audio load session help"
+            opts="-v -h -V --verbose --json --timeout --junit --machine-every --out --help --version eis wlr kernel input-capture clipboard output screen audio load session help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 1 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -109,6 +109,10 @@ _dsido() {
                     return 0
                     ;;
                 --junit)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
+                --machine-every)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
@@ -124,7 +128,7 @@ _dsido() {
             return 0
             ;;
         dsido__subcmd__audio)
-            opts="-v -h --verbose --json --timeout --junit --out --help play"
+            opts="-v -h --verbose --json --timeout --junit --machine-every --out --help play"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -135,6 +139,10 @@ _dsido() {
                     return 0
                     ;;
                 --junit)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
+                --machine-every)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
@@ -150,7 +158,7 @@ _dsido() {
             return 0
             ;;
         dsido__subcmd__audio__subcmd__play)
-            opts="-v -h --node --level --repeat --interval-ms --lead-ms --tail-ms --latency --verbose --json --timeout --junit --out --help"
+            opts="-v -h --node --level --repeat --interval-ms --lead-ms --tail-ms --latency --verbose --json --timeout --junit --machine-every --out --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -192,6 +200,10 @@ _dsido() {
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
+                --machine-every)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
                 --out)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
@@ -204,7 +216,7 @@ _dsido() {
             return 0
             ;;
         dsido__subcmd__clipboard)
-            opts="-v -h --verbose --json --timeout --junit --out --help set"
+            opts="-v -h --verbose --json --timeout --junit --machine-every --out --help set"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -215,6 +227,10 @@ _dsido() {
                     return 0
                     ;;
                 --junit)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
+                --machine-every)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
@@ -230,7 +246,7 @@ _dsido() {
             return 0
             ;;
         dsido__subcmd__clipboard__subcmd__set)
-            opts="-v -h --primary --size --mime --hold --keep-content --route --allow-dialogs --dialog-timeout --verbose --json --timeout --junit --out --help"
+            opts="-v -h --primary --size --mime --hold --keep-content --route --allow-dialogs --dialog-timeout --verbose --json --timeout --junit --machine-every --out --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -268,6 +284,10 @@ _dsido() {
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
+                --machine-every)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
                 --out)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
@@ -280,7 +300,7 @@ _dsido() {
             return 0
             ;;
         dsido__subcmd__eis)
-            opts="-v -h --verbose --json --timeout --junit --out --help inject replay"
+            opts="-v -h --verbose --json --timeout --junit --machine-every --out --help inject replay"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -291,6 +311,10 @@ _dsido() {
                     return 0
                     ;;
                 --junit)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
+                --machine-every)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
@@ -306,7 +330,7 @@ _dsido() {
             return 0
             ;;
         dsido__subcmd__eis__subcmd__inject)
-            opts="-v -h --at --to --steps --step-ms --by --button --extent --wait-witness --settle-ms --dialog-timeout --persist --restore-token --verbose --json --timeout --junit --out --help key text click move scroll touch"
+            opts="-v -h --at --to --steps --step-ms --by --button --extent --wait-witness --settle-ms --dialog-timeout --persist --restore-token --verbose --json --timeout --junit --machine-every --out --help key text click move scroll touch"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -368,6 +392,10 @@ _dsido() {
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
+                --machine-every)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
                 --out)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
@@ -380,7 +408,7 @@ _dsido() {
             return 0
             ;;
         dsido__subcmd__eis__subcmd__replay)
-            opts="-v -h --settle-ms --dialog-timeout --persist --restore-token --verbose --json --timeout --junit --out --help"
+            opts="-v -h --settle-ms --dialog-timeout --persist --restore-token --verbose --json --timeout --junit --machine-every --out --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -410,6 +438,10 @@ _dsido() {
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
+                --machine-every)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
                 --out)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
@@ -422,7 +454,7 @@ _dsido() {
             return 0
             ;;
         dsido__subcmd__help)
-            opts="-v -h --verbose --json --timeout --junit --out --help"
+            opts="-v -h --verbose --json --timeout --junit --machine-every --out --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -433,6 +465,10 @@ _dsido() {
                     return 0
                     ;;
                 --junit)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
+                --machine-every)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
@@ -448,7 +484,7 @@ _dsido() {
             return 0
             ;;
         dsido__subcmd__input__subcmd__capture)
-            opts="-v -h --verbose --json --timeout --junit --out --help enable"
+            opts="-v -h --verbose --json --timeout --junit --machine-every --out --help enable"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -459,6 +495,10 @@ _dsido() {
                     return 0
                     ;;
                 --junit)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
+                --machine-every)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
@@ -474,7 +514,7 @@ _dsido() {
             return 0
             ;;
         dsido__subcmd__input__subcmd__capture__subcmd__enable)
-            opts="-d -v -h --duration --capabilities --dialog-timeout --verbose --json --timeout --junit --out --help"
+            opts="-d -v -h --duration --capabilities --dialog-timeout --verbose --json --timeout --junit --machine-every --out --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -504,6 +544,10 @@ _dsido() {
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
+                --machine-every)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
                 --out)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
@@ -516,7 +560,7 @@ _dsido() {
             return 0
             ;;
         dsido__subcmd__kernel)
-            opts="-v -h --verbose --json --timeout --junit --out --help inject replay"
+            opts="-v -h --verbose --json --timeout --junit --machine-every --out --help inject replay"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -527,6 +571,10 @@ _dsido() {
                     return 0
                     ;;
                 --junit)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
+                --machine-every)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
@@ -542,7 +590,7 @@ _dsido() {
             return 0
             ;;
         dsido__subcmd__kernel__subcmd__inject)
-            opts="-v -h --at --to --steps --step-ms --by --button --extent --wait-witness --helper --elevate-with --settle-ms --settle-after-ms --verbose --json --timeout --junit --out --help key text click move scroll touch"
+            opts="-v -h --at --to --steps --step-ms --by --button --extent --wait-witness --helper --elevate-with --settle-ms --settle-after-ms --verbose --json --timeout --junit --machine-every --out --help key text click move scroll touch"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -604,6 +652,10 @@ _dsido() {
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
+                --machine-every)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
                 --out)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
@@ -616,7 +668,7 @@ _dsido() {
             return 0
             ;;
         dsido__subcmd__kernel__subcmd__replay)
-            opts="-v -h --helper --elevate-with --settle-ms --settle-after-ms --verbose --json --timeout --junit --out --help"
+            opts="-v -h --helper --elevate-with --settle-ms --settle-after-ms --verbose --json --timeout --junit --machine-every --out --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -646,6 +698,10 @@ _dsido() {
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
+                --machine-every)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
                 --out)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
@@ -658,7 +714,7 @@ _dsido() {
             return 0
             ;;
         dsido__subcmd__load)
-            opts="-v -h --verbose --json --timeout --junit --out --help cpu memory"
+            opts="-v -h --verbose --json --timeout --junit --machine-every --out --help cpu memory"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -669,6 +725,10 @@ _dsido() {
                     return 0
                     ;;
                 --junit)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
+                --machine-every)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
@@ -684,7 +744,7 @@ _dsido() {
             return 0
             ;;
         dsido__subcmd__load__subcmd__cpu)
-            opts="-d -v -h --workers --duration --verbose --json --timeout --junit --out --help"
+            opts="-d -v -h --workers --duration --verbose --json --timeout --junit --machine-every --out --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -710,6 +770,10 @@ _dsido() {
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
+                --machine-every)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
                 --out)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
@@ -722,7 +786,7 @@ _dsido() {
             return 0
             ;;
         dsido__subcmd__load__subcmd__memory)
-            opts="-d -v -h --mb --duration --verbose --json --timeout --junit --out --help"
+            opts="-d -v -h --mb --duration --verbose --json --timeout --junit --machine-every --out --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -748,6 +812,10 @@ _dsido() {
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
+                --machine-every)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
                 --out)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
@@ -760,7 +828,7 @@ _dsido() {
             return 0
             ;;
         dsido__subcmd__output)
-            opts="-v -h --verbose --json --timeout --junit --out --help set"
+            opts="-v -h --verbose --json --timeout --junit --machine-every --out --help set"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -771,6 +839,10 @@ _dsido() {
                     return 0
                     ;;
                 --junit)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
+                --machine-every)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
@@ -786,7 +858,7 @@ _dsido() {
             return 0
             ;;
         dsido__subcmd__output__subcmd__set)
-            opts="-o -v -h --output --mode --scale --transform --test-only --hold --route --persistent --verbose --json --timeout --junit --out --help"
+            opts="-o -v -h --output --mode --scale --transform --test-only --hold --route --persistent --verbose --json --timeout --junit --machine-every --out --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -828,6 +900,10 @@ _dsido() {
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
+                --machine-every)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
                 --out)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
@@ -840,7 +916,7 @@ _dsido() {
             return 0
             ;;
         dsido__subcmd__screen)
-            opts="-v -h --verbose --json --timeout --junit --out --help animate"
+            opts="-v -h --verbose --json --timeout --junit --machine-every --out --help animate"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -851,6 +927,10 @@ _dsido() {
                     return 0
                     ;;
                 --junit)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
+                --machine-every)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
@@ -866,7 +946,7 @@ _dsido() {
             return 0
             ;;
         dsido__subcmd__screen__subcmd__animate)
-            opts="-d -o -v -h --duration --rate --pattern --fullscreen --output --soak --soak-cap --soak-progress --inhibit-idle --verbose --json --timeout --junit --out --help"
+            opts="-d -o -v -h --duration --rate --pattern --fullscreen --output --soak --soak-cap --soak-progress --inhibit-idle --verbose --json --timeout --junit --machine-every --out --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -916,6 +996,10 @@ _dsido() {
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
+                --machine-every)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
                 --out)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
@@ -928,7 +1012,7 @@ _dsido() {
             return 0
             ;;
         dsido__subcmd__session)
-            opts="-v -h --verbose --json --timeout --junit --out --help inhibit"
+            opts="-v -h --verbose --json --timeout --junit --machine-every --out --help inhibit"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -939,6 +1023,10 @@ _dsido() {
                     return 0
                     ;;
                 --junit)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
+                --machine-every)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
@@ -954,7 +1042,7 @@ _dsido() {
             return 0
             ;;
         dsido__subcmd__session__subcmd__inhibit)
-            opts="-d -v -h --what --duration --verbose --json --timeout --junit --out --help"
+            opts="-d -v -h --what --duration --verbose --json --timeout --junit --machine-every --out --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -980,6 +1068,10 @@ _dsido() {
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
+                --machine-every)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
                 --out)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
@@ -992,7 +1084,7 @@ _dsido() {
             return 0
             ;;
         dsido__subcmd__wlr)
-            opts="-v -h --verbose --json --timeout --junit --out --help inject replay"
+            opts="-v -h --verbose --json --timeout --junit --machine-every --out --help inject replay"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -1003,6 +1095,10 @@ _dsido() {
                     return 0
                     ;;
                 --junit)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
+                --machine-every)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
@@ -1018,7 +1114,7 @@ _dsido() {
             return 0
             ;;
         dsido__subcmd__wlr__subcmd__inject)
-            opts="-v -h --at --to --steps --step-ms --by --button --extent --wait-witness --layout --verbose --json --timeout --junit --out --help key text click move scroll touch"
+            opts="-v -h --at --to --steps --step-ms --by --button --extent --wait-witness --layout --verbose --json --timeout --junit --machine-every --out --help key text click move scroll touch"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -1068,6 +1164,10 @@ _dsido() {
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
+                --machine-every)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
                 --out)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
@@ -1080,7 +1180,7 @@ _dsido() {
             return 0
             ;;
         dsido__subcmd__wlr__subcmd__replay)
-            opts="-v -h --verbose --json --timeout --junit --out --help"
+            opts="-v -h --verbose --json --timeout --junit --machine-every --out --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -1091,6 +1191,10 @@ _dsido() {
                     return 0
                     ;;
                 --junit)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
+                --machine-every)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;

@@ -1,10 +1,10 @@
 .ie \n(.g .ds Aq \(aq
 .el .ds Aq '
-.TH dsido-eis-inject 1  "lamco-dsi-tools 0.4.2" "User Commands"
+.TH dsido-eis-inject 1  "lamco-dsi-tools 0.5.0" "User Commands"
 .SH NAME
 dsido\-eis\-inject \- Inject a key, text, a click, a pointer motion or a scroll
 .SH SYNOPSIS
-\fBdsido eis inject\fR [\fB\-\-at\fR] [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-\-json\fR] [\fB\-\-to\fR] [\fB\-\-steps\fR] [\fB\-\-timeout\fR] [\fB\-\-junit\fR] [\fB\-\-step\-ms\fR] [\fB\-\-by\fR] [\fB\-\-out\fR] [\fB\-\-button\fR] [\fB\-\-extent\fR] [\fB\-\-wait\-witness\fR] [\fB\-\-settle\-ms\fR] [\fB\-\-dialog\-timeout\fR] [\fB\-\-persist\fR] [\fB\-\-restore\-token\fR] [\fB\-h\fR|\fB\-\-help\fR] <\fIACTION\fR> [\fIVALUE\fR] 
+\fBdsido eis inject\fR [\fB\-\-at\fR] [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-\-json\fR] [\fB\-\-to\fR] [\fB\-\-steps\fR] [\fB\-\-timeout\fR] [\fB\-\-junit\fR] [\fB\-\-step\-ms\fR] [\fB\-\-by\fR] [\fB\-\-machine\-every\fR] [\fB\-\-button\fR] [\fB\-\-out\fR] [\fB\-\-extent\fR] [\fB\-\-wait\-witness\fR] [\fB\-\-settle\-ms\fR] [\fB\-\-dialog\-timeout\fR] [\fB\-\-persist\fR] [\fB\-\-restore\-token\fR] [\fB\-h\fR|\fB\-\-help\fR] <\fIACTION\fR> [\fIVALUE\fR] 
 .SH DESCRIPTION
 Inject a key, text, a click, a pointer motion or a scroll
 .SH OPTIONS
@@ -36,8 +36,8 @@ touch drag: How long after each motion the next is sent, in milliseconds (defaul
 \fB\-\-by\fR \fI<dx,dy>\fR
 move: A relative motion, as dx,dy. scroll: Wheel notches, as dx,dy (positive is right and down)
 .TP
-\fB\-\-out\fR \fI<FILE>\fR
-Also write the command\*(Aqs capture, as JSON, to this file
+\fB\-\-machine\-every\fR \fI<DURATION>\fR
+Beside the readings at the start and at the end, read the machine\*(Aqs state this often while a command records for a window (as 1s or 500ms; 100ms at least)
 .TP
 \fB\-\-button\fR \fI<BUTTON>\fR [default: left]
 click: The button
@@ -53,6 +53,9 @@ right
 .IP \(bu 2
 middle
 .RE
+.TP
+\fB\-\-out\fR \fI<FILE>\fR
+Also write the command\*(Aqs capture, as JSON, to this file
 .TP
 \fB\-\-extent\fR \fI<w,h>\fR [default: 1920,1080]
 The area absolute positions are in, as width,height

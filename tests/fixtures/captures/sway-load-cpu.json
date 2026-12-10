@@ -194,6 +194,122 @@
             {
               "list": []
             }
+          ],
+          [
+            "clock_ticks_per_second",
+            {
+              "u64": 100
+            }
+          ],
+          [
+            "cpu_ticks",
+            {
+              "map": [
+                [
+                  "user",
+                  {
+                    "u64": 812000
+                  }
+                ],
+                [
+                  "nice",
+                  {
+                    "u64": 1200
+                  }
+                ],
+                [
+                  "system",
+                  {
+                    "u64": 201000
+                  }
+                ],
+                [
+                  "idle",
+                  {
+                    "u64": 9400000
+                  }
+                ],
+                [
+                  "iowait",
+                  {
+                    "u64": 3100
+                  }
+                ],
+                [
+                  "irq",
+                  {
+                    "u64": 0
+                  }
+                ],
+                [
+                  "softirq",
+                  {
+                    "u64": 2050
+                  }
+                ],
+                [
+                  "steal",
+                  {
+                    "u64": 0
+                  }
+                ],
+                [
+                  "guest",
+                  {
+                    "u64": 0
+                  }
+                ],
+                [
+                  "guest_nice",
+                  {
+                    "u64": 0
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "compositor_process",
+            {
+              "map": [
+                [
+                  "source",
+                  {
+                    "str": "SO_PEERCRED of the Wayland socket, read once when the command started, then /proc/<pid>/stat at each reading"
+                  }
+                ],
+                [
+                  "pid",
+                  {
+                    "i32": 1211
+                  }
+                ],
+                [
+                  "comm",
+                  {
+                    "str": "sway"
+                  }
+                ],
+                [
+                  "utime_ticks",
+                  {
+                    "u64": 30410
+                  }
+                ],
+                [
+                  "stime_ticks",
+                  {
+                    "u64": 9880
+                  }
+                ],
+                [
+                  "starttime_ticks",
+                  {
+                    "u64": 2104
+                  }
+                ]
+              ]
+            }
           ]
         ]
       }
@@ -639,6 +755,122 @@
             "loads_running",
             {
               "list": []
+            }
+          ],
+          [
+            "clock_ticks_per_second",
+            {
+              "u64": 100
+            }
+          ],
+          [
+            "cpu_ticks",
+            {
+              "map": [
+                [
+                  "user",
+                  {
+                    "u64": 1053000
+                  }
+                ],
+                [
+                  "nice",
+                  {
+                    "u64": 1200
+                  }
+                ],
+                [
+                  "system",
+                  {
+                    "u64": 202900
+                  }
+                ],
+                [
+                  "idle",
+                  {
+                    "u64": 9636800
+                  }
+                ],
+                [
+                  "iowait",
+                  {
+                    "u64": 3220
+                  }
+                ],
+                [
+                  "irq",
+                  {
+                    "u64": 0
+                  }
+                ],
+                [
+                  "softirq",
+                  {
+                    "u64": 2230
+                  }
+                ],
+                [
+                  "steal",
+                  {
+                    "u64": 0
+                  }
+                ],
+                [
+                  "guest",
+                  {
+                    "u64": 0
+                  }
+                ],
+                [
+                  "guest_nice",
+                  {
+                    "u64": 0
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "compositor_process",
+            {
+              "map": [
+                [
+                  "source",
+                  {
+                    "str": "SO_PEERCRED of the Wayland socket, read once when the command started, then /proc/<pid>/stat at each reading"
+                  }
+                ],
+                [
+                  "pid",
+                  {
+                    "i32": 1211
+                  }
+                ],
+                [
+                  "comm",
+                  {
+                    "str": "sway"
+                  }
+                ],
+                [
+                  "utime_ticks",
+                  {
+                    "u64": 30720
+                  }
+                ],
+                [
+                  "stime_ticks",
+                  {
+                    "u64": 9975
+                  }
+                ],
+                [
+                  "starttime_ticks",
+                  {
+                    "u64": 2104
+                  }
+                ]
+              ]
             }
           ]
         ]

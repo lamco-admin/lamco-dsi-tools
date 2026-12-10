@@ -107,6 +107,33 @@ fn read_paths(
     statements
 }
 
+/// What the rows of a route's buffers with no marker held, as `dsitell
+/// glass` says it, on those buffers' records. Nothing when no such buffer
+/// says.
+fn rows_held(
+    route: &str,
+    reads: &[(usize, &Record)],
+    account: &glass::ReadAccount,
+) -> Option<Statement> {
+    let line = account
+        .rows_held
+        .as_ref()
+        .and_then(glass::HeldAccount::line)?;
+    let unmarked: Vec<usize> = reads
+        .iter()
+        .filter(|(_, r)| matches!(outcome(r), Some("not_found" | "not_decodable")))
+        .map(|(index, _)| *index)
+        .collect();
+    Some(Statement::on_records(
+        line.replacen(
+            "What the rows held, as read,",
+            &format!("What the rows held of `{route}`, as read,"),
+            1,
+        ),
+        unmarked,
+    ))
+}
+
 /// What is said of buffers with no marker that were read while the session
 /// was locked or idle. Nothing when there were none.
 fn unmarked_while_away_note(count: usize) -> String {
@@ -176,6 +203,7 @@ pub(super) fn statements(view: &View<'_>, raised: &mut Raised) -> Vec<Statement>
                 .count(),
         );
         statements.push(searched(&route, &account, all, &lock_screen));
+        statements.extend(rows_held(&route, &reads, &account));
 
         for emitter in ["animation", "witness"] {
             let counters = decoded(&reads, emitter);

@@ -34,6 +34,7 @@ use wayland_protocols_wlr::screencopy::v1::client::{
     zwlr_screencopy_manager_v1::ZwlrScreencopyManagerV1,
 };
 
+use super::buffer_kind::BufferKind;
 use super::marker_read::{self, Geometry, PoolReader};
 use super::outputs::{
     self, CapturePlan, OutputMember, SeenOutput, observed, output_member_record, outputs_to_capture,
@@ -98,15 +99,19 @@ pub(crate) enum InstrumentOp {
         output_name: Option<String>,
         overlay_cursor: bool,
     },
-    /// The shared-memory buffer the frames are copied into.
+    /// The buffer the frames are copied into, which the instrument made.
     CreateBuffer {
+        kind: BufferKind,
         width: u32,
         height: u32,
         stride: u32,
         format: String,
+        /// The bytes the buffer was made over.
+        size: u64,
     },
-    /// The copy request, sent once the compositor has described the buffer.
-    Copy { with_damage: bool },
+    /// The copy request, sent once the compositor has described the buffer,
+    /// and the kind of buffer it names.
+    Copy { with_damage: bool, into: BufferKind },
 }
 
 // ── Pure dissection: native member → faithful Record ───────────────────────
@@ -241,27 +246,31 @@ pub(crate) fn instrument_op_record(
             Phase::Created,
         ),
         InstrumentOp::CreateBuffer {
+            kind,
             width,
             height,
             stride,
             format,
+            size,
         } => (
             "create_buffer",
             vec![
+                kind.field(),
                 ("width".to_owned(), Native::U32(*width)),
                 ("height".to_owned(), Native::U32(*height)),
                 ("stride".to_owned(), Native::U32(*stride)),
                 ("format".to_owned(), Native::Str(format.clone())),
+                ("size".to_owned(), Native::U64(*size)),
             ],
             Phase::Updated,
         ),
-        InstrumentOp::Copy { with_damage } => (
+        InstrumentOp::Copy { with_damage, into } => (
             if *with_damage {
                 "copy_with_damage"
             } else {
                 "copy"
             },
-            Vec::new(),
+            vec![into.field()],
             Phase::Updated,
         ),
     };
@@ -513,6 +522,8 @@ pub(crate) fn dissector(window: Arc<RequestedWindow>) -> Box<dyn Dissector> {
 struct ShmBuffer {
     spec: BufferSpec,
     buffer: WlBuffer,
+    /// The bytes of the pool the buffer was made over.
+    size: u64,
     /// The memory behind the buffer. It has to outlive the pool's use of it,
     /// and is what the buffer's pixels are read back through.
     backing: File,
@@ -543,6 +554,7 @@ fn allocate(
     Ok(ShmBuffer {
         spec: spec.clone(),
         buffer,
+        size,
         backing,
     })
 }
@@ -724,9 +736,13 @@ fn capture_output(
             // A buffer is kept from frame to frame and replaced when the
             // compositor asks for a different one, as after a mode change.
             if held.as_ref().is_none_or(|have| have.spec != wanted) {
-                *held = Some(allocate(shm, &wanted, &qh)?);
+                let made = allocate(shm, &wanted, &qh)?;
+                let size = made.size;
+                *held = Some(made);
                 state.records.push(instrument_op_record(
                     &InstrumentOp::CreateBuffer {
+                        kind: BufferKind::Shm,
+                        size,
                         width: wanted.width,
                         height: wanted.height,
                         stride: wanted.stride,
@@ -739,7 +755,10 @@ fn capture_output(
             let buffer = &held.as_ref().context("no capture buffer")?.buffer;
             let with_damage = copies_with_damage(serial, state.manager_version);
             state.records.push(instrument_op_record(
-                &InstrumentOp::Copy { with_damage },
+                &InstrumentOp::Copy {
+                    with_damage,
+                    into: BufferKind::Shm,
+                },
                 Some(serial),
                 timing::monotonic_now_ns(),
             ));
@@ -881,24 +900,52 @@ mod tests {
                 .is_some()
         );
 
-        let copy = instrument_op_record(&InstrumentOp::Copy { with_damage: false }, Some(4), 1);
+        let copy = instrument_op_record(
+            &InstrumentOp::Copy {
+                with_damage: false,
+                into: BufferKind::Shm,
+            },
+            Some(4),
+            1,
+        );
         assert_eq!(copy.member, "copy");
         assert_eq!(copy.batch_ref, Some(4));
-        let damaged = instrument_op_record(&InstrumentOp::Copy { with_damage: true }, Some(5), 1);
+        let damaged = instrument_op_record(
+            &InstrumentOp::Copy {
+                with_damage: true,
+                into: BufferKind::Shm,
+            },
+            Some(5),
+            1,
+        );
         assert_eq!(damaged.member, "copy_with_damage");
+        // Each copy request says which kind of buffer it names.
+        for request in [&copy, &damaged] {
+            assert_eq!(
+                request.field("buffer_kind").and_then(Native::as_str),
+                Some("shm")
+            );
+        }
 
         let buffer = instrument_op_record(
             &InstrumentOp::CreateBuffer {
+                kind: BufferKind::Shm,
                 width: 2,
                 height: 2,
                 stride: 8,
                 format: "Xrgb8888".to_owned(),
+                size: 16,
             },
             None,
             1,
         );
         assert_eq!(buffer.batch_ref, None);
         assert!(buffer.resource.is_none());
+        assert_eq!(
+            buffer.field("buffer_kind").and_then(Native::as_str),
+            Some("shm")
+        );
+        assert_eq!(buffer.field("size").and_then(Native::as_u64), Some(16));
     }
 
     #[test]
@@ -930,6 +977,7 @@ mod tests {
             instrument_op_record(
                 &InstrumentOp::Copy {
                     with_damage: serial > 0,
+                    into: BufferKind::Shm,
                 },
                 Some(serial),
                 requested_ns + 200,
@@ -966,10 +1014,12 @@ mod tests {
             1,
             instrument_op_record(
                 &InstrumentOp::CreateBuffer {
+                    kind: BufferKind::Shm,
                     width: 1920,
                     height: 1080,
                     stride: 7680,
                     format: "Xrgb8888".to_owned(),
+                    size: 8_294_400,
                 },
                 None,
                 1_000_150,

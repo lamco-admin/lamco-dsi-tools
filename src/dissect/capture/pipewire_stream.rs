@@ -564,7 +564,8 @@ pub(crate) enum ReadBy {
 /// How the pixels of a buffer's first data block are read, or why they are
 /// not. What [`why_not_read`] says stands, with one case more: A DMA-BUF the
 /// client library did not map is read through the helper crate when that is
-/// allowed and the stream's format is fixed on the linear modifier. A format
+/// allowed and the stream's format is fixed on the linear modifier, which
+/// `marker_read::through_helper` decides. A format
 /// that names no modifier but the implicit one has a layout that is the
 /// driver's own, and is not read that way: Its reason stays what it was.
 pub(crate) fn read_by(
@@ -576,7 +577,9 @@ pub(crate) fn read_by(
     match why_not_read(kind, flags, mapped, layout) {
         None => ReadBy::Library,
         Some(_)
-            if helper_allowed && kind == DATA_DMA_BUF && !mapped && *layout == Layout::Linear =>
+            if kind == DATA_DMA_BUF
+                && !mapped
+                && marker_read::through_helper(layout, helper_allowed).is_ok() =>
         {
             ReadBy::Helper
         }
@@ -1054,6 +1057,8 @@ mod tests {
                 started_ns: ended_ns - 300,
                 ended_ns,
                 read_path: None,
+                map_stride: None,
+                rows_held: None,
             },
             memory: memory_of(MEM_FD, 1, true, &Layout::NotNamed),
         };
@@ -1774,6 +1779,8 @@ mod tests {
                 started_ns: ended_ns - 1,
                 ended_ns,
                 read_path: None,
+                map_stride: None,
+                rows_held: None,
             },
             memory: String::new(),
         };
@@ -1854,6 +1861,8 @@ mod tests {
             started_ns: stamps(theirs).0,
             ended_ns: stamps(theirs).1,
             read_path: Some(HELPER_PATH),
+            map_stride: None,
+            rows_held: None,
         };
         let ours = |looked: Looked, index: u64| {
             member_to_record(

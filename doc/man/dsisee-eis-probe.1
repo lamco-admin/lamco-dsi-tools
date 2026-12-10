@@ -1,10 +1,10 @@
 .ie \n(.g .ds Aq \(aq
 .el .ds Aq '
-.TH dsisee-eis-probe 1  "lamco-dsi-tools 0.4.2" "User Commands"
+.TH dsisee-eis-probe 1  "lamco-dsi-tools 0.5.0" "User Commands"
 .SH NAME
 dsisee\-eis\-probe \- Open a libei connection through the portal and report its life
 .SH SYNOPSIS
-\fBdsisee eis probe\fR [\fB\-d\fR|\fB\-\-duration\fR] [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-f\fR|\fB\-\-format\fR] [\fB\-\-json\fR] [\fB\-\-dialog\-timeout\fR] [\fB\-\-timeout\fR] [\fB\-\-junit\fR] [\fB\-\-persist\fR] [\fB\-\-out\fR] [\fB\-\-restore\-token\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBdsisee eis probe\fR [\fB\-d\fR|\fB\-\-duration\fR] [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-f\fR|\fB\-\-format\fR] [\fB\-\-json\fR] [\fB\-\-dialog\-timeout\fR] [\fB\-\-timeout\fR] [\fB\-\-junit\fR] [\fB\-\-persist\fR] [\fB\-\-machine\-every\fR] [\fB\-\-restore\-token\fR] [\fB\-\-out\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Open a libei connection through the portal and report its life
 .SH OPTIONS
@@ -45,11 +45,14 @@ transient: For as long as the program that asked is running
 permanent: Until a person revokes it
 .RE
 .TP
-\fB\-\-out\fR \fI<FILE>\fR
-Also write the command\*(Aqs capture, as JSON, to this file
+\fB\-\-machine\-every\fR \fI<DURATION>\fR
+Beside the readings at the start and at the end, read the machine\*(Aqs state this often while a command records for a window (as 1s or 500ms; 100ms at least)
 .TP
 \fB\-\-restore\-token\fR \fI<FILE>\fR
 Portal session: The file a restore token is read from and sent when it holds one, and a token the portal issues is written to (mode 0600)
+.TP
+\fB\-\-out\fR \fI<FILE>\fR
+Also write the command\*(Aqs capture, as JSON, to this file
 .TP
 \fB\-h\fR, \fB\-\-help\fR
 Print help (see a summary with \*(Aq\-h\*(Aq)

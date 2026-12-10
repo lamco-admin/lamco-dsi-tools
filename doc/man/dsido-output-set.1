@@ -1,10 +1,10 @@
 .ie \n(.g .ds Aq \(aq
 .el .ds Aq '
-.TH dsido-output-set 1  "lamco-dsi-tools 0.4.2" "User Commands"
+.TH dsido-output-set 1  "lamco-dsi-tools 0.5.0" "User Commands"
 .SH NAME
 dsido\-output\-set \- Test a change of an output, apply it, hold it, and restore the state
 .SH SYNOPSIS
-\fBdsido output set\fR [\fB\-o\fR|\fB\-\-output\fR] [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-\-json\fR] [\fB\-\-mode\fR] [\fB\-\-scale\fR] [\fB\-\-timeout\fR] [\fB\-\-junit\fR] [\fB\-\-transform\fR] [\fB\-\-out\fR] [\fB\-\-test\-only\fR] [\fB\-\-hold\fR] [\fB\-\-route\fR] [\fB\-\-persistent\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBdsido output set\fR [\fB\-o\fR|\fB\-\-output\fR] [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-\-json\fR] [\fB\-\-mode\fR] [\fB\-\-scale\fR] [\fB\-\-timeout\fR] [\fB\-\-junit\fR] [\fB\-\-transform\fR] [\fB\-\-machine\-every\fR] [\fB\-\-test\-only\fR] [\fB\-\-hold\fR] [\fB\-\-out\fR] [\fB\-\-route\fR] [\fB\-\-persistent\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Test a change of an output, apply it, hold it, and restore the state
 .SH OPTIONS
@@ -33,14 +33,17 @@ Write a JUnit XML test report after execution
 \fB\-\-transform\fR \fI<TRANSFORM>\fR
 The transform to set: normal, 90, 180, 270, flipped, `flipped_90`, `flipped_180` or `flipped_270`
 .TP
-\fB\-\-out\fR \fI<FILE>\fR
-Also write the command\*(Aqs capture, as JSON, to this file
+\fB\-\-machine\-every\fR \fI<DURATION>\fR
+Beside the readings at the start and at the end, read the machine\*(Aqs state this often while a command records for a window (as 1s or 500ms; 100ms at least)
 .TP
 \fB\-\-test\-only\fR
 Ask the desktop whether it would take the change, and apply nothing
 .TP
 \fB\-\-hold\fR \fI<SECONDS>\fR [default: 5]
 How long to hold the change before the prior state is applied again, in seconds
+.TP
+\fB\-\-out\fR \fI<FILE>\fR
+Also write the command\*(Aqs capture, as JSON, to this file
 .TP
 \fB\-\-route\fR \fI<ROUTE>\fR [default: auto]
 The interface to change the output through

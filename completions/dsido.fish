@@ -1,6 +1,6 @@
 # Print an optspec for argparse to handle cmd's options that are independent of any subcommand.
 function __fish_dsido_global_optspecs
-    string join \n v/verbose json timeout= junit= out= h/help V/version
+    string join \n v/verbose json timeout= junit= machine-every= out= h/help V/version
 end
 
 function __fish_dsido_needs_command
@@ -26,6 +26,7 @@ end
 
 complete -c dsido -n "__fish_dsido_needs_command" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsido -n "__fish_dsido_needs_command" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsido -n "__fish_dsido_needs_command" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsido -n "__fish_dsido_needs_command" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsido -n "__fish_dsido_needs_command" -s v -l verbose -d 'Enable verbose output'
 complete -c dsido -n "__fish_dsido_needs_command" -l json -d 'Output JSON instead of human-readable text'
@@ -44,6 +45,7 @@ complete -c dsido -n "__fish_dsido_needs_command" -f -a "session" -d 'The sessio
 complete -c dsido -n "__fish_dsido_needs_command" -f -a "help" -d 'Show command help: all commands, one group, or one command'
 complete -c dsido -n "__fish_dsido_using_subcommand eis; and not __fish_seen_subcommand_from inject replay" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand eis; and not __fish_seen_subcommand_from inject replay" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsido -n "__fish_dsido_using_subcommand eis; and not __fish_seen_subcommand_from inject replay" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand eis; and not __fish_seen_subcommand_from inject replay" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsido -n "__fish_dsido_using_subcommand eis; and not __fish_seen_subcommand_from inject replay" -s v -l verbose -d 'Enable verbose output'
 complete -c dsido -n "__fish_dsido_using_subcommand eis; and not __fish_seen_subcommand_from inject replay" -l json -d 'Output JSON instead of human-readable text'
@@ -68,6 +70,7 @@ permanent\t'Until a person revokes it'"
 complete -c dsido -n "__fish_dsido_using_subcommand eis; and __fish_seen_subcommand_from inject" -l restore-token -d 'Portal session: The file a restore token is read from and sent when it holds one, and a token the portal issues is written to (mode 0600)' -r -F
 complete -c dsido -n "__fish_dsido_using_subcommand eis; and __fish_seen_subcommand_from inject" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand eis; and __fish_seen_subcommand_from inject" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsido -n "__fish_dsido_using_subcommand eis; and __fish_seen_subcommand_from inject" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand eis; and __fish_seen_subcommand_from inject" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsido -n "__fish_dsido_using_subcommand eis; and __fish_seen_subcommand_from inject" -s v -l verbose -d 'Enable verbose output'
 complete -c dsido -n "__fish_dsido_using_subcommand eis; and __fish_seen_subcommand_from inject" -l json -d 'Output JSON instead of human-readable text'
@@ -80,12 +83,14 @@ permanent\t'Until a person revokes it'"
 complete -c dsido -n "__fish_dsido_using_subcommand eis; and __fish_seen_subcommand_from replay" -l restore-token -d 'Portal session: The file a restore token is read from and sent when it holds one, and a token the portal issues is written to (mode 0600)' -r -F
 complete -c dsido -n "__fish_dsido_using_subcommand eis; and __fish_seen_subcommand_from replay" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand eis; and __fish_seen_subcommand_from replay" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsido -n "__fish_dsido_using_subcommand eis; and __fish_seen_subcommand_from replay" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand eis; and __fish_seen_subcommand_from replay" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsido -n "__fish_dsido_using_subcommand eis; and __fish_seen_subcommand_from replay" -s v -l verbose -d 'Enable verbose output'
 complete -c dsido -n "__fish_dsido_using_subcommand eis; and __fish_seen_subcommand_from replay" -l json -d 'Output JSON instead of human-readable text'
 complete -c dsido -n "__fish_dsido_using_subcommand eis; and __fish_seen_subcommand_from replay" -s h -l help -d 'Print help (see more with \'--help\')'
 complete -c dsido -n "__fish_dsido_using_subcommand wlr; and not __fish_seen_subcommand_from inject replay" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand wlr; and not __fish_seen_subcommand_from inject replay" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsido -n "__fish_dsido_using_subcommand wlr; and not __fish_seen_subcommand_from inject replay" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand wlr; and not __fish_seen_subcommand_from inject replay" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsido -n "__fish_dsido_using_subcommand wlr; and not __fish_seen_subcommand_from inject replay" -s v -l verbose -d 'Enable verbose output'
 complete -c dsido -n "__fish_dsido_using_subcommand wlr; and not __fish_seen_subcommand_from inject replay" -l json -d 'Output JSON instead of human-readable text'
@@ -105,18 +110,21 @@ complete -c dsido -n "__fish_dsido_using_subcommand wlr; and __fish_seen_subcomm
 complete -c dsido -n "__fish_dsido_using_subcommand wlr; and __fish_seen_subcommand_from inject" -l layout -d 'The keyboard layout to upload and to type a text on, as an XKB layout or layout,variant (us, gb, de, fr; default: us)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand wlr; and __fish_seen_subcommand_from inject" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand wlr; and __fish_seen_subcommand_from inject" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsido -n "__fish_dsido_using_subcommand wlr; and __fish_seen_subcommand_from inject" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand wlr; and __fish_seen_subcommand_from inject" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsido -n "__fish_dsido_using_subcommand wlr; and __fish_seen_subcommand_from inject" -s v -l verbose -d 'Enable verbose output'
 complete -c dsido -n "__fish_dsido_using_subcommand wlr; and __fish_seen_subcommand_from inject" -l json -d 'Output JSON instead of human-readable text'
 complete -c dsido -n "__fish_dsido_using_subcommand wlr; and __fish_seen_subcommand_from inject" -s h -l help -d 'Print help (see more with \'--help\')'
 complete -c dsido -n "__fish_dsido_using_subcommand wlr; and __fish_seen_subcommand_from replay" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand wlr; and __fish_seen_subcommand_from replay" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsido -n "__fish_dsido_using_subcommand wlr; and __fish_seen_subcommand_from replay" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand wlr; and __fish_seen_subcommand_from replay" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsido -n "__fish_dsido_using_subcommand wlr; and __fish_seen_subcommand_from replay" -s v -l verbose -d 'Enable verbose output'
 complete -c dsido -n "__fish_dsido_using_subcommand wlr; and __fish_seen_subcommand_from replay" -l json -d 'Output JSON instead of human-readable text'
 complete -c dsido -n "__fish_dsido_using_subcommand wlr; and __fish_seen_subcommand_from replay" -s h -l help -d 'Print help'
 complete -c dsido -n "__fish_dsido_using_subcommand kernel; and not __fish_seen_subcommand_from inject replay" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand kernel; and not __fish_seen_subcommand_from inject replay" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsido -n "__fish_dsido_using_subcommand kernel; and not __fish_seen_subcommand_from inject replay" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand kernel; and not __fish_seen_subcommand_from inject replay" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsido -n "__fish_dsido_using_subcommand kernel; and not __fish_seen_subcommand_from inject replay" -s v -l verbose -d 'Enable verbose output'
 complete -c dsido -n "__fish_dsido_using_subcommand kernel; and not __fish_seen_subcommand_from inject replay" -l json -d 'Output JSON instead of human-readable text'
@@ -139,6 +147,7 @@ complete -c dsido -n "__fish_dsido_using_subcommand kernel; and __fish_seen_subc
 complete -c dsido -n "__fish_dsido_using_subcommand kernel; and __fish_seen_subcommand_from inject" -l settle-after-ms -d 'How long the device is kept after the last step before it is removed, in milliseconds' -r
 complete -c dsido -n "__fish_dsido_using_subcommand kernel; and __fish_seen_subcommand_from inject" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand kernel; and __fish_seen_subcommand_from inject" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsido -n "__fish_dsido_using_subcommand kernel; and __fish_seen_subcommand_from inject" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand kernel; and __fish_seen_subcommand_from inject" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsido -n "__fish_dsido_using_subcommand kernel; and __fish_seen_subcommand_from inject" -s v -l verbose -d 'Enable verbose output'
 complete -c dsido -n "__fish_dsido_using_subcommand kernel; and __fish_seen_subcommand_from inject" -l json -d 'Output JSON instead of human-readable text'
@@ -149,12 +158,14 @@ complete -c dsido -n "__fish_dsido_using_subcommand kernel; and __fish_seen_subc
 complete -c dsido -n "__fish_dsido_using_subcommand kernel; and __fish_seen_subcommand_from replay" -l settle-after-ms -d 'How long the device is kept after the last step before it is removed, in milliseconds' -r
 complete -c dsido -n "__fish_dsido_using_subcommand kernel; and __fish_seen_subcommand_from replay" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand kernel; and __fish_seen_subcommand_from replay" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsido -n "__fish_dsido_using_subcommand kernel; and __fish_seen_subcommand_from replay" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand kernel; and __fish_seen_subcommand_from replay" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsido -n "__fish_dsido_using_subcommand kernel; and __fish_seen_subcommand_from replay" -s v -l verbose -d 'Enable verbose output'
 complete -c dsido -n "__fish_dsido_using_subcommand kernel; and __fish_seen_subcommand_from replay" -l json -d 'Output JSON instead of human-readable text'
 complete -c dsido -n "__fish_dsido_using_subcommand kernel; and __fish_seen_subcommand_from replay" -s h -l help -d 'Print help'
 complete -c dsido -n "__fish_dsido_using_subcommand input-capture; and not __fish_seen_subcommand_from enable" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand input-capture; and not __fish_seen_subcommand_from enable" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsido -n "__fish_dsido_using_subcommand input-capture; and not __fish_seen_subcommand_from enable" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand input-capture; and not __fish_seen_subcommand_from enable" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsido -n "__fish_dsido_using_subcommand input-capture; and not __fish_seen_subcommand_from enable" -s v -l verbose -d 'Enable verbose output'
 complete -c dsido -n "__fish_dsido_using_subcommand input-capture; and not __fish_seen_subcommand_from enable" -l json -d 'Output JSON instead of human-readable text'
@@ -167,12 +178,14 @@ touchscreen\t''"
 complete -c dsido -n "__fish_dsido_using_subcommand input-capture; and __fish_seen_subcommand_from enable" -l dialog-timeout -d 'Longest wait for the permission dialog to be answered, in seconds (0 = no limit)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand input-capture; and __fish_seen_subcommand_from enable" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand input-capture; and __fish_seen_subcommand_from enable" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsido -n "__fish_dsido_using_subcommand input-capture; and __fish_seen_subcommand_from enable" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand input-capture; and __fish_seen_subcommand_from enable" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsido -n "__fish_dsido_using_subcommand input-capture; and __fish_seen_subcommand_from enable" -s v -l verbose -d 'Enable verbose output'
 complete -c dsido -n "__fish_dsido_using_subcommand input-capture; and __fish_seen_subcommand_from enable" -l json -d 'Output JSON instead of human-readable text'
 complete -c dsido -n "__fish_dsido_using_subcommand input-capture; and __fish_seen_subcommand_from enable" -s h -l help -d 'Print help'
 complete -c dsido -n "__fish_dsido_using_subcommand clipboard; and not __fish_seen_subcommand_from set" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand clipboard; and not __fish_seen_subcommand_from set" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsido -n "__fish_dsido_using_subcommand clipboard; and not __fish_seen_subcommand_from set" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand clipboard; and not __fish_seen_subcommand_from set" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsido -n "__fish_dsido_using_subcommand clipboard; and not __fish_seen_subcommand_from set" -s v -l verbose -d 'Enable verbose output'
 complete -c dsido -n "__fish_dsido_using_subcommand clipboard; and not __fish_seen_subcommand_from set" -l json -d 'Output JSON instead of human-readable text'
@@ -189,6 +202,7 @@ portal\t'The portal\'s Clipboard interface, which shows a permission dialog'"
 complete -c dsido -n "__fish_dsido_using_subcommand clipboard; and __fish_seen_subcommand_from set" -l dialog-timeout -d 'Longest wait for the permission dialog to be answered, in seconds (0 = no limit)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand clipboard; and __fish_seen_subcommand_from set" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand clipboard; and __fish_seen_subcommand_from set" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsido -n "__fish_dsido_using_subcommand clipboard; and __fish_seen_subcommand_from set" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand clipboard; and __fish_seen_subcommand_from set" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsido -n "__fish_dsido_using_subcommand clipboard; and __fish_seen_subcommand_from set" -l primary -d 'Set the primary selection, which a middle click pastes, and not the clipboard'
 complete -c dsido -n "__fish_dsido_using_subcommand clipboard; and __fish_seen_subcommand_from set" -l allow-dialogs -d 'Let --route auto take the portal route, which shows a permission dialog'
@@ -197,6 +211,7 @@ complete -c dsido -n "__fish_dsido_using_subcommand clipboard; and __fish_seen_s
 complete -c dsido -n "__fish_dsido_using_subcommand clipboard; and __fish_seen_subcommand_from set" -s h -l help -d 'Print help (see more with \'--help\')'
 complete -c dsido -n "__fish_dsido_using_subcommand output; and not __fish_seen_subcommand_from set" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand output; and not __fish_seen_subcommand_from set" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsido -n "__fish_dsido_using_subcommand output; and not __fish_seen_subcommand_from set" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand output; and not __fish_seen_subcommand_from set" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsido -n "__fish_dsido_using_subcommand output; and not __fish_seen_subcommand_from set" -s v -l verbose -d 'Enable verbose output'
 complete -c dsido -n "__fish_dsido_using_subcommand output; and not __fish_seen_subcommand_from set" -l json -d 'Output JSON instead of human-readable text'
@@ -213,6 +228,7 @@ mutter\t'`org.gnome.Mutter.DisplayConfig` on the session bus, of GNOME'
 kde\t'`kde_output_management_v2`, of `KWin`'"
 complete -c dsido -n "__fish_dsido_using_subcommand output; and __fish_seen_subcommand_from set" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand output; and __fish_seen_subcommand_from set" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsido -n "__fish_dsido_using_subcommand output; and __fish_seen_subcommand_from set" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand output; and __fish_seen_subcommand_from set" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsido -n "__fish_dsido_using_subcommand output; and __fish_seen_subcommand_from set" -l test-only -d 'Ask the desktop whether it would take the change, and apply nothing'
 complete -c dsido -n "__fish_dsido_using_subcommand output; and __fish_seen_subcommand_from set" -l persistent -d 'GNOME route: Apply and restore with Mutter\'s method `persistent`, which writes the user\'s monitor configuration, in the place of `temporary`'
@@ -221,6 +237,7 @@ complete -c dsido -n "__fish_dsido_using_subcommand output; and __fish_seen_subc
 complete -c dsido -n "__fish_dsido_using_subcommand output; and __fish_seen_subcommand_from set" -s h -l help -d 'Print help (see more with \'--help\')'
 complete -c dsido -n "__fish_dsido_using_subcommand screen; and not __fish_seen_subcommand_from animate" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand screen; and not __fish_seen_subcommand_from animate" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsido -n "__fish_dsido_using_subcommand screen; and not __fish_seen_subcommand_from animate" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand screen; and not __fish_seen_subcommand_from animate" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsido -n "__fish_dsido_using_subcommand screen; and not __fish_seen_subcommand_from animate" -s v -l verbose -d 'Enable verbose output'
 complete -c dsido -n "__fish_dsido_using_subcommand screen; and not __fish_seen_subcommand_from animate" -l json -d 'Output JSON instead of human-readable text'
@@ -236,6 +253,7 @@ complete -c dsido -n "__fish_dsido_using_subcommand screen; and __fish_seen_subc
 complete -c dsido -n "__fish_dsido_using_subcommand screen; and __fish_seen_subcommand_from animate" -l soak-progress -d 'With --soak: Say on standard error how far the run is, this often (0 for never)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand screen; and __fish_seen_subcommand_from animate" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand screen; and __fish_seen_subcommand_from animate" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsido -n "__fish_dsido_using_subcommand screen; and __fish_seen_subcommand_from animate" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand screen; and __fish_seen_subcommand_from animate" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsido -n "__fish_dsido_using_subcommand screen; and __fish_seen_subcommand_from animate" -l fullscreen -d 'Ask the compositor to make the window fill an output'
 complete -c dsido -n "__fish_dsido_using_subcommand screen; and __fish_seen_subcommand_from animate" -l inhibit-idle -d 'Hold the idle inhibitors of logind and the session while the window presents, so a long run is not locked away'
@@ -244,6 +262,7 @@ complete -c dsido -n "__fish_dsido_using_subcommand screen; and __fish_seen_subc
 complete -c dsido -n "__fish_dsido_using_subcommand screen; and __fish_seen_subcommand_from animate" -s h -l help -d 'Print help (see more with \'--help\')'
 complete -c dsido -n "__fish_dsido_using_subcommand audio; and not __fish_seen_subcommand_from play" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand audio; and not __fish_seen_subcommand_from play" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsido -n "__fish_dsido_using_subcommand audio; and not __fish_seen_subcommand_from play" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand audio; and not __fish_seen_subcommand_from play" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsido -n "__fish_dsido_using_subcommand audio; and not __fish_seen_subcommand_from play" -s v -l verbose -d 'Enable verbose output'
 complete -c dsido -n "__fish_dsido_using_subcommand audio; and not __fish_seen_subcommand_from play" -l json -d 'Output JSON instead of human-readable text'
@@ -258,12 +277,14 @@ complete -c dsido -n "__fish_dsido_using_subcommand audio; and __fish_seen_subco
 complete -c dsido -n "__fish_dsido_using_subcommand audio; and __fish_seen_subcommand_from play" -l latency -d 'The buffer size to ask the graph for, in frames (default: The graph\'s own)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand audio; and __fish_seen_subcommand_from play" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand audio; and __fish_seen_subcommand_from play" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsido -n "__fish_dsido_using_subcommand audio; and __fish_seen_subcommand_from play" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand audio; and __fish_seen_subcommand_from play" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsido -n "__fish_dsido_using_subcommand audio; and __fish_seen_subcommand_from play" -s v -l verbose -d 'Enable verbose output'
 complete -c dsido -n "__fish_dsido_using_subcommand audio; and __fish_seen_subcommand_from play" -l json -d 'Output JSON instead of human-readable text'
 complete -c dsido -n "__fish_dsido_using_subcommand audio; and __fish_seen_subcommand_from play" -s h -l help -d 'Print help'
 complete -c dsido -n "__fish_dsido_using_subcommand load; and not __fish_seen_subcommand_from cpu memory" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand load; and not __fish_seen_subcommand_from cpu memory" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsido -n "__fish_dsido_using_subcommand load; and not __fish_seen_subcommand_from cpu memory" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand load; and not __fish_seen_subcommand_from cpu memory" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsido -n "__fish_dsido_using_subcommand load; and not __fish_seen_subcommand_from cpu memory" -s v -l verbose -d 'Enable verbose output'
 complete -c dsido -n "__fish_dsido_using_subcommand load; and not __fish_seen_subcommand_from cpu memory" -l json -d 'Output JSON instead of human-readable text'
@@ -274,6 +295,7 @@ complete -c dsido -n "__fish_dsido_using_subcommand load; and __fish_seen_subcom
 complete -c dsido -n "__fish_dsido_using_subcommand load; and __fish_seen_subcommand_from cpu" -s d -l duration -d 'How long the load lasts (as 30s, 5m or 1h)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand load; and __fish_seen_subcommand_from cpu" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand load; and __fish_seen_subcommand_from cpu" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsido -n "__fish_dsido_using_subcommand load; and __fish_seen_subcommand_from cpu" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand load; and __fish_seen_subcommand_from cpu" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsido -n "__fish_dsido_using_subcommand load; and __fish_seen_subcommand_from cpu" -s v -l verbose -d 'Enable verbose output'
 complete -c dsido -n "__fish_dsido_using_subcommand load; and __fish_seen_subcommand_from cpu" -l json -d 'Output JSON instead of human-readable text'
@@ -282,12 +304,14 @@ complete -c dsido -n "__fish_dsido_using_subcommand load; and __fish_seen_subcom
 complete -c dsido -n "__fish_dsido_using_subcommand load; and __fish_seen_subcommand_from memory" -s d -l duration -d 'How long the memory is held (as 30s, 5m or 1h)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand load; and __fish_seen_subcommand_from memory" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand load; and __fish_seen_subcommand_from memory" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsido -n "__fish_dsido_using_subcommand load; and __fish_seen_subcommand_from memory" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand load; and __fish_seen_subcommand_from memory" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsido -n "__fish_dsido_using_subcommand load; and __fish_seen_subcommand_from memory" -s v -l verbose -d 'Enable verbose output'
 complete -c dsido -n "__fish_dsido_using_subcommand load; and __fish_seen_subcommand_from memory" -l json -d 'Output JSON instead of human-readable text'
 complete -c dsido -n "__fish_dsido_using_subcommand load; and __fish_seen_subcommand_from memory" -s h -l help -d 'Print help'
 complete -c dsido -n "__fish_dsido_using_subcommand session; and not __fish_seen_subcommand_from inhibit" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand session; and not __fish_seen_subcommand_from inhibit" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsido -n "__fish_dsido_using_subcommand session; and not __fish_seen_subcommand_from inhibit" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand session; and not __fish_seen_subcommand_from inhibit" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsido -n "__fish_dsido_using_subcommand session; and not __fish_seen_subcommand_from inhibit" -s v -l verbose -d 'Enable verbose output'
 complete -c dsido -n "__fish_dsido_using_subcommand session; and not __fish_seen_subcommand_from inhibit" -l json -d 'Output JSON instead of human-readable text'
@@ -297,12 +321,14 @@ complete -c dsido -n "__fish_dsido_using_subcommand session; and __fish_seen_sub
 complete -c dsido -n "__fish_dsido_using_subcommand session; and __fish_seen_subcommand_from inhibit" -s d -l duration -d 'How long the inhibitor is held (as 90s, 30m or 2h)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand session; and __fish_seen_subcommand_from inhibit" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand session; and __fish_seen_subcommand_from inhibit" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsido -n "__fish_dsido_using_subcommand session; and __fish_seen_subcommand_from inhibit" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand session; and __fish_seen_subcommand_from inhibit" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsido -n "__fish_dsido_using_subcommand session; and __fish_seen_subcommand_from inhibit" -s v -l verbose -d 'Enable verbose output'
 complete -c dsido -n "__fish_dsido_using_subcommand session; and __fish_seen_subcommand_from inhibit" -l json -d 'Output JSON instead of human-readable text'
 complete -c dsido -n "__fish_dsido_using_subcommand session; and __fish_seen_subcommand_from inhibit" -s h -l help -d 'Print help (see more with \'--help\')'
 complete -c dsido -n "__fish_dsido_using_subcommand help" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand help" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsido -n "__fish_dsido_using_subcommand help" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsido -n "__fish_dsido_using_subcommand help" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsido -n "__fish_dsido_using_subcommand help" -s v -l verbose -d 'Enable verbose output'
 complete -c dsido -n "__fish_dsido_using_subcommand help" -l json -d 'Output JSON instead of human-readable text'

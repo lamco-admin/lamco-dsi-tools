@@ -380,10 +380,7 @@ pub(crate) fn scan(
     source: &str,
     mut each: impl FnMut(&Opened, usize, Record),
 ) -> Result<Scanned, ReadFault> {
-    let unreadable = |e: std::io::Error| ReadFault::Unreadable {
-        source: source.to_owned(),
-        reason: e.to_string(),
-    };
+    let unreadable = |e: std::io::Error| ReadFault::of_io(source, &e);
     let mut lines = lines.lines();
     let first_line = lines
         .next()
@@ -443,10 +440,7 @@ pub(crate) fn scan_file(
     each: impl FnMut(&Opened, usize, Record),
 ) -> Result<Scanned, ReadFault> {
     let source = path.display().to_string();
-    let file = File::open(path).map_err(|e| ReadFault::Unreadable {
-        source: source.clone(),
-        reason: e.to_string(),
-    })?;
+    let file = File::open(path).map_err(|e| ReadFault::of_io(&source, &e))?;
     scan(BufReader::new(file), &source, each)
 }
 

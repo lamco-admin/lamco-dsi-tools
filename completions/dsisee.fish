@@ -1,6 +1,6 @@
 # Print an optspec for argparse to handle cmd's options that are independent of any subcommand.
 function __fish_dsisee_global_optspecs
-    string join \n v/verbose json timeout= junit= out= h/help V/version
+    string join \n v/verbose json timeout= junit= machine-every= out= h/help V/version
 end
 
 function __fish_dsisee_needs_command
@@ -26,6 +26,7 @@ end
 
 complete -c dsisee -n "__fish_dsisee_needs_command" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsisee -n "__fish_dsisee_needs_command" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsisee -n "__fish_dsisee_needs_command" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsisee -n "__fish_dsisee_needs_command" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsisee -n "__fish_dsisee_needs_command" -s v -l verbose -d 'Enable verbose output'
 complete -c dsisee -n "__fish_dsisee_needs_command" -l json -d 'Output JSON instead of human-readable text'
@@ -46,6 +47,7 @@ complete -c dsisee -n "__fish_dsisee_needs_command" -f -a "check" -d 'Run observ
 complete -c dsisee -n "__fish_dsisee_needs_command" -f -a "help" -d 'Show command help: all commands, one group, or one command'
 complete -c dsisee -n "__fish_dsisee_using_subcommand portal; and not __fish_seen_subcommand_from diagnose probe" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand portal; and not __fish_seen_subcommand_from diagnose probe" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsisee -n "__fish_dsisee_using_subcommand portal; and not __fish_seen_subcommand_from diagnose probe" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand portal; and not __fish_seen_subcommand_from diagnose probe" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsisee -n "__fish_dsisee_using_subcommand portal; and not __fish_seen_subcommand_from diagnose probe" -s v -l verbose -d 'Enable verbose output'
 complete -c dsisee -n "__fish_dsisee_using_subcommand portal; and not __fish_seen_subcommand_from diagnose probe" -l json -d 'Output JSON instead of human-readable text'
@@ -54,6 +56,7 @@ complete -c dsisee -n "__fish_dsisee_using_subcommand portal; and not __fish_see
 complete -c dsisee -n "__fish_dsisee_using_subcommand portal; and not __fish_seen_subcommand_from diagnose probe" -f -a "probe" -d 'Record the portal, then watch its bus names change owner'
 complete -c dsisee -n "__fish_dsisee_using_subcommand portal; and __fish_seen_subcommand_from diagnose" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand portal; and __fish_seen_subcommand_from diagnose" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsisee -n "__fish_dsisee_using_subcommand portal; and __fish_seen_subcommand_from diagnose" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand portal; and __fish_seen_subcommand_from diagnose" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsisee -n "__fish_dsisee_using_subcommand portal; and __fish_seen_subcommand_from diagnose" -l wake-portal -d 'If the portal is not running, ask D-Bus to start it, and record that the instrument did'
 complete -c dsisee -n "__fish_dsisee_using_subcommand portal; and __fish_seen_subcommand_from diagnose" -l wake-services -d 'If a service this command reads is started on demand and is not running (the portal, a desktop\'s display configuration service), ask D-Bus to start it, and record that the instrument did'
@@ -66,6 +69,7 @@ complete -c dsisee -n "__fish_dsisee_using_subcommand portal; and __fish_seen_su
 complete -c dsisee -n "__fish_dsisee_using_subcommand portal; and __fish_seen_subcommand_from probe" -l soak-progress -d 'With --soak: Say on standard error how far the run is, this often (0 for never)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand portal; and __fish_seen_subcommand_from probe" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand portal; and __fish_seen_subcommand_from probe" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsisee -n "__fish_dsisee_using_subcommand portal; and __fish_seen_subcommand_from probe" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand portal; and __fish_seen_subcommand_from probe" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsisee -n "__fish_dsisee_using_subcommand portal; and __fish_seen_subcommand_from probe" -l wake-portal -d 'If the portal is not running, ask D-Bus to start it, and record that the instrument did'
 complete -c dsisee -n "__fish_dsisee_using_subcommand portal; and __fish_seen_subcommand_from probe" -l wake-services -d 'If a service this command reads is started on demand and is not running (the portal, a desktop\'s display configuration service), ask D-Bus to start it, and record that the instrument did'
@@ -74,6 +78,7 @@ complete -c dsisee -n "__fish_dsisee_using_subcommand portal; and __fish_seen_su
 complete -c dsisee -n "__fish_dsisee_using_subcommand portal; and __fish_seen_subcommand_from probe" -s h -l help -d 'Print help'
 complete -c dsisee -n "__fish_dsisee_using_subcommand pipewire; and not __fish_seen_subcommand_from diagnose probe" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand pipewire; and not __fish_seen_subcommand_from diagnose probe" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsisee -n "__fish_dsisee_using_subcommand pipewire; and not __fish_seen_subcommand_from diagnose probe" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand pipewire; and not __fish_seen_subcommand_from diagnose probe" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsisee -n "__fish_dsisee_using_subcommand pipewire; and not __fish_seen_subcommand_from diagnose probe" -s v -l verbose -d 'Enable verbose output'
 complete -c dsisee -n "__fish_dsisee_using_subcommand pipewire; and not __fish_seen_subcommand_from diagnose probe" -l json -d 'Output JSON instead of human-readable text'
@@ -82,6 +87,7 @@ complete -c dsisee -n "__fish_dsisee_using_subcommand pipewire; and not __fish_s
 complete -c dsisee -n "__fish_dsisee_using_subcommand pipewire; and not __fish_seen_subcommand_from diagnose probe" -f -a "probe" -d 'Record pw-profiler output and summarize driver cycle timing'
 complete -c dsisee -n "__fish_dsisee_using_subcommand pipewire; and __fish_seen_subcommand_from diagnose" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand pipewire; and __fish_seen_subcommand_from diagnose" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsisee -n "__fish_dsisee_using_subcommand pipewire; and __fish_seen_subcommand_from diagnose" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand pipewire; and __fish_seen_subcommand_from diagnose" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsisee -n "__fish_dsisee_using_subcommand pipewire; and __fish_seen_subcommand_from diagnose" -s v -l verbose -d 'Enable verbose output'
 complete -c dsisee -n "__fish_dsisee_using_subcommand pipewire; and __fish_seen_subcommand_from diagnose" -l json -d 'Output JSON instead of human-readable text'
@@ -89,12 +95,14 @@ complete -c dsisee -n "__fish_dsisee_using_subcommand pipewire; and __fish_seen_
 complete -c dsisee -n "__fish_dsisee_using_subcommand pipewire; and __fish_seen_subcommand_from probe" -s d -l duration -d 'How long to collect profiler output (seconds)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand pipewire; and __fish_seen_subcommand_from probe" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand pipewire; and __fish_seen_subcommand_from probe" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsisee -n "__fish_dsisee_using_subcommand pipewire; and __fish_seen_subcommand_from probe" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand pipewire; and __fish_seen_subcommand_from probe" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsisee -n "__fish_dsisee_using_subcommand pipewire; and __fish_seen_subcommand_from probe" -s v -l verbose -d 'Enable verbose output'
 complete -c dsisee -n "__fish_dsisee_using_subcommand pipewire; and __fish_seen_subcommand_from probe" -l json -d 'Output JSON instead of human-readable text'
 complete -c dsisee -n "__fish_dsisee_using_subcommand pipewire; and __fish_seen_subcommand_from probe" -s h -l help -d 'Print help'
 complete -c dsisee -n "__fish_dsisee_using_subcommand wayland; and not __fish_seen_subcommand_from diagnose protocols" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand wayland; and not __fish_seen_subcommand_from diagnose protocols" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsisee -n "__fish_dsisee_using_subcommand wayland; and not __fish_seen_subcommand_from diagnose protocols" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand wayland; and not __fish_seen_subcommand_from diagnose protocols" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsisee -n "__fish_dsisee_using_subcommand wayland; and not __fish_seen_subcommand_from diagnose protocols" -s v -l verbose -d 'Enable verbose output'
 complete -c dsisee -n "__fish_dsisee_using_subcommand wayland; and not __fish_seen_subcommand_from diagnose protocols" -l json -d 'Output JSON instead of human-readable text'
@@ -103,18 +111,21 @@ complete -c dsisee -n "__fish_dsisee_using_subcommand wayland; and not __fish_se
 complete -c dsisee -n "__fish_dsisee_using_subcommand wayland; and not __fish_seen_subcommand_from diagnose protocols" -f -a "protocols" -d 'Record the Wayland globals, then sort them by a built-in table'
 complete -c dsisee -n "__fish_dsisee_using_subcommand wayland; and __fish_seen_subcommand_from diagnose" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand wayland; and __fish_seen_subcommand_from diagnose" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsisee -n "__fish_dsisee_using_subcommand wayland; and __fish_seen_subcommand_from diagnose" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand wayland; and __fish_seen_subcommand_from diagnose" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsisee -n "__fish_dsisee_using_subcommand wayland; and __fish_seen_subcommand_from diagnose" -s v -l verbose -d 'Enable verbose output'
 complete -c dsisee -n "__fish_dsisee_using_subcommand wayland; and __fish_seen_subcommand_from diagnose" -l json -d 'Output JSON instead of human-readable text'
 complete -c dsisee -n "__fish_dsisee_using_subcommand wayland; and __fish_seen_subcommand_from diagnose" -s h -l help -d 'Print help'
 complete -c dsisee -n "__fish_dsisee_using_subcommand wayland; and __fish_seen_subcommand_from protocols" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand wayland; and __fish_seen_subcommand_from protocols" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsisee -n "__fish_dsisee_using_subcommand wayland; and __fish_seen_subcommand_from protocols" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand wayland; and __fish_seen_subcommand_from protocols" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsisee -n "__fish_dsisee_using_subcommand wayland; and __fish_seen_subcommand_from protocols" -s v -l verbose -d 'Enable verbose output'
 complete -c dsisee -n "__fish_dsisee_using_subcommand wayland; and __fish_seen_subcommand_from protocols" -l json -d 'Output JSON instead of human-readable text'
 complete -c dsisee -n "__fish_dsisee_using_subcommand wayland; and __fish_seen_subcommand_from protocols" -s h -l help -d 'Print help'
 complete -c dsisee -n "__fish_dsisee_using_subcommand session; and not __fish_seen_subcommand_from logind remote-desktop" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand session; and not __fish_seen_subcommand_from logind remote-desktop" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsisee -n "__fish_dsisee_using_subcommand session; and not __fish_seen_subcommand_from logind remote-desktop" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand session; and not __fish_seen_subcommand_from logind remote-desktop" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsisee -n "__fish_dsisee_using_subcommand session; and not __fish_seen_subcommand_from logind remote-desktop" -s v -l verbose -d 'Enable verbose output'
 complete -c dsisee -n "__fish_dsisee_using_subcommand session; and not __fish_seen_subcommand_from logind remote-desktop" -l json -d 'Output JSON instead of human-readable text'
@@ -123,18 +134,21 @@ complete -c dsisee -n "__fish_dsisee_using_subcommand session; and not __fish_se
 complete -c dsisee -n "__fish_dsisee_using_subcommand session; and not __fish_seen_subcommand_from logind remote-desktop" -f -a "remote-desktop" -d 'Read the draft interface for remote desktop servers from the session bus'
 complete -c dsisee -n "__fish_dsisee_using_subcommand session; and __fish_seen_subcommand_from logind" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand session; and __fish_seen_subcommand_from logind" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsisee -n "__fish_dsisee_using_subcommand session; and __fish_seen_subcommand_from logind" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand session; and __fish_seen_subcommand_from logind" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsisee -n "__fish_dsisee_using_subcommand session; and __fish_seen_subcommand_from logind" -s v -l verbose -d 'Enable verbose output'
 complete -c dsisee -n "__fish_dsisee_using_subcommand session; and __fish_seen_subcommand_from logind" -l json -d 'Output JSON instead of human-readable text'
 complete -c dsisee -n "__fish_dsisee_using_subcommand session; and __fish_seen_subcommand_from logind" -s h -l help -d 'Print help'
 complete -c dsisee -n "__fish_dsisee_using_subcommand session; and __fish_seen_subcommand_from remote-desktop" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand session; and __fish_seen_subcommand_from remote-desktop" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsisee -n "__fish_dsisee_using_subcommand session; and __fish_seen_subcommand_from remote-desktop" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand session; and __fish_seen_subcommand_from remote-desktop" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsisee -n "__fish_dsisee_using_subcommand session; and __fish_seen_subcommand_from remote-desktop" -s v -l verbose -d 'Enable verbose output'
 complete -c dsisee -n "__fish_dsisee_using_subcommand session; and __fish_seen_subcommand_from remote-desktop" -l json -d 'Output JSON instead of human-readable text'
 complete -c dsisee -n "__fish_dsisee_using_subcommand session; and __fish_seen_subcommand_from remote-desktop" -s h -l help -d 'Print help'
 complete -c dsisee -n "__fish_dsisee_using_subcommand eis; and not __fish_seen_subcommand_from diagnose probe observe" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand eis; and not __fish_seen_subcommand_from diagnose probe observe" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsisee -n "__fish_dsisee_using_subcommand eis; and not __fish_seen_subcommand_from diagnose probe observe" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand eis; and not __fish_seen_subcommand_from diagnose probe observe" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsisee -n "__fish_dsisee_using_subcommand eis; and not __fish_seen_subcommand_from diagnose probe observe" -s v -l verbose -d 'Enable verbose output'
 complete -c dsisee -n "__fish_dsisee_using_subcommand eis; and not __fish_seen_subcommand_from diagnose probe observe" -l json -d 'Output JSON instead of human-readable text'
@@ -145,6 +159,7 @@ complete -c dsisee -n "__fish_dsisee_using_subcommand eis; and not __fish_seen_s
 complete -c dsisee -n "__fish_dsisee_using_subcommand eis; and __fish_seen_subcommand_from diagnose" -s f -l format -d 'Output format' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand eis; and __fish_seen_subcommand_from diagnose" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand eis; and __fish_seen_subcommand_from diagnose" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsisee -n "__fish_dsisee_using_subcommand eis; and __fish_seen_subcommand_from diagnose" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand eis; and __fish_seen_subcommand_from diagnose" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsisee -n "__fish_dsisee_using_subcommand eis; and __fish_seen_subcommand_from diagnose" -s v -l verbose -d 'Enable verbose output'
 complete -c dsisee -n "__fish_dsisee_using_subcommand eis; and __fish_seen_subcommand_from diagnose" -l json -d 'Output JSON instead of human-readable text'
@@ -158,6 +173,7 @@ permanent\t'Until a person revokes it'"
 complete -c dsisee -n "__fish_dsisee_using_subcommand eis; and __fish_seen_subcommand_from probe" -l restore-token -d 'Portal session: The file a restore token is read from and sent when it holds one, and a token the portal issues is written to (mode 0600)' -r -F
 complete -c dsisee -n "__fish_dsisee_using_subcommand eis; and __fish_seen_subcommand_from probe" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand eis; and __fish_seen_subcommand_from probe" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsisee -n "__fish_dsisee_using_subcommand eis; and __fish_seen_subcommand_from probe" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand eis; and __fish_seen_subcommand_from probe" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsisee -n "__fish_dsisee_using_subcommand eis; and __fish_seen_subcommand_from probe" -s v -l verbose -d 'Enable verbose output'
 complete -c dsisee -n "__fish_dsisee_using_subcommand eis; and __fish_seen_subcommand_from probe" -l json -d 'Output JSON instead of human-readable text'
@@ -170,12 +186,14 @@ permanent\t'Until a person revokes it'"
 complete -c dsisee -n "__fish_dsisee_using_subcommand eis; and __fish_seen_subcommand_from observe" -l restore-token -d 'Portal session: The file a restore token is read from and sent when it holds one, and a token the portal issues is written to (mode 0600)' -r -F
 complete -c dsisee -n "__fish_dsisee_using_subcommand eis; and __fish_seen_subcommand_from observe" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand eis; and __fish_seen_subcommand_from observe" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsisee -n "__fish_dsisee_using_subcommand eis; and __fish_seen_subcommand_from observe" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand eis; and __fish_seen_subcommand_from observe" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsisee -n "__fish_dsisee_using_subcommand eis; and __fish_seen_subcommand_from observe" -s v -l verbose -d 'Enable verbose output'
 complete -c dsisee -n "__fish_dsisee_using_subcommand eis; and __fish_seen_subcommand_from observe" -l json -d 'Output JSON instead of human-readable text'
 complete -c dsisee -n "__fish_dsisee_using_subcommand eis; and __fish_seen_subcommand_from observe" -s h -l help -d 'Print help (see more with \'--help\')'
 complete -c dsisee -n "__fish_dsisee_using_subcommand input; and not __fish_seen_subcommand_from routes witness capture" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand input; and not __fish_seen_subcommand_from routes witness capture" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsisee -n "__fish_dsisee_using_subcommand input; and not __fish_seen_subcommand_from routes witness capture" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand input; and not __fish_seen_subcommand_from routes witness capture" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsisee -n "__fish_dsisee_using_subcommand input; and not __fish_seen_subcommand_from routes witness capture" -s v -l verbose -d 'Enable verbose output'
 complete -c dsisee -n "__fish_dsisee_using_subcommand input; and not __fish_seen_subcommand_from routes witness capture" -l json -d 'Output JSON instead of human-readable text'
@@ -185,6 +203,7 @@ complete -c dsisee -n "__fish_dsisee_using_subcommand input; and not __fish_seen
 complete -c dsisee -n "__fish_dsisee_using_subcommand input; and not __fish_seen_subcommand_from routes witness capture" -f -a "capture" -d 'Open an InputCapture portal session and record what the portal reports'
 complete -c dsisee -n "__fish_dsisee_using_subcommand input; and __fish_seen_subcommand_from routes" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand input; and __fish_seen_subcommand_from routes" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsisee -n "__fish_dsisee_using_subcommand input; and __fish_seen_subcommand_from routes" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand input; and __fish_seen_subcommand_from routes" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsisee -n "__fish_dsisee_using_subcommand input; and __fish_seen_subcommand_from routes" -s v -l verbose -d 'Enable verbose output'
 complete -c dsisee -n "__fish_dsisee_using_subcommand input; and __fish_seen_subcommand_from routes" -l json -d 'Output JSON instead of human-readable text'
@@ -198,6 +217,7 @@ complete -c dsisee -n "__fish_dsisee_using_subcommand input; and __fish_seen_sub
 complete -c dsisee -n "__fish_dsisee_using_subcommand input; and __fish_seen_subcommand_from witness" -l soak-progress -d 'With --soak: Say on standard error how far the run is, this often (0 for never)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand input; and __fish_seen_subcommand_from witness" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand input; and __fish_seen_subcommand_from witness" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsisee -n "__fish_dsisee_using_subcommand input; and __fish_seen_subcommand_from witness" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand input; and __fish_seen_subcommand_from witness" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsisee -n "__fish_dsisee_using_subcommand input; and __fish_seen_subcommand_from witness" -l fullscreen -d 'Ask the compositor to make the window fill an output'
 complete -c dsisee -n "__fish_dsisee_using_subcommand input; and __fish_seen_subcommand_from witness" -l markers -d 'Answer each input event with a frame that carries a screen marker, for `dsitell glass`'
@@ -211,12 +231,14 @@ touchscreen\t''"
 complete -c dsisee -n "__fish_dsisee_using_subcommand input; and __fish_seen_subcommand_from capture" -l dialog-timeout -d 'Longest wait for the permission dialog to be answered, in seconds (0 = no limit)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand input; and __fish_seen_subcommand_from capture" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand input; and __fish_seen_subcommand_from capture" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsisee -n "__fish_dsisee_using_subcommand input; and __fish_seen_subcommand_from capture" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand input; and __fish_seen_subcommand_from capture" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsisee -n "__fish_dsisee_using_subcommand input; and __fish_seen_subcommand_from capture" -s v -l verbose -d 'Enable verbose output'
 complete -c dsisee -n "__fish_dsisee_using_subcommand input; and __fish_seen_subcommand_from capture" -l json -d 'Output JSON instead of human-readable text'
 complete -c dsisee -n "__fish_dsisee_using_subcommand input; and __fish_seen_subcommand_from capture" -s h -l help -d 'Print help'
 complete -c dsisee -n "__fish_dsisee_using_subcommand capture; and not __fish_seen_subcommand_from probe observe" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand capture; and not __fish_seen_subcommand_from probe observe" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsisee -n "__fish_dsisee_using_subcommand capture; and not __fish_seen_subcommand_from probe observe" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand capture; and not __fish_seen_subcommand_from probe observe" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsisee -n "__fish_dsisee_using_subcommand capture; and not __fish_seen_subcommand_from probe observe" -s v -l verbose -d 'Enable verbose output'
 complete -c dsisee -n "__fish_dsisee_using_subcommand capture; and not __fish_seen_subcommand_from probe observe" -l json -d 'Output JSON instead of human-readable text'
@@ -244,14 +266,17 @@ permanent\t'Until a person revokes it'"
 complete -c dsisee -n "__fish_dsisee_using_subcommand capture; and __fish_seen_subcommand_from probe" -l restore-token -d 'Portal session: The file a restore token is read from and sent when it holds one, and a token the portal issues is written to (mode 0600)' -r -F
 complete -c dsisee -n "__fish_dsisee_using_subcommand capture; and __fish_seen_subcommand_from probe" -l window -d 'ext-image-copy-capture: Capture a window in the place of an output, the one whose app id, title or identifier this is; with no value, the window of `dsido screen animate`' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand capture; and __fish_seen_subcommand_from probe" -l modifiers -d 'Portal route: The DRM format modifiers to offer with the DMA-BUF formats, which is auto (the implicit and the linear one), linear, all (every one the stream\'s node lists), or a list such as 0x100000000000009,0' -r
+complete -c dsisee -n "__fish_dsisee_using_subcommand capture; and __fish_seen_subcommand_from probe" -l buffers -d 'ext-image-copy-capture: The kind of buffer the instrument makes for the frames, shm or dmabuf. dmabuf allocates through libgbm on the render node the session names and needs the dmabuf build feature; wlr-screencopy and the portal route are not changed by it' -r -f -a "shm\t'A buffer of a `wl_shm` pool over a file of the instrument\'s own'
+dmabuf\t'A DMA-BUF the instrument allocates through libgbm on the render node the session names, handed over through `zwp_linux_dmabuf_v1`'"
 complete -c dsisee -n "__fish_dsisee_using_subcommand capture; and __fish_seen_subcommand_from probe" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand capture; and __fish_seen_subcommand_from probe" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsisee -n "__fish_dsisee_using_subcommand capture; and __fish_seen_subcommand_from probe" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand capture; and __fish_seen_subcommand_from probe" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsisee -n "__fish_dsisee_using_subcommand capture; and __fish_seen_subcommand_from probe" -l allow-dialogs -d 'Let --route auto take the portal route, which shows a permission dialog'
 complete -c dsisee -n "__fish_dsisee_using_subcommand capture; and __fish_seen_subcommand_from probe" -l cursor -d 'ext-image-copy-capture: Also capture the cursor\'s own session over the source, which gives where the cursor is, its hotspot, when it enters and leaves, and the frames of its image'
-complete -c dsisee -n "__fish_dsisee_using_subcommand capture; and __fish_seen_subcommand_from probe" -l read-markers -d 'Read each buffer\'s pixels and look for a screen marker; only its counter, place and a confidence are stored'
+complete -c dsisee -n "__fish_dsisee_using_subcommand capture; and __fish_seen_subcommand_from probe" -l read-markers -d 'Read each buffer\'s pixels and look for a screen marker; its counter, place and a confidence are stored, or figures of what its rows held, and no pixel'
 complete -c dsisee -n "__fish_dsisee_using_subcommand capture; and __fish_seen_subcommand_from probe" -l memory-buffers -d 'Portal route: Ask for memory buffers and no DMA-BUF, which are the buffers --read-markers can read'
-complete -c dsisee -n "__fish_dsisee_using_subcommand capture; and __fish_seen_subcommand_from probe" -l no-dmabuf-map -d 'Portal route, with --read-markers: Map no DMA-BUF in the instrument\'s helper, so that one is read only where the stream\'s client library mapped it'
+complete -c dsisee -n "__fish_dsisee_using_subcommand capture; and __fish_seen_subcommand_from probe" -l no-dmabuf-map -d 'With --read-markers: Map no DMA-BUF, neither in the instrument\'s helper on the portal route nor through libgbm with --buffers dmabuf. On the portal route a DMA-BUF is then read only where the stream\'s client library mapped it, and with --buffers dmabuf none is read'
 complete -c dsisee -n "__fish_dsisee_using_subcommand capture; and __fish_seen_subcommand_from probe" -s v -l verbose -d 'Enable verbose output'
 complete -c dsisee -n "__fish_dsisee_using_subcommand capture; and __fish_seen_subcommand_from probe" -l json -d 'Output JSON instead of human-readable text'
 complete -c dsisee -n "__fish_dsisee_using_subcommand capture; and __fish_seen_subcommand_from probe" -s h -l help -d 'Print help (see more with \'--help\')'
@@ -277,23 +302,27 @@ permanent\t'Until a person revokes it'"
 complete -c dsisee -n "__fish_dsisee_using_subcommand capture; and __fish_seen_subcommand_from observe" -l restore-token -d 'Portal session: The file a restore token is read from and sent when it holds one, and a token the portal issues is written to (mode 0600)' -r -F
 complete -c dsisee -n "__fish_dsisee_using_subcommand capture; and __fish_seen_subcommand_from observe" -l window -d 'ext-image-copy-capture: Capture a window in the place of an output, the one whose app id, title or identifier this is; with no value, the window of `dsido screen animate`' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand capture; and __fish_seen_subcommand_from observe" -l modifiers -d 'Portal route: The DRM format modifiers to offer with the DMA-BUF formats, which is auto (the implicit and the linear one), linear, all (every one the stream\'s node lists), or a list such as 0x100000000000009,0' -r
+complete -c dsisee -n "__fish_dsisee_using_subcommand capture; and __fish_seen_subcommand_from observe" -l buffers -d 'ext-image-copy-capture: The kind of buffer the instrument makes for the frames, shm or dmabuf. dmabuf allocates through libgbm on the render node the session names and needs the dmabuf build feature; wlr-screencopy and the portal route are not changed by it' -r -f -a "shm\t'A buffer of a `wl_shm` pool over a file of the instrument\'s own'
+dmabuf\t'A DMA-BUF the instrument allocates through libgbm on the render node the session names, handed over through `zwp_linux_dmabuf_v1`'"
 complete -c dsisee -n "__fish_dsisee_using_subcommand capture; and __fish_seen_subcommand_from observe" -l soak -d 'Record for this long (as 90s, 30m or 2h) in the place of --duration, and write the capture to --out as a stream while the run goes' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand capture; and __fish_seen_subcommand_from observe" -l soak-cap -d 'With --soak: End the run when its file reaches this size (as 500M or 4G; 0 for no cap)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand capture; and __fish_seen_subcommand_from observe" -l soak-progress -d 'With --soak: Say on standard error how far the run is, this often (0 for never)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand capture; and __fish_seen_subcommand_from observe" -l until-file -d 'End the capture when a file appears at this path, which is how it is ended together with what it runs beside: `dsido screen animate ...; touch <path>`' -r -F
 complete -c dsisee -n "__fish_dsisee_using_subcommand capture; and __fish_seen_subcommand_from observe" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand capture; and __fish_seen_subcommand_from observe" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsisee -n "__fish_dsisee_using_subcommand capture; and __fish_seen_subcommand_from observe" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand capture; and __fish_seen_subcommand_from observe" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsisee -n "__fish_dsisee_using_subcommand capture; and __fish_seen_subcommand_from observe" -l allow-dialogs -d 'Let --route auto take the portal route, which shows a permission dialog'
 complete -c dsisee -n "__fish_dsisee_using_subcommand capture; and __fish_seen_subcommand_from observe" -l cursor -d 'ext-image-copy-capture: Also capture the cursor\'s own session over the source, which gives where the cursor is, its hotspot, when it enters and leaves, and the frames of its image'
-complete -c dsisee -n "__fish_dsisee_using_subcommand capture; and __fish_seen_subcommand_from observe" -l read-markers -d 'Read each buffer\'s pixels and look for a screen marker; only its counter, place and a confidence are stored'
+complete -c dsisee -n "__fish_dsisee_using_subcommand capture; and __fish_seen_subcommand_from observe" -l read-markers -d 'Read each buffer\'s pixels and look for a screen marker; its counter, place and a confidence are stored, or figures of what its rows held, and no pixel'
 complete -c dsisee -n "__fish_dsisee_using_subcommand capture; and __fish_seen_subcommand_from observe" -l memory-buffers -d 'Portal route: Ask for memory buffers and no DMA-BUF, which are the buffers --read-markers can read'
-complete -c dsisee -n "__fish_dsisee_using_subcommand capture; and __fish_seen_subcommand_from observe" -l no-dmabuf-map -d 'Portal route, with --read-markers: Map no DMA-BUF in the instrument\'s helper, so that one is read only where the stream\'s client library mapped it'
+complete -c dsisee -n "__fish_dsisee_using_subcommand capture; and __fish_seen_subcommand_from observe" -l no-dmabuf-map -d 'With --read-markers: Map no DMA-BUF, neither in the instrument\'s helper on the portal route nor through libgbm with --buffers dmabuf. On the portal route a DMA-BUF is then read only where the stream\'s client library mapped it, and with --buffers dmabuf none is read'
 complete -c dsisee -n "__fish_dsisee_using_subcommand capture; and __fish_seen_subcommand_from observe" -s v -l verbose -d 'Enable verbose output'
 complete -c dsisee -n "__fish_dsisee_using_subcommand capture; and __fish_seen_subcommand_from observe" -l json -d 'Output JSON instead of human-readable text'
 complete -c dsisee -n "__fish_dsisee_using_subcommand capture; and __fish_seen_subcommand_from observe" -s h -l help -d 'Print help (see more with \'--help\')'
 complete -c dsisee -n "__fish_dsisee_using_subcommand clipboard; and not __fish_seen_subcommand_from routes observe" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand clipboard; and not __fish_seen_subcommand_from routes observe" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsisee -n "__fish_dsisee_using_subcommand clipboard; and not __fish_seen_subcommand_from routes observe" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand clipboard; and not __fish_seen_subcommand_from routes observe" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsisee -n "__fish_dsisee_using_subcommand clipboard; and not __fish_seen_subcommand_from routes observe" -s v -l verbose -d 'Enable verbose output'
 complete -c dsisee -n "__fish_dsisee_using_subcommand clipboard; and not __fish_seen_subcommand_from routes observe" -l json -d 'Output JSON instead of human-readable text'
@@ -302,6 +331,7 @@ complete -c dsisee -n "__fish_dsisee_using_subcommand clipboard; and not __fish_
 complete -c dsisee -n "__fish_dsisee_using_subcommand clipboard; and not __fish_seen_subcommand_from routes observe" -f -a "observe" -d 'Record the selections through one route, and read content on request'
 complete -c dsisee -n "__fish_dsisee_using_subcommand clipboard; and __fish_seen_subcommand_from routes" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand clipboard; and __fish_seen_subcommand_from routes" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsisee -n "__fish_dsisee_using_subcommand clipboard; and __fish_seen_subcommand_from routes" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand clipboard; and __fish_seen_subcommand_from routes" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsisee -n "__fish_dsisee_using_subcommand clipboard; and __fish_seen_subcommand_from routes" -s v -l verbose -d 'Enable verbose output'
 complete -c dsisee -n "__fish_dsisee_using_subcommand clipboard; and __fish_seen_subcommand_from routes" -l json -d 'Output JSON instead of human-readable text'
@@ -318,6 +348,7 @@ portal\t'The portal\'s Clipboard interface, which shows a permission dialog'"
 complete -c dsisee -n "__fish_dsisee_using_subcommand clipboard; and __fish_seen_subcommand_from observe" -l dialog-timeout -d 'Longest wait for the permission dialog to be answered, in seconds (0 = no limit)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand clipboard; and __fish_seen_subcommand_from observe" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand clipboard; and __fish_seen_subcommand_from observe" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsisee -n "__fish_dsisee_using_subcommand clipboard; and __fish_seen_subcommand_from observe" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand clipboard; and __fish_seen_subcommand_from observe" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsisee -n "__fish_dsisee_using_subcommand clipboard; and __fish_seen_subcommand_from observe" -l read -d 'Read the content of each selection that is seen, and record its length and SHA-256'
 complete -c dsisee -n "__fish_dsisee_using_subcommand clipboard; and __fish_seen_subcommand_from observe" -l allow-dialogs -d 'Let --route auto take the portal route, which shows a permission dialog'
@@ -326,6 +357,7 @@ complete -c dsisee -n "__fish_dsisee_using_subcommand clipboard; and __fish_seen
 complete -c dsisee -n "__fish_dsisee_using_subcommand clipboard; and __fish_seen_subcommand_from observe" -s h -l help -d 'Print help (see more with \'--help\')'
 complete -c dsisee -n "__fish_dsisee_using_subcommand output; and not __fish_seen_subcommand_from observe" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand output; and not __fish_seen_subcommand_from observe" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsisee -n "__fish_dsisee_using_subcommand output; and not __fish_seen_subcommand_from observe" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand output; and not __fish_seen_subcommand_from observe" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsisee -n "__fish_dsisee_using_subcommand output; and not __fish_seen_subcommand_from observe" -s v -l verbose -d 'Enable verbose output'
 complete -c dsisee -n "__fish_dsisee_using_subcommand output; and not __fish_seen_subcommand_from observe" -l json -d 'Output JSON instead of human-readable text'
@@ -335,6 +367,7 @@ complete -c dsisee -n "__fish_dsisee_using_subcommand output; and __fish_seen_su
 complete -c dsisee -n "__fish_dsisee_using_subcommand output; and __fish_seen_subcommand_from observe" -s o -l output -d 'Describe only the output of this name, as each interface names it; every output is still recorded' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand output; and __fish_seen_subcommand_from observe" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand output; and __fish_seen_subcommand_from observe" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsisee -n "__fish_dsisee_using_subcommand output; and __fish_seen_subcommand_from observe" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand output; and __fish_seen_subcommand_from observe" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsisee -n "__fish_dsisee_using_subcommand output; and __fish_seen_subcommand_from observe" -l wake-services -d 'If a desktop\'s display configuration service is started on demand and is not running, ask D-Bus to start it, and record that the instrument did'
 complete -c dsisee -n "__fish_dsisee_using_subcommand output; and __fish_seen_subcommand_from observe" -s v -l verbose -d 'Enable verbose output'
@@ -342,6 +375,7 @@ complete -c dsisee -n "__fish_dsisee_using_subcommand output; and __fish_seen_su
 complete -c dsisee -n "__fish_dsisee_using_subcommand output; and __fish_seen_subcommand_from observe" -s h -l help -d 'Print help'
 complete -c dsisee -n "__fish_dsisee_using_subcommand audio; and not __fish_seen_subcommand_from observe stream" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand audio; and not __fish_seen_subcommand_from observe stream" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsisee -n "__fish_dsisee_using_subcommand audio; and not __fish_seen_subcommand_from observe stream" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand audio; and not __fish_seen_subcommand_from observe stream" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsisee -n "__fish_dsisee_using_subcommand audio; and not __fish_seen_subcommand_from observe stream" -s v -l verbose -d 'Enable verbose output'
 complete -c dsisee -n "__fish_dsisee_using_subcommand audio; and not __fish_seen_subcommand_from observe stream" -l json -d 'Output JSON instead of human-readable text'
@@ -350,6 +384,7 @@ complete -c dsisee -n "__fish_dsisee_using_subcommand audio; and not __fish_seen
 complete -c dsisee -n "__fish_dsisee_using_subcommand audio; and not __fish_seen_subcommand_from observe stream" -f -a "stream" -d 'Listen on a sink\'s monitor: Formats, buffers, timing, markers heard'
 complete -c dsisee -n "__fish_dsisee_using_subcommand audio; and __fish_seen_subcommand_from observe" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand audio; and __fish_seen_subcommand_from observe" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsisee -n "__fish_dsisee_using_subcommand audio; and __fish_seen_subcommand_from observe" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand audio; and __fish_seen_subcommand_from observe" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsisee -n "__fish_dsisee_using_subcommand audio; and __fish_seen_subcommand_from observe" -s v -l verbose -d 'Enable verbose output'
 complete -c dsisee -n "__fish_dsisee_using_subcommand audio; and __fish_seen_subcommand_from observe" -l json -d 'Output JSON instead of human-readable text'
@@ -360,6 +395,7 @@ complete -c dsisee -n "__fish_dsisee_using_subcommand audio; and __fish_seen_sub
 complete -c dsisee -n "__fish_dsisee_using_subcommand audio; and __fish_seen_subcommand_from stream" -l latency -d 'The buffer size to ask the graph for, in frames (default: The graph\'s own)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand audio; and __fish_seen_subcommand_from stream" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand audio; and __fish_seen_subcommand_from stream" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsisee -n "__fish_dsisee_using_subcommand audio; and __fish_seen_subcommand_from stream" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand audio; and __fish_seen_subcommand_from stream" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsisee -n "__fish_dsisee_using_subcommand audio; and __fish_seen_subcommand_from stream" -s v -l verbose -d 'Enable verbose output'
 complete -c dsisee -n "__fish_dsisee_using_subcommand audio; and __fish_seen_subcommand_from stream" -l json -d 'Output JSON instead of human-readable text'
@@ -367,6 +403,7 @@ complete -c dsisee -n "__fish_dsisee_using_subcommand audio; and __fish_seen_sub
 complete -c dsisee -n "__fish_dsisee_using_subcommand observe" -l dialog-timeout -d 'Longest wait for the permission dialog to be answered, in seconds (0 = no limit)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand observe" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand observe" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsisee -n "__fish_dsisee_using_subcommand observe" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand observe" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsisee -n "__fish_dsisee_using_subcommand observe" -l allow-dialogs -d 'Also run the dissectors that show a permission dialog'
 complete -c dsisee -n "__fish_dsisee_using_subcommand observe" -l wake-portal -d 'If the portal is not running, ask D-Bus to start it, and record that the instrument did'
@@ -377,6 +414,7 @@ complete -c dsisee -n "__fish_dsisee_using_subcommand observe" -s h -l help -d '
 complete -c dsisee -n "__fish_dsisee_using_subcommand check" -l dialog-timeout -d 'Longest wait for the permission dialog to be answered, in seconds (0 = no limit)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand check" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand check" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsisee -n "__fish_dsisee_using_subcommand check" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand check" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsisee -n "__fish_dsisee_using_subcommand check" -l allow-dialogs -d 'Also run the dissectors that show a permission dialog'
 complete -c dsisee -n "__fish_dsisee_using_subcommand check" -l wake-portal -d 'If the portal is not running, ask D-Bus to start it, and record that the instrument did'
@@ -386,6 +424,7 @@ complete -c dsisee -n "__fish_dsisee_using_subcommand check" -l json -d 'Output 
 complete -c dsisee -n "__fish_dsisee_using_subcommand check" -s h -l help -d 'Print help'
 complete -c dsisee -n "__fish_dsisee_using_subcommand help" -l timeout -d 'Limit on the command\'s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand help" -l junit -d 'Write a JUnit XML test report after execution' -r
+complete -c dsisee -n "__fish_dsisee_using_subcommand help" -l machine-every -d 'Beside the readings at the start and at the end, read the machine\'s state this often while a command records for a window (as 1s or 500ms; 100ms at least)' -r
 complete -c dsisee -n "__fish_dsisee_using_subcommand help" -l out -d 'Also write the command\'s capture, as JSON, to this file' -r -F
 complete -c dsisee -n "__fish_dsisee_using_subcommand help" -s v -l verbose -d 'Enable verbose output'
 complete -c dsisee -n "__fish_dsisee_using_subcommand help" -l json -d 'Output JSON instead of human-readable text'

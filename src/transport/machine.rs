@@ -1,7 +1,10 @@
 //! What the kernel says of the machine's load, and the notes by which one
 //! command of the toolkit tells another that it is loading the machine.
 //!
-//! Three files under `/proc` are read as text and parsed elsewhere. The
+//! Four files under `/proc` are read as text and parsed elsewhere, and one
+//! more for a process whose number the caller has: `/proc/<pid>/stat`, which
+//! holds the processor time the process has used. The rate of the kernel's
+//! clock ticks, which those times are counted in, is read beside them. The
 //! notes are small files in a directory of the user's runtime directory: A
 //! `dsido load` command writes one while it runs and removes it when it
 //! ends, and a long capture lists the ones whose process is still there, so
@@ -14,13 +17,19 @@ use std::path::{Path, PathBuf};
 
 use super::{Fault, host};
 
-/// The three texts a machine's state is read from, each as it was read or
-/// with why it was not.
+/// The texts a machine's state is read from, each as it was read or with why
+/// it was not.
 #[derive(Debug, Clone)]
 pub(crate) struct ProcTexts {
     pub loadavg: Result<String, Fault>,
     pub meminfo: Result<String, Fault>,
     pub cpuinfo: Result<String, Fault>,
+    /// `/proc/stat`, whose first line is the time all processors spent in
+    /// each state since boot, in clock ticks.
+    pub stat: Result<String, Fault>,
+    /// How many of the kernel's clock ticks make a second, as the kernel told
+    /// this process when it started.
+    pub clock_ticks_per_second: u64,
     /// The processors this process may run on, which a container or an
     /// affinity mask makes fewer than the machine has.
     pub available_parallelism: Option<u64>,
@@ -31,10 +40,18 @@ pub(crate) fn read_proc() -> ProcTexts {
         loadavg: host::read_text(Path::new("/proc/loadavg")),
         meminfo: host::read_text(Path::new("/proc/meminfo")),
         cpuinfo: host::read_text(Path::new("/proc/cpuinfo")),
+        stat: host::read_text(Path::new("/proc/stat")),
+        clock_ticks_per_second: rustix::param::clock_ticks_per_second(),
         available_parallelism: std::thread::available_parallelism()
             .ok()
             .map(|count| count.get() as u64),
     }
+}
+
+/// `/proc/<pid>/stat` of a process, as text. The caller says which process:
+/// Nothing here looks one up by a name.
+pub(crate) fn read_process_stat(pid: i32) -> Result<String, Fault> {
+    host::read_text(Path::new(&format!("/proc/{pid}/stat")))
 }
 
 /// The directory the notes are kept in, or why there is none.

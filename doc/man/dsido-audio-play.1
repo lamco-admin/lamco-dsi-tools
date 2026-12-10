@@ -1,10 +1,10 @@
 .ie \n(.g .ds Aq \(aq
 .el .ds Aq '
-.TH dsido-audio-play 1  "lamco-dsi-tools 0.4.2" "User Commands"
+.TH dsido-audio-play 1  "lamco-dsi-tools 0.5.0" "User Commands"
 .SH NAME
 dsido\-audio\-play \- Play a short marked sound into a sink and record each buffer written
 .SH SYNOPSIS
-\fBdsido audio play\fR [\fB\-\-node\fR] [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-\-json\fR] [\fB\-\-level\fR] [\fB\-\-repeat\fR] [\fB\-\-timeout\fR] [\fB\-\-interval\-ms\fR] [\fB\-\-junit\fR] [\fB\-\-lead\-ms\fR] [\fB\-\-out\fR] [\fB\-\-tail\-ms\fR] [\fB\-\-latency\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBdsido audio play\fR [\fB\-\-node\fR] [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-\-json\fR] [\fB\-\-level\fR] [\fB\-\-repeat\fR] [\fB\-\-timeout\fR] [\fB\-\-interval\-ms\fR] [\fB\-\-junit\fR] [\fB\-\-lead\-ms\fR] [\fB\-\-machine\-every\fR] [\fB\-\-out\fR] [\fB\-\-tail\-ms\fR] [\fB\-\-latency\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Play a short marked sound into a sink and record each buffer written
 .SH OPTIONS
@@ -35,6 +35,9 @@ Write a JUnit XML test report after execution
 .TP
 \fB\-\-lead\-ms\fR \fI<MILLISECONDS>\fR [default: 500]
 Silence before the first marker, in milliseconds
+.TP
+\fB\-\-machine\-every\fR \fI<DURATION>\fR
+Beside the readings at the start and at the end, read the machine\*(Aqs state this often while a command records for a window (as 1s or 500ms; 100ms at least)
 .TP
 \fB\-\-out\fR \fI<FILE>\fR
 Also write the command\*(Aqs capture, as JSON, to this file

@@ -35,7 +35,61 @@ pub(crate) struct GlobalFlags {
         help = "Write a JUnit XML test report after execution"
     )]
     pub junit: Option<String>,
+
+    /// Beside the readings at the start and at the end, read the machine's state this often while a command records for a window (as 1s or 500ms; 100ms at least)
+    #[arg(global = true, long, value_name = "DURATION", value_parser = parse_machine_interval)]
+    pub machine_every: Option<Duration>,
 }
+
+/// The shortest interval the machine's state is read at. A reading opens
+/// five files of `/proc`, which is work on the machine that is measured.
+const MACHINE_INTERVAL_LEAST: Duration = Duration::from_millis(100);
+
+fn parse_machine_interval(text: &str) -> Result<Duration, String> {
+    let every = timing::parse_span(text)?;
+    if every < MACHINE_INTERVAL_LEAST {
+        return Err(format!(
+            "`{text}` is shorter than {} ms, the shortest interval the machine's state is read at",
+            MACHINE_INTERVAL_LEAST.as_millis()
+        ));
+    }
+    Ok(every)
+}
+
+/// What a command records of the machine beside its work, as the `--help`
+/// of the two tools that take captures states it.
+pub(crate) const MACHINE_STATE_HELP: &str = "THE MACHINE DURING A RUN:
+  A command that records for a window, makes a long run with --soak or drives
+  the machine records the machine's state when it starts and when it ends, as
+  machine_state records in the capture: The processors, load averages and
+  memory /proc lists, each `dsido load` and idle inhibitor of this toolkit
+  that was running, the first line of /proc/stat (the time all processors
+  spent in each state, with the time stolen from a virtual machine), and the
+  processor time in user and in system mode of the compositor's process,
+  from its /proc/<pid>/stat. That process is found once when the command
+  starts, and never by a name: It is the one that holds the server end of a
+  Wayland connection of the instrument's own, which the kernel's socket
+  diagnostics and /proc/<pid>/fd show. Where no one holder is found (the
+  kernel's unix_diag is not already loaded, or no holder could be read, or
+  several hold it), it is the holder of the listening Wayland socket, which
+  /proc/net/unix and /proc/<pid>/fd show and which loads nothing; of a
+  wrapper that made the socket and a child of it that both hold it, the
+  child. Where neither is found, it is the process that made the socket
+  (SO_PEERCRED), which on a desktop whose socket a wrapper makes is the
+  wrapper. The record says how and why, and holds every process. The times are
+  counters in the kernel's clock ticks with the tick rate beside them, and
+  nothing is subtracted or converted in the capture; `dsitell timing` gives
+  what was spent between the first reading and the last. --machine-every
+  adds a reading at that interval. What could not be read is recorded as not
+  read, with the reason. `observe` and `check`, which read once, record none.
+
+";
+
+/// The machine's state in one line, for the foot of `<bin> help`.
+pub(crate) const MACHINE_STATE_LINE: &str = "Such a command also records the machine's state \
+     when it starts and when it ends (machine_state), and with --machine-every between: The \
+     load, the kernel's processor times with steal, and the processor time of the compositor's \
+     process.\n";
 
 /// The time limits, as every tool's `--help` states them.
 pub(crate) const TIME_LIMITS_HELP: &str = "TIME LIMITS:
@@ -301,6 +355,13 @@ pub(crate) struct RequestedWindow {
     /// dissector runs under this window. A program's command line asks for
     /// it; a window made for a test follows nothing.
     session_watched: std::sync::atomic::AtomicBool,
+    /// Whether the machine's state is recorded at both ends of every capture
+    /// taken under this window. A program's command line asks for it; a
+    /// window made for a test records none beside its dissector.
+    machine_read: std::sync::atomic::AtomicBool,
+    /// How often the machine's state is read between the two ends, in
+    /// nanoseconds, or zero for never.
+    machine_every_ns: AtomicU64,
 }
 
 /// How often a window that is waiting looks whether it was cut short.
@@ -377,6 +438,28 @@ impl RequestedWindow {
 
     pub(crate) fn session_is_watched(&self) -> bool {
         self.session_watched.load(Ordering::Relaxed)
+    }
+
+    /// Have the machine's state recorded at the start and at the end of
+    /// every capture taken under this window, and at `every` between when
+    /// an interval was asked for.
+    pub(crate) fn read_machine(&self, every: Option<Duration>) {
+        self.machine_read.store(true, Ordering::Relaxed);
+        self.machine_every_ns
+            .store(every.map_or(0, limit_ns), Ordering::Relaxed);
+    }
+
+    pub(crate) fn machine_is_read(&self) -> bool {
+        self.machine_read.load(Ordering::Relaxed)
+    }
+
+    /// The interval the machine's state is read at between the two ends,
+    /// when one was asked for.
+    pub(crate) fn machine_every(&self) -> Option<Duration> {
+        match self.machine_every_ns.load(Ordering::Relaxed) {
+            0 => None,
+            every => Some(Duration::from_nanos(every)),
+        }
     }
 
     /// The stream of a long run, for the command that opens and closes it.

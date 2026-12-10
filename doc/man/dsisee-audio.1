@@ -1,10 +1,10 @@
 .ie \n(.g .ds Aq \(aq
 .el .ds Aq '
-.TH dsisee-audio 1  "lamco-dsi-tools 0.4.2" "User Commands"
+.TH dsisee-audio 1  "lamco-dsi-tools 0.5.0" "User Commands"
 .SH NAME
 dsisee\-audio \- Audio: The audio part of the PipeWire graph, and a stream on a sink\*(Aqs monitor
 .SH SYNOPSIS
-\fBdsisee audio\fR [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-\-json\fR] [\fB\-\-timeout\fR] [\fB\-\-junit\fR] [\fB\-\-out\fR] [\fB\-h\fR|\fB\-\-help\fR] <\fIsubcommands\fR>
+\fBdsisee audio\fR [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-\-json\fR] [\fB\-\-timeout\fR] [\fB\-\-junit\fR] [\fB\-\-machine\-every\fR] [\fB\-\-out\fR] [\fB\-h\fR|\fB\-\-help\fR] <\fIsubcommands\fR>
 .SH DESCRIPTION
 Audio: The audio part of the PipeWire graph, and a stream on a sink\*(Aqs monitor
 .SH OPTIONS
@@ -20,6 +20,9 @@ Limit on the command\*(Aqs working time in seconds, not counting a wait for a pe
 .TP
 \fB\-\-junit\fR \fI<JUNIT>\fR
 Write a JUnit XML test report after execution
+.TP
+\fB\-\-machine\-every\fR \fI<DURATION>\fR
+Beside the readings at the start and at the end, read the machine\*(Aqs state this often while a command records for a window (as 1s or 500ms; 100ms at least)
 .TP
 \fB\-\-out\fR \fI<FILE>\fR
 Also write the command\*(Aqs capture, as JSON, to this file

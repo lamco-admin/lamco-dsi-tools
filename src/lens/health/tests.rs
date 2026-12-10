@@ -2648,6 +2648,8 @@ fn every_finding_in_the_catalog_is_raised_by_some_capture() {
         load(SOAK_LOCKED),
         load(SESSION_INHIBIT),
         load(INJECT_TOUCH_WLR),
+        load(DMABUF_REFUSED),
+        load(WALL_CLOCK),
         with_a_touch_sent_to_no_region(),
     ]);
     let raised: BTreeSet<&str> = captures
@@ -2720,6 +2722,14 @@ fn record_indexes_fold_into_ranges() {
     assert_eq!(index_ranges(&[4, 2, 3, 9, 11, 12, 2]), "2-4, 9, 11-12");
     assert_eq!(index_ranges(&[7]), "7");
     assert_eq!(index_ranges(&[]), "");
+    // Many ranges: The first ones are named, and how many records remain.
+    let every_other: Vec<usize> = (0..40).map(|n| n * 2).collect();
+    assert_eq!(
+        index_ranges(&every_other),
+        "0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, and 28 more, every one in the JSON report"
+    );
+    let at_the_limit: Vec<usize> = (0..MOST_RANGES_SHOWN).map(|n| n * 2).collect();
+    assert!(!index_ranges(&at_the_limit).contains("more"));
 }
 
 #[test]
@@ -5396,5 +5406,286 @@ fn an_output_that_delivered_no_frame_beside_one_that_did_is_in_plain_sight() {
             .any(|s| s.text == "output HDMI-A-1: 0 of 3 requested frames became ready (3 failed)"),
         "{:?}",
         by_protocol.statements
+    );
+}
+
+/// The kind of buffer the instrument made is named on the route where the
+/// capture's record of the buffer says it, on both Wayland capture routes,
+/// and rests on that record. A capture whose record does not say is given no
+/// such statement: The kind is never supplied from what a build is known to
+/// have made.
+#[test]
+fn a_capture_route_names_the_kind_of_buffer_only_where_the_capture_says_it() {
+    let said = |capture: &Capture, id: &str| -> Vec<Statement> {
+        route(&interpret(capture), Function::Capture, id)
+            .statements
+            .iter()
+            .filter(|statement| statement.text.contains("of the kind"))
+            .cloned()
+            .collect()
+    };
+
+    let window = load(WINDOW_CAPTURE);
+    let ext = said(&window, "ext_image_copy_capture");
+    assert_eq!(ext.len(), 1, "{ext:?}");
+    assert_eq!(
+        ext[0].text,
+        "the instrument made the buffer the frames are copied into, of the kind `shm`: Xrgb8888, \
+         640 by 360, stride 2560, 921600 bytes"
+    );
+    let [index] = ext[0].records[..] else {
+        panic!("the statement rests on the one record of the buffer: {ext:?}");
+    };
+    assert_eq!(window.records[index].member, "create_buffer");
+    // The cursor's buffer is its own stream's and is not the route's.
+    assert!(!ext[0].text.contains("Argb8888"));
+
+    let screencopy = said(&load(CAPTURE_MARKERS), "wlr_screencopy");
+    assert_eq!(screencopy.len(), 1, "{screencopy:?}");
+    assert!(
+        screencopy[0].text.contains("of the kind `shm`: Xrgb8888"),
+        "{}",
+        screencopy[0].text
+    );
+
+    // Captures of a build from before the member: Frames became ready on
+    // each route, and nothing is said of a buffer's kind.
+    let sway = load(SWAY);
+    assert_eq!(
+        route(&interpret(&sway), Function::Capture, "wlr_screencopy").state,
+        Working
+    );
+    assert!(said(&sway, "wlr_screencopy").is_empty());
+    let mut earlier = load(WINDOW_CAPTURE);
+    for record in &mut earlier.records {
+        if let Native::Map(fields) = &mut record.payload {
+            fields.retain(|(member, _)| member != "buffer_kind");
+        }
+    }
+    assert_eq!(
+        route(
+            &interpret(&earlier),
+            Function::Capture,
+            "ext_image_copy_capture"
+        )
+        .state,
+        Working
+    );
+    assert!(said(&earlier, "ext_image_copy_capture").is_empty());
+
+    // A buffer made anew, as after a change of size, is counted, and a kind
+    // this build does not make is named in the capture's own word.
+    let mut remade = load(WINDOW_CAPTURE);
+    let at = remade
+        .records
+        .iter()
+        .position(|r| r.member == "create_buffer")
+        .unwrap();
+    let mut second = remade.records[at].clone();
+    if let Native::Map(fields) = &mut second.payload {
+        for (member, value) in fields.iter_mut() {
+            if member == "buffer_kind" {
+                *value = Native::Str("dmabuf".to_owned());
+            }
+        }
+    }
+    remade.records.push(second);
+    let two = said(&remade, "ext_image_copy_capture");
+    assert!(
+        two[0].text.starts_with(
+            "the instrument made 2 buffers one after the other for the frames to be copied into, \
+             of the kind `shm`, `dmabuf`; the first: Xrgb8888"
+        ),
+        "{}",
+        two[0].text
+    );
+    assert_eq!(two[0].records.len(), 2);
+}
+
+// ── DMA-BUF client buffers ──────────────────────────────────────────────────
+
+const DMABUF_CAPTURE: &str =
+    include_str!("../../../tests/fixtures/captures/cosmic-capture-dmabuf.json");
+const DMABUF_REFUSED: &str =
+    include_str!("../../../tests/fixtures/captures/cosmic-capture-dmabuf-refused.json");
+const WALL_CLOCK: &str =
+    include_str!("../../../tests/fixtures/captures/cosmic-capture-wall-clock.json");
+
+/// Presentation times later than the arrival of their records are raised as
+/// CAP-015 with their count and their records, and decide nothing: The route
+/// that delivered the frames works. A capture whose times all came before
+/// their records raises nothing of it.
+#[test]
+fn presentation_times_later_than_their_arrival_are_raised_and_decide_nothing() {
+    let capture = load(WALL_CLOCK);
+    let summary = interpret(&capture);
+    let ext = route(&summary, Function::Capture, "ext_image_copy_capture");
+    assert_eq!(ext.state, Working);
+    let after = finding(&summary, "CAP-015");
+    assert_eq!(after.records.len(), 5, "{after:?}");
+    for index in &after.records {
+        let record = &capture.records[*index];
+        assert_eq!(record.member, "presentation_time");
+        assert!(record.stamp("presentation").unwrap().value_ns > record.instrument_arrival_ns);
+    }
+    assert!(
+        after
+            .statement
+            .starts_with("5 of 6 presentation time(s) of `ext-image-copy` are later"),
+        "{}",
+        after.statement
+    );
+    assert!(
+        after
+            .statement
+            .contains(crate::timing::OneClock::NOT_AFTER_ARRIVAL)
+    );
+    assert_eq!(
+        summary
+            .findings
+            .iter()
+            .filter(|finding| finding.id == "CAP-015")
+            .count(),
+        1
+    );
+    for clean in [DMABUF_CAPTURE, SWAY] {
+        assert!(!ids(&interpret(&load(clean))).contains(&"CAP-015"));
+    }
+}
+
+/// A capture whose frames were copied into DMA-BUFs names the kind, the
+/// format's DRM code, the modifier by its number and the render node, all
+/// from the buffer's record, and its reading through the helper raises no
+/// finding.
+#[test]
+fn a_route_whose_frames_went_into_dmabufs_names_the_buffer_by_its_modifier() {
+    let capture = load(DMABUF_CAPTURE);
+    let summary = interpret(&capture);
+    let ext = route(&summary, Function::Capture, "ext_image_copy_capture");
+    assert_eq!(ext.state, Working);
+    let named: Vec<&Statement> = ext
+        .statements
+        .iter()
+        .filter(|statement| statement.text.contains("of the kind"))
+        .collect();
+    assert_eq!(named.len(), 1, "{:?}", ext.statements);
+    assert_eq!(
+        named[0].text,
+        "the instrument made the buffer the frames are copied into, of the kind `dmabuf`: \
+         Xrgb8888 (DRM XR24), 1280 by 720, stride 5120, modifier 0x0 (DRM_FORMAT_MOD_LINEAR), \
+         allocated on /dev/dri/renderD128"
+    );
+    let [index] = named[0].records[..] else {
+        panic!("the statement rests on the buffer's record: {named:?}");
+    };
+    assert_eq!(capture.records[index].member, "create_buffer");
+    let raised = ids(&summary);
+    assert!(!raised.contains(&"CAP-014"), "{raised:?}");
+    assert!(!raised.contains(&"CAP-012"), "{raised:?}");
+}
+
+/// The buffers of ext-image-copy read through libgbm's mapping are said to
+/// have gone through it, and one libgbm refused to map raises CAP-012 and
+/// decides nothing: The route works.
+#[test]
+fn a_dmabuf_libgbm_did_not_map_is_not_read_and_decides_nothing() {
+    // The words of `marker_read::GBM_MAP_PATH`, which a build without the
+    // capture feature does not have.
+    let path = "libgbm map (gbm_bo_map), read-only";
+    let capture = load(DMABUF_CAPTURE);
+    let summary = interpret(&capture);
+    let said: Vec<&str> = function(&summary, Function::Capture)
+        .statements
+        .iter()
+        .map(|statement| statement.text.as_str())
+        .collect();
+    assert!(
+        said.contains(
+            &format!("8 buffer(s) of `ext-image-copy` went through the read path \"{path}\"")
+                .as_str()
+        ),
+        "{said:?}"
+    );
+
+    let mut refused = load(DMABUF_CAPTURE);
+    let reason = "libgbm did not map rows 0 to 720 of the buffer for reading (gbm_bo_map): \
+                  Invalid argument (os error 22)";
+    let read = refused
+        .records
+        .iter_mut()
+        .find(|r| r.member == "marker_read")
+        .unwrap();
+    let Native::Map(fields) = &mut read.payload else {
+        panic!("a reading is a map");
+    };
+    fields.retain(|(key, _)| key != "map_stride");
+    for (key, value) in fields.iter_mut() {
+        if key == "outcome" {
+            *value = Native::Str("not_read".to_owned());
+        }
+    }
+    fields.push(("reason".to_owned(), Native::Str(reason.to_owned())));
+    let summary = interpret(&refused);
+    let ext = route(&summary, Function::Capture, "ext_image_copy_capture");
+    assert_eq!(ext.state, Working);
+    let not_mapped = finding(&summary, "CAP-012");
+    assert!(
+        not_mapped.statement.contains(reason),
+        "{}",
+        not_mapped.statement
+    );
+    assert!(not_mapped.statement.contains("`ext-image-copy`"));
+    assert_eq!(not_mapped.records.len(), 1);
+}
+
+/// A compositor that refused a DMA-BUF made to its own constraints breaks
+/// the route under its own finding, which rests on the record of the buffer
+/// not made, and not under the finding of a route that delivered no frame.
+#[test]
+fn a_dmabuf_the_compositor_refused_is_its_own_finding_and_breaks_the_route() {
+    let capture = load(DMABUF_REFUSED);
+    let summary = interpret(&capture);
+    let ext = route(&summary, Function::Capture, "ext_image_copy_capture");
+    assert_eq!(ext.state, Broken);
+    let refused = finding(&summary, "CAP-014");
+    let [index] = refused.records[..] else {
+        panic!("the finding rests on the one record: {refused:?}");
+    };
+    assert_eq!(capture.records[index].member, "buffer_not_made");
+    assert!(
+        ext.statements
+            .iter()
+            .any(|statement| statement.text.starts_with(
+                "the instrument made no buffer of the kind `dmabuf`; it ended at the step \
+                          `compositor` (refused)"
+            )),
+        "{:?}",
+        ext.statements
+    );
+    let raised = ids(&summary);
+    assert!(!raised.contains(&"CAP-002"), "{raised:?}");
+
+    // A buffer the instrument could not make on its own side breaks
+    // nothing and raises nothing: The route was not tried.
+    let mut own_side = load(DMABUF_REFUSED);
+    for record in &mut own_side.records {
+        if let Native::Map(fields) = &mut record.payload {
+            for (key, value) in fields.iter_mut() {
+                if key == "step" {
+                    *value = Native::Str("render_node".to_owned());
+                }
+            }
+        }
+    }
+    let summary = interpret(&own_side);
+    let ext = route(&summary, Function::Capture, "ext_image_copy_capture");
+    assert_ne!(ext.state, Broken);
+    assert!(!ids(&summary).contains(&"CAP-014"));
+    assert!(
+        ext.statements
+            .iter()
+            .any(|statement| statement.text.contains("the step `render_node`")),
+        "{:?}",
+        ext.statements
     );
 }

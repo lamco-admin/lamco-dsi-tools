@@ -229,13 +229,16 @@ file's size to do it (an estimate, not measured).
 
 ### `machine-state`
 
-A run with `--soak` and both `dsido load` commands record the machine's state, when they start and when
-they end. It is the instrument's own reading of `/proc` and is listed among `dissectors` like one, as
-`machine-state` (function `machine`), with both records counted under it.
+Every command that records for a window, makes a long run with `--soak` or drives the machine records the
+machine's state when it starts and when it ends, and with `--machine-every <duration>` at that interval
+between. `dsisee observe` and `dsisee check`, which read once, write none. It is the instrument's own
+reading of `/proc` and is listed among `dissectors` like one, as `machine-state` (function `machine`),
+with every record counted under it. Release 0.4.2 and earlier wrote it only in a run with `--soak` and
+from the two `dsido load` commands.
 
 | `member` | Kind | Payload fields | Stamps |
 |---|---|---|---|
-| `machine_state` | snapshot | `inhibitors_running`, described under the table; `when` (`start` or `end`); `processors`, the `processor` lines of `/proc/cpuinfo`; `processors_available`, the processors this process may run on; `load_average` with `one_minute`, `five_minutes`, `fifteen_minutes`, and `runnable` and `entities`, the two numbers of the fourth field of `/proc/loadavg`; `memory` with `total_kb`, `available_kb`, `free_kb` and `swap_free_kb` from `/proc/meminfo`; and `loads_running`, a list with the note of each `dsido load` whose process was running (`kind`, `workers` or `megabytes`, `pid`, `started_ns`, `duration_ms`) | `observed` |
+| `machine_state` | snapshot | `inhibitors_running`, described under the table; `when` (`start` or `end`); `processors`, the `processor` lines of `/proc/cpuinfo`; `processors_available`, the processors this process may run on; `load_average` with `one_minute`, `five_minutes`, `fifteen_minutes`, and `runnable` and `entities`, the two numbers of the fourth field of `/proc/loadavg`; `memory` with `total_kb`, `available_kb`, `free_kb` and `swap_free_kb` from `/proc/meminfo`; and `loads_running`, a list with the note of each `dsido load` whose process was running (`kind`, `workers` or `megabytes`, `pid`, `started_ns`, `duration_ms`); and the processor times, `clock_ticks_per_second`, `cpu_ticks`, `compositor_process`, `socket_creator` and `connection_peer`, described under the table | `observed` |
 
 Each value is as it was read, or not read with the reason: A file that could not be read, a line that is not
 there. `loads_running` is not read where `XDG_RUNTIME_DIR` is not set, since the notes are files under
@@ -246,6 +249,71 @@ toolkit was running; it says nothing of any other program.
 --inhibit-idle` hold: A list with the note of each such command whose process was running (`command`,
 `what`, `interfaces`, the interfaces a lock is held through, `pid`, `started_ns`). A capture of a build from
 before 2026-11-28 has no such member.
+
+`when` is `start`, `end` or `interval`. In a stream a reading at an interval is written when it is made; in
+a capture written whole the readings at an interval follow the dissector's records and the reading at the
+end follows those, and each has its arrival time, which is what a reader orders them by.
+
+The processor times are counters as the kernel keeps them, for a reader to subtract. Nothing in the
+capture is a difference, a rate or a converted figure.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `clock_ticks_per_second` | u64 | How many of the kernel's clock ticks are a second, as the kernel told the instrument's process when it started (the auxiliary vector's `AT_CLKTCK`). The unit of every `_ticks` value and of `cpu_ticks`. |
+| `cpu_ticks` | map | The first line of `/proc/stat`: The time all processors together spent in each state since boot, as `user`, `nice`, `system`, `idle`, `iowait`, `irq`, `softirq`, `steal`, `guest` and `guest_nice`, each a u64. `steal` is the time a virtual machine's processors were ready and its host ran something else. The kernel counts `guest` inside `user` and `guest_nice` inside `nice`. A column the kernel's line does not have is not read. |
+| `compositor_process` | map | The compositor's process: `source`, how it was found, in words; `found_by`, `connection_peer`, `listening_holder` or `socket_creator` (below); `why_not_connection_peer`, text, only where `found_by` is `listening_holder` or `socket_creator`; `why_not_listening_holder`, text, only where `found_by` is `socket_creator`; `pid`, i32; `comm`, the name its stat file gives, which the kernel cuts at 15 bytes; `utime_ticks` and `stime_ticks`, its processor time in user and in system mode, all its threads together (fields 14 and 15 of `/proc/<pid>/stat`); and `starttime_ticks`, when it started, after boot (field 22). |
+| `socket_creator` | map | The process `SO_PEERCRED` names for the instrument's connection, which is the one that set the display socket listening: `source`, in words; `pid`, i32; `uid`, u32; `comm`, from `/proc/<pid>/comm` when it was named. Not read, with the reason, where it could not be asked. |
+| `connection_peer` | map | The search for the process that holds the server end of the instrument's connection: `client_inode`, u64, the inode of the instrument's end; `peer_inode`, u64, the inode of the other end, as the kernel's socket diagnostics gave it; `holders`, a list with each process whose `/proc/<pid>/fd` holds `socket:[<peer_inode>]`, as `pid`, `ppid` (field 4 of its stat file) and `comm`, each not read with the reason where it could not be; `processes_searched` and `processes_not_readable`, u64, the process directories under `/proc` that were looked in and those of them whose descriptors could not be read, which are the processes of other users; `taken`, i32, the holder taken, or not read with why none was; and `taken_because`, text, where one was. The whole member is not read, with the reason, where the search was not made or failed. |
+| `listening_socket` | map | The search for the processes that hold the listening display socket: `source`, in words; `path`, the display's path as the instrument resolves it; `lines_read`, u64, the socket lines of `/proc/net/unix`; `lines_not_read`, u64, those not in the kernel's form; `lines_with_path`, u64, those whose name is the path, in any state; `listening_inodes`, a list of u64, the inodes of the listening lines among them; `inode`, u64, the listening socket's inode where there is one such line, or not read with why; and where there is, `holders`, `processes_searched`, `processes_not_readable`, `taken` and `taken_because` as in `connection_peer`. Where no inode was found, `taken` is not read with the same reason and there are no holders. The whole member is not read, with the reason, where the lookup was not made or `/proc/net/unix` could not be read. |
+
+The process is found once, when the command starts, and never looked up by a name. The instrument opens a
+Wayland connection of its own and waits for the compositor to answer a first round trip, so that the
+compositor has accepted it. While the connection is open it reads two things:
+
+- `socket_creator`: `SO_PEERCRED` on the connection, which gives the process that made the socket. On a
+  desktop where another process makes the socket and hands it to the compositor, as `kwin_wayland_wrapper`
+  does for `kwin_wayland`, that is the other process, which spends next to no processor time.
+- `connection_peer`: The inode of the other end of the connection, through one `SOCK_DIAG_BY_FAMILY`
+  request with a `unix_diag_req` on a `NETLINK_SOCK_DIAG` socket, and then every process whose descriptors
+  hold that socket. The request is sent only where the kernel's `unix_diag` is already loaded or built
+  in, since the kernel loads that module on a request for a Unix socket and the instrument loads no
+  module; anywhere else the member is not read and says so.
+- `listening_socket`: The listening socket's inode from `/proc/net/unix`, which any user may read and
+  which loads nothing, and then every process whose descriptors hold that socket, by the same search. The
+  line taken is the one whose name is the display's path byte for byte (`$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY`,
+  or `WAYLAND_DISPLAY` where it is absolute), whose flags include `__SO_ACCEPTCON` (`00010000`) and whose
+  state is `SS_UNCONNECTED` (`01`), as `unix_seq_show` in `net/unix/af_unix.c` of Linux 6.12.58 writes
+  them. A name is compared as written and never resolved. No such line, or more than one, gives no inode.
+  The lookup is not made where the path is not absolute, or where the connection was made on a descriptor
+  `WAYLAND_SOCKET` named, which says nothing of a path. `/proc/net/unix` lists the sockets of the reader's
+  network namespace only, so an instrument in a namespace of its own finds no line.
+
+One rule takes a holder in both searches: The one process that holds the socket, whether or not it made
+it. Of two holders, where one is the process `SO_PEERCRED` named and the other's parent is that process,
+the other is taken; a wrapper that made the listening socket and keeps it while its child serves on it is
+that case. Any other set of holders, none included, takes no process. The two searches are tried in order:
+Where a holder of the server end is taken, `compositor_process` is that process and `found_by` is
+`connection_peer`. Where none is and a holder of the listening socket is, it is that one, `found_by` is
+`listening_holder`, and `why_not_connection_peer` says why the first took none. Where neither is, it is the
+socket's creator, `found_by` is `socket_creator`, and `why_not_connection_peer` and
+`why_not_listening_holder` say why: A search was not made, failed, found no holder it could read, or found
+holders the rule takes none of. Both searches are recorded whichever decided. Each reading then reads the
+taken number's stat file. Three things follow, and a reader has to know them:
+
+- `found_by` says which process the figures are of. Where it is `socket_creator` on a desktop whose socket a
+  wrapper makes, they are the wrapper's, and `comm` says which it is.
+- Two readings are of one process only where `pid` and `starttime_ticks` are both the same: The kernel
+  gives a number out again.
+- A compositor that was started anew during the run is another process, and the number read at the start
+  is then of nothing or of something else.
+
+With no Wayland socket, `compositor_process`, `socket_creator`, `connection_peer` and `listening_socket` are not read, with the
+transport's reason. With a number whose stat file could not be read, `pid` is there and each value from the
+file is not read with the reason. A capture of release 0.4.2 or earlier has none of these members. A
+capture of a build that recorded the processor times before the search was added has no `found_by`, `socket_creator` or
+`connection_peer`, and its process is the one `SO_PEERCRED` named for a connection the instrument closed at
+once. A capture of a build from before the listening socket's lookup has no `listening_socket` and no
+`why_not_listening_holder`, and its `found_by` is never `listening_holder`.
 
 ### `session-state`
 
@@ -424,7 +492,7 @@ members under its own mechanism:
 
 | `member` | Kind | Payload fields | Stamps |
 |---|---|---|---|
-| `pixel_reading` | op | Written once, before the first buffer: `on` (true), `looks_for`, `keeps` and `memory`, what the buffers' pixels are read from | `observed` |
+| `pixel_reading` | op | Written once, before the first buffer: `on` (true), `looks_for`, `keeps` (what of the pixels a reading keeps, which names the figures of `rows_held` since 2026-12-04) and `memory`, what the buffers' pixels are read from | `observed` |
 | `marker_read` | derived | One for each buffer whose pixels were looked at, see below | `read_started` and `observed` |
 
 A `marker_read` record has the `batch_ref` of the buffer it is about, the frame's serial on the two Wayland
@@ -441,11 +509,38 @@ second. Its kind is `derived`: It is what the instrument made of the pixels, and
 | `found_at` | map | With `decoded` and `not_decodable`: `x`, `y`, `width`, `height` of the marker's block of 7 by 7 cells, in buffer pixels |
 | `confidence` | number | With `decoded` and `not_decodable`: From 0 to 1, the smallest distance of any cell's mean luma from the middle of the range, as a fraction of half the range. 1 is cells of pure black and white |
 | `orientation` | string | With `decoded`: `as_stored`, or `flipped_vertically` when the rows had to be read from the bottom up |
-| `reason` | string | With `not_decodable` and `not_read`: Why. A DMA-BUF that neither the PipeWire client library nor the helper mapped begins with `DMA-BUF not mappable` and ends with the data flags the buffer came with, as in `(its data flags: READABLE, WRITABLE)`. A DMA-BUF of a stream whose format is fixed on a modifier other than the linear one begins with `modifier <number> is not linear`, whether the library mapped it or not. One the helper refused begins with `the instrument's DMA-BUF helper did not read it:` and goes on with the helper's own words, which name the call and the kernel's error |
+| `reason` | string | With `not_decodable` and `not_read`: Why. A DMA-BUF that neither the PipeWire client library nor the helper mapped begins with `DMA-BUF not mappable` and ends with the data flags the buffer came with, as in `(its data flags: READABLE, WRITABLE)`. A DMA-BUF of a stream whose format is fixed on a modifier other than the linear one begins with `modifier <number> is not linear`, whether the library mapped it or not. One the helper refused begins with `the instrument's DMA-BUF helper did not read it:` and goes on with the helper's own words, which name the call and the kernel's error. One libgbm did not map begins with `libgbm did not map rows` and ends with the error libgbm answered with |
 | `memory` | string | What the pixels were read from, or would have been. For a `DmaBuf`: Whether the library mapped it, the data flags its producer set and whether they name it mappable, the layout the stream's format names (a modifier, or none but the implicit one), and, for one read through the helper, that the helper mapped it read-only with `DMA_BUF_IOCTL_SYNC` around the copy |
-| `read_path` | string or absent | Portal route only: The path the buffer was read through, or was tried through and refused. `mapping of the PipeWire client library` for memory the library mapped, `helper mmap, read-only, synced` for a linear DMA-BUF read through the helper crate. Absent where no path was tried, and on the two Wayland routes, which have one path |
+| `read_path` | string or absent | The path the buffer was read through, or was tried through and refused. `mapping of the PipeWire client library` for memory the library mapped, and `helper mmap, read-only, synced` for a linear DMA-BUF read through the helper crate, on the portal route. `libgbm map (gbm_bo_map), read-only` for a DMA-BUF the instrument allocated through libgbm on `ext-image-copy` with `--buffers dmabuf`, read through libgbm's own mapping; a capture of a build before 2026-12-04 names the helper's path there, for a linear one. Absent where no path was tried, and for a buffer of shared memory on the two Wayland routes, which has one path |
+| `map_stride` | integer or absent | With `read_path` `libgbm map (gbm_bo_map), read-only`, and only where the mapping was made: The stride, in bytes, at which libgbm's mapping laid out the rows that were read last, which need not be the stride the buffer was allocated with. The rows are read at this stride |
+| `rows_held` | map or absent | With `not_found` and `not_decodable`: Figures of what the rows searched held, see below. Absent with `decoded` and `not_read`, and in every capture of a build before 2026-12-04. Where the rows in hand were fewer than the buffer's geometry needs, it is `{"not_read": <reason>}` |
 | `pixel_format` | string or `"null"` | The buffer's pixel format, by the name `wl_shm` or SPA gives it. Null when the format was not known |
-| `bytes_copied` | integer | Bytes copied out of the buffer. Zero for memory read in place. Through the helper, the rows it copied: The whole buffer until a marker was found, and after that the rows the marker was in |
+| `bytes_copied` | integer | Bytes copied out of the buffer. Zero for memory read in place. Through the helper, the rows it copied: The whole buffer until a marker was found, and after that the rows the marker was in. Through libgbm's mapping the same, at the mapping's stride |
+
+`rows_held` is counted in the same pass over the bytes the search had in hand, before the reading's
+`observed` stamp, so its cost is inside the reading's two stamps. The rows are every row of the buffer,
+and a pixel is the four bytes `width` of a row holds in order: The bytes a stride holds past them are not
+looked at. The four places of a pixel are in the order of the bytes in memory, and which color each is,
+is what `pixel_format` says.
+
+| Member | Type | Meaning |
+|---|---|---|
+| `rows` | integer | The rows searched |
+| `pixels` | integer | The pixels searched, `width` times `rows` |
+| `all_zero` | integer | Pixels whose four bytes are all zero |
+| `color_zero` | integer | Pixels whose three color bytes are zero, whatever the fourth holds. Those of `all_zero` are among them |
+| `only_value` | list of four integers, or absent | The four bytes every pixel had, in the order of memory, when every pixel had the same. Absent when there was more than one value |
+| `distinct_values` | integer or absent | How many distinct values of four bytes the pixels had, when there were no more than 256 |
+| `distinct_values_more_than` | integer or absent | 256, in the place of `distinct_values`, when there were more: Counting stopped there. Exactly one of the two is present |
+| `byte_min` | list of four integers | The smallest byte in each of the four places of a pixel, in the order of memory |
+| `byte_max` | list of four integers | The largest byte in each of the four places |
+| `rows_like_first` | integer | Rows whose pixels are byte for byte those of the first row, the first among them |
+
+No image can be rebuilt from these figures. None belongs to a place in the buffer, none is a value of
+one row or one column, and none says how often a value stood in the buffer, other than zero: There is no
+position, no histogram and no value of a row. A value is kept only where every pixel had it, and one
+color is not an image. They say what the buffer held as a whole: Nothing but zero bytes, one color, a few
+values or many, and whether its rows repeat.
 
 The marker is a square of 9 by 9 cells, each solid black or white: A quiet zone of light cells one cell
 wide, around a block of 7 by 7 whose first and last rows are the finder (dark, light, three dark, light,
@@ -461,7 +556,16 @@ in first, and the whole buffer when it is not there. A buffer of a screen cast i
 client library mapped it, which is asked of the library only with the flag, so a `MemFd` or `MemPtr` buffer
 is read, and a `DmaBuf` where the library mapped it. A `DmaBuf` the library did not map is read through
 the helper crate when the stream's format is fixed on the linear modifier, and in no other case; the
-portal route's section below says how. Four-byte pixel formats are read (`Xrgb8888`, `Argb8888`,
+portal route's section below says how. A DMA-BUF the instrument made on `ext-image-copy` with `--buffers
+dmabuf` is read through libgbm's own read-only mapping (`gbm_bo_map` with `GBM_BO_TRANSFER_READ`, through
+the `gbm` crate's safe `map`), whatever modifier libgbm chose for it, since the mapping gives linear rows
+of any buffer libgbm made: A driver whose buffers are tiled, or live in memory a raw `mmap` does not see,
+as virgl's do on virtio-gpu, has the mapping copy them back. The rows are copied out of the mapping at its
+stride, which `map_stride` gives, and the mapping is let go before they are searched. Only
+`--no-dmabuf-map` turns this off, and such a buffer is then `not_read`, with the reason. A mapping libgbm
+refused is `not_read` with libgbm's words and the path. The `memory` of each names the render node and the
+modifier. A capture of a build before 2026-12-04 read such a buffer through the helper, and only a linear
+one. Four-byte pixel formats are read (`Xrgb8888`, `Argb8888`,
 `Xbgr8888`, `Abgr8888`; `BGRx`, `BGRA`, `RGBx`, `RGBA`) and any other is `not_read`.
 
 ### `compositor-identity`
@@ -583,8 +687,10 @@ Runs when the Wayland socket is there, in a build with the `capture` feature. Fu
 | `dmabuf_device` | event | `device`, bytes | `observed` |
 | `dmabuf_format` | event | `fourcc`, `modifiers` | `observed` |
 | `done`, `stopped` | event | none | `observed` |
-| `create_buffer` | op | `width`, `height`, `stride`, `format` | `requested` |
-| `capture` | op | none | `requested` |
+| `create_buffer` | op | `buffer_kind`, `width`, `height`, `stride`, `format`, `size` (see "The buffer the instrument makes" below), and for a DMA-BUF the members of its own listed there | `requested` |
+| `linux_dmabuf_params.failed` | event | None: The compositor answered the parameters of a DMA-BUF the instrument made with `failed` (`--buffers dmabuf`) | `observed` |
+| `buffer_not_made` | snapshot | `buffer_kind`, `step`, `fault_kind`, `reason`, and what was known by then (see "The buffer the instrument makes" below) | `observed` |
+| `capture` | op | `buffer_kind`: The kind of the buffer attached for the frame. `damage_buffer`: Whether the request declared the whole buffer damaged, which the instrument does for the first frame into a buffer and for no other, since it never writes into its buffer; absent in a capture of a build before this member, which declared it with every frame | `requested` |
 | `transform` | event | `transform` | `observed` |
 | `damage` | event | `x`, `y`, `width`, `height` | `observed` |
 | `presentation_time` | event | `tv_sec_hi`, `tv_sec_lo`, `tv_nsec` | `presentation`, on `compositor_monotonic` |
@@ -602,7 +708,9 @@ ready events across that change is no interval between frames, and it is in `rea
 
 The cursor's own session (`--cursor`) is a second stream of frames through the same interface. Its members
 are the source's with `cursor.` in front: `cursor.buffer_size`, `cursor.shm_format`, `cursor.done`,
-`cursor.create_buffer`, `cursor.capture`, `cursor.damage`, `cursor.ready`, `cursor.failed` and the rest.
+`cursor.create_buffer`, `cursor.capture`, `cursor.damage`, `cursor.ready`, `cursor.failed`,
+`cursor.buffer_not_made`, `cursor.linux_dmabuf_params.failed` and the rest. Its buffers are of the kind
+`--buffers` names, as the source's are.
 Its frames have serials of their own, counted from zero, a `cursor_frame` resource, and the session
 correlation 1 where the source's is 0. A reader that wants the source's frames takes the members with no
 such prefix, and never pairs a `batch_ref` across the two.
@@ -610,7 +718,10 @@ such prefix, and never pairs a `batch_ref` across the two.
 Each `cursor.ready` is followed by `cursor.image`, a derived record in the frame's batch: `length`, the
 bytes of the instrument's buffer for the cursor (stride times height), and `fnv1a_64`, their FNV-1a hash
 over 64 bits as sixteen hexadecimal digits, with the stamps `read_started` and `observed`. The bytes are
-read back from the instrument's own `wl_shm` pool through the file behind it, and none is kept. The hash
+read back from the instrument's own `wl_shm` pool through the file behind it, or, for a DMA-BUF, through
+libgbm's own read-only mapping, every row at the mapping's stride (and not read with `--no-dmabuf-map`, or
+where libgbm refused, with the reason), and none is kept. A capture of a build before 2026-12-04 copied a
+linear DMA-BUF's through the helper crate. The hash
 is no digest: It says whether a frame holds the bytes of the frame before, which is how a reader tells
 a compositor that makes a cursor frame ready when the image changes from one that answers every request.
 A buffer of more than 1024 by 1024 pixels of four bytes is not read, and a read that failed is said:
@@ -637,8 +748,8 @@ ext-image-copy-capture. Its outcome is `not_available` where the compositor does
 | `buffer` | event | `format`, `width`, `height`, `stride` | `observed` |
 | `linux_dmabuf` | event | `fourcc`, `width`, `height` | `observed` |
 | `buffer_done` | event | none | `observed` |
-| `create_buffer` | op | `width`, `height`, `stride`, `format` | `requested` |
-| `copy`, `copy_with_damage` | op | none | `requested` |
+| `create_buffer` | op | `buffer_kind`, `width`, `height`, `stride`, `format`, `size` (see "The buffer the instrument makes" below) | `requested` |
+| `copy`, `copy_with_damage` | op | `buffer_kind`: The kind of the buffer the request names | `requested` |
 | `flags` | event | `flags` | `observed` |
 | `damage` | event | `x`, `y`, `width`, `height`, unsigned | `observed` |
 | `ready` | event | `tv_sec_hi`, `tv_sec_lo`, `tv_nsec` | `observed`, and `presentation` on `compositor_monotonic` |
@@ -655,6 +766,63 @@ The records of one frame, from `capture_output` to `ready` or `failed`, share a 
 serial. `create_buffer` belongs to no frame. A frame's presentation time is carried by its `ready` event, so
 that record has two stamps on two clocks. A `ready` event whose time is all zeros gets no `presentation`
 stamp; the three fields are kept as sent. `failed` carries no reason, because the protocol sends none.
+
+#### The buffer the instrument makes
+
+On these two routes, `ext-image-copy` and `wlr-screencopy`, the buffer a frame is copied into is one the
+instrument made, so the capture says what it is. (On the portal route the producer makes the buffers,
+and each `buffer` record there names the type of its data blocks.)
+
+| Field | Type | Meaning |
+|---|---|---|
+| `buffer_kind` | string | What the buffer is. `shm`: A `wl_buffer` of a `wl_shm` pool over a file of the instrument's own. `dmabuf`: A DMA-BUF the instrument allocated through libgbm and handed over through `zwp_linux_dmabuf_v1` (`--buffers dmabuf`, on `ext-image-copy` only). |
+| `format` | string | The buffer's pixel format by its `wl_shm` name. For `dmabuf` the format is the same pixels as that `wl_shm` format, whose DRM code is in `drm_format`. |
+| `width`, `height` | u32 | In pixels. |
+| `stride` | u32 | The bytes of one row. For `dmabuf`, the first plane's. |
+| `size` | u64 | The bytes the buffer was made over. For `shm`, the size of the pool. A DMA-BUF's record has none, since libgbm does not say it. |
+
+A `dmabuf` buffer's `create_buffer` also has:
+
+| Field | Type | Meaning |
+|---|---|---|
+| `drm_format` | map | `fourcc`, the DRM fourcc as a number, and `code`, its four characters (`XR24`). |
+| `format_chosen_because` | string | Why that format: The one the shared-memory buffer would have, when the session offers it as a DMA-BUF too; else the first of its shared-memory formats it offers as one; else, where no format is offered both ways, the first format it offers as a DMA-BUF of the four 8-bit RGB formats the marker reader knows (`XR24`, `AR24`, `XB24`, `AB24`), whose channels may then be in another order than those of a shared-memory capture of the same session. A session that offers none of those four as a DMA-BUF makes no buffer, and the step is `format`. |
+| `modifiers_offered` | list of u64 | Every modifier the session's `dmabuf_format` events offered for the format, which are the modifiers libgbm was given and no others. |
+| `modifier` | map | The modifier libgbm chose, as `raw`, `hex`, `vendor` (the vendor byte, with the kernel's name for the vendor) and `value`, and `name` for `DRM_FORMAT_MOD_LINEAR` and `DRM_FORMAT_MOD_INVALID`. No vendor's name for a layout is written. |
+| `planes` | list of maps | Each plane's `plane`, `offset` and `stride`, as handed to the compositor. |
+| `device` | u64 | The `dev_t` the session's `dmabuf_device` named, read in the machine's byte order. |
+| `device_major`, `device_minor` | u32 | Its two numbers. |
+| `render_node` | string | The node it was allocated on. |
+| `render_node_found` | string | How: The node under `/dev/dri` whose `st_rdev` is the number, or, where the number is a primary node's, the render node that sysfs links to the same device. |
+| `gbm_backend` | string | The name libgbm gives its backend on the node. |
+| `allocated_with` | string | How libgbm was asked for the buffer. `modifiers`: Given the modifiers offered for the format. `implicit`: With no modifier, because the implicit modifier (`INVALID`) was the only one offered, a list libgbm refuses; the buffer's layout is then the driver's own, and `modifier` is `INVALID`, which is what the compositor is told. |
+| `modifier_libgbm_reported` | map | Only with `allocated_with` `implicit`: The modifier libgbm reports for the buffer, described as `modifier` is. It is not what the compositor was told, and a reader should not take it for the layout the compositor uses. |
+| `linux_dmabuf_version` | u32 | The version `zwp_linux_dmabuf_v1` was bound at. |
+
+A buffer that is not made is a `buffer_not_made` record (`cursor.buffer_not_made` for the cursor's
+session), and the dissector ends with its fault: Nothing falls back to shared memory. Its fields are
+`buffer_kind`, `step`, `fault_kind` (`not_available`, `refused`, `failed` or `timed_out`, the fault's
+kind, by which the command's outcome is decided), `reason` (the fault's words), and what was known by
+then of `device`, `modifiers_offered`, `render_node` and `modifier`. The steps:
+
+| `step` | What did not happen |
+|---|---|
+| `linux_dmabuf` | `zwp_linux_dmabuf_v1` at version 2 or above could not be bound. |
+| `device` | The session named no device, or one that is not eight bytes. |
+| `format` | No format is offered both in shared memory and as a DMA-BUF. |
+| `render_node` | No node under `/dev/dri` has the number, or the number is a primary node's and no render node of its device is there. |
+| `gbm_device` | The node could not be opened read and write (`refused` for want of rights), or libgbm made no device on it. |
+| `allocation` | libgbm allocated no buffer with those modifiers, or exported no descriptor of a plane. |
+| `compositor` | The compositor answered the parameters with `failed` (after `linux_dmabuf_params.failed`), or ended the connection with a protocol error (`refused`, with the error's interface, code and message). This is the finding `CAP-014`. |
+
+`create_buffer` holds all of them. The request a buffer is attached with (`capture`, `cursor.capture`,
+`copy`, `copy_with_damage`) holds `buffer_kind` alone, so each frame says which kind of buffer it was
+copied into without a reader going back to the buffer's record.
+
+Every one of these members is optional to a reader. A capture written before `buffer_kind` and `size`
+existed (release 0.4.2 and earlier) holds neither, and a reader then says nothing of the kind: It is not
+supplied from what a release is known to have made. A member a kind does not have is left out and never
+filled in, and a kind may have members of its own beside these.
 
 With `--read-markers` it also writes `pixel_reading`, and a `marker_read` in the batch of each frame that
 ended with `ready`, after that record. See "What a capture read of its buffers' pixels" above.

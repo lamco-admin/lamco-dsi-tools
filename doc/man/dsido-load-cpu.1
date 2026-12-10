@@ -1,10 +1,10 @@
 .ie \n(.g .ds Aq \(aq
 .el .ds Aq '
-.TH dsido-load-cpu 1  "lamco-dsi-tools 0.4.2" "User Commands"
+.TH dsido-load-cpu 1  "lamco-dsi-tools 0.5.0" "User Commands"
 .SH NAME
 dsido\-load\-cpu \- Keep a number of threads busy for a time, and record what they got done
 .SH SYNOPSIS
-\fBdsido load cpu\fR [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-d\fR|\fB\-\-duration\fR] [\fB\-\-json\fR] [\fB\-\-timeout\fR] [\fB\-\-junit\fR] [\fB\-\-out\fR] [\fB\-h\fR|\fB\-\-help\fR] <\fB\-\-workers\fR> 
+\fBdsido load cpu\fR [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-d\fR|\fB\-\-duration\fR] [\fB\-\-json\fR] [\fB\-\-timeout\fR] [\fB\-\-junit\fR] [\fB\-\-machine\-every\fR] [\fB\-\-out\fR] [\fB\-h\fR|\fB\-\-help\fR] <\fB\-\-workers\fR> 
 .SH DESCRIPTION
 Keep a number of threads busy for a time, and record what they got done
 .SH OPTIONS
@@ -26,6 +26,9 @@ Limit on the command\*(Aqs working time in seconds, not counting a wait for a pe
 .TP
 \fB\-\-junit\fR \fI<JUNIT>\fR
 Write a JUnit XML test report after execution
+.TP
+\fB\-\-machine\-every\fR \fI<DURATION>\fR
+Beside the readings at the start and at the end, read the machine\*(Aqs state this often while a command records for a window (as 1s or 500ms; 100ms at least)
 .TP
 \fB\-\-out\fR \fI<FILE>\fR
 Also write the command\*(Aqs capture, as JSON, to this file

@@ -51,17 +51,39 @@ pub(crate) enum How {
     },
 }
 
+/// Which buffers' frames a figure follows, by the kind the instrument's
+/// last `create_buffer` of the mechanism named: The timing report names the
+/// frames of a DMA-BUF apart (`frame_timing::buffers_infix`), and a figure
+/// followed over time is named as it is there.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum OfBuffers {
+    /// Every record of the mechanism, which has no buffers of its own.
+    Any,
+    /// Frames copied into shared memory, or into a buffer whose record
+    /// names no kind, which is what a capture from before the member holds.
+    Shared,
+    /// Frames copied into a buffer of this kind.
+    Kind(&'static str),
+}
+
 /// A figure that can be followed over time.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct Figure {
     /// The name the timing report lists the same lengths under.
     pub name: &'static str,
     pub mechanism: &'static str,
+    pub buffers: OfBuffers,
     pub how: How,
     pub about: &'static str,
     /// Whether the figure is the arrival of something a capture delivers,
     /// so that its count in a bucket is a rate of capture.
     pub is_capture_rate: bool,
+    /// Whether each time is a presentation time of the compositor's held to
+    /// `timing::OneClock::NOT_AFTER_ARRIVAL` (`glass::presented_after_arrival`)
+    /// before it is used, as the timing report's line of the same name holds
+    /// it: One that cannot be on the clock it is said to be on is left out,
+    /// counted, and ends the interval it would have closed.
+    pub held_to_arrival: bool,
 }
 
 const READY: How = How::Interval {
@@ -71,35 +93,64 @@ const READY: How = How::Interval {
 
 /// Every figure that can be followed. Each has the name and the definition
 /// of a line of `dsitell timing`, and a test holds the two to one count.
-pub(crate) const FIGURES: [Figure; 9] = [
+/// From a request of ext-image-copy to its frame's ready event.
+const EXT_REQUEST_TO_READY: How = How::Paired {
+    from_member: "capture",
+    from_role: "requested",
+    to_member: "ready",
+    to_role: "observed",
+};
+
+pub(crate) const FIGURES: [Figure; 11] = [
     Figure {
         name: "ext_image_copy.ready_interval",
         mechanism: "ext-image-copy",
+        buffers: OfBuffers::Shared,
         how: READY,
         about: "between successive ready events",
         is_capture_rate: true,
+        held_to_arrival: false,
     },
     Figure {
         name: "ext_image_copy.request_to_ready",
         mechanism: "ext-image-copy",
-        how: How::Paired {
-            from_member: "capture",
-            from_role: "requested",
-            to_member: "ready",
-            to_role: "observed",
-        },
+        buffers: OfBuffers::Shared,
+        how: EXT_REQUEST_TO_READY,
         about: "from a capture request to that frame's ready event",
         is_capture_rate: false,
+        held_to_arrival: false,
+    },
+    Figure {
+        name: "ext_image_copy.dmabuf.ready_interval",
+        mechanism: "ext-image-copy",
+        buffers: OfBuffers::Kind("dmabuf"),
+        how: READY,
+        about: "between successive ready events, of frames copied into DMA-BUFs",
+        is_capture_rate: true,
+        held_to_arrival: false,
+    },
+    Figure {
+        name: "ext_image_copy.dmabuf.request_to_ready",
+        mechanism: "ext-image-copy",
+        buffers: OfBuffers::Kind("dmabuf"),
+        how: EXT_REQUEST_TO_READY,
+        about: "from a capture request to that frame's ready event, of frames copied into \
+                DMA-BUFs",
+        is_capture_rate: false,
+        held_to_arrival: false,
     },
     Figure {
         name: "wlr_screencopy.ready_interval",
+        buffers: OfBuffers::Any,
         mechanism: "wlr-screencopy",
         how: READY,
         about: "between successive ready events",
         is_capture_rate: true,
+        held_to_arrival: false,
     },
     Figure {
         name: "wlr_screencopy.request_to_ready",
+        buffers: OfBuffers::Any,
         mechanism: "wlr-screencopy",
         how: How::Paired {
             from_member: "capture_output",
@@ -109,9 +160,11 @@ pub(crate) const FIGURES: [Figure; 9] = [
         },
         about: "from a capture request to that frame's ready event",
         is_capture_rate: false,
+        held_to_arrival: false,
     },
     Figure {
         name: "portal_screencast.buffer_interval",
+        buffers: OfBuffers::Any,
         mechanism: "portal-screencast",
         how: How::Interval {
             member: "buffer",
@@ -120,9 +173,11 @@ pub(crate) const FIGURES: [Figure; 9] = [
         about: "between successive buffers of the screen cast, as they arrived, for the first \
                 stream that delivered one",
         is_capture_rate: true,
+        held_to_arrival: false,
     },
     Figure {
         name: "animation.commit_interval",
+        buffers: OfBuffers::Any,
         mechanism: "animate-screen",
         how: How::Interval {
             member: "commit",
@@ -130,9 +185,11 @@ pub(crate) const FIGURES: [Figure; 9] = [
         },
         about: "between successive commits of the animation",
         is_capture_rate: false,
+        held_to_arrival: false,
     },
     Figure {
         name: "animation.deadline_to_commit",
+        buffers: OfBuffers::Any,
         mechanism: "animate-screen",
         how: How::Within {
             member: "commit",
@@ -141,9 +198,11 @@ pub(crate) const FIGURES: [Figure; 9] = [
         },
         about: "from a tick of the animation's schedule being due to its frame being committed",
         is_capture_rate: false,
+        held_to_arrival: false,
     },
     Figure {
         name: "animation.presented_interval",
+        buffers: OfBuffers::Any,
         mechanism: "animate-screen",
         how: How::Interval {
             member: "presented",
@@ -152,9 +211,11 @@ pub(crate) const FIGURES: [Figure; 9] = [
         about: "between the times the compositor says successive frames of the animation were \
                 presented",
         is_capture_rate: false,
+        held_to_arrival: true,
     },
     Figure {
         name: "animation.frame_callback_interval",
+        buffers: OfBuffers::Any,
         mechanism: "animate-screen",
         how: How::Interval {
             member: "frame_callback",
@@ -162,6 +223,7 @@ pub(crate) const FIGURES: [Figure; 9] = [
         },
         about: "between successive frame callbacks of the animation's window",
         is_capture_rate: false,
+        held_to_arrival: false,
     },
 ];
 
@@ -296,25 +358,46 @@ const OPEN_PAIRS: usize = 64;
 #[derive(Debug)]
 pub(crate) struct Tracker {
     figure: &'static Figure,
+    /// The kind of the last buffer the instrument made for the mechanism's
+    /// frames, as its record named it.
+    buffers_now: Option<String>,
     /// The resource whose records an interval follows, once one was seen.
     followed: Option<u64>,
     last_ns: Option<u64>,
     open: BTreeMap<u64, u64>,
+    /// Times left out by the figure's `held_to_arrival`.
+    pub(crate) left_out: usize,
 }
 
 impl Tracker {
     pub(crate) fn of(figure: &'static Figure) -> Self {
         Self {
             figure,
+            buffers_now: None,
             followed: None,
             last_ns: None,
             open: BTreeMap::new(),
+            left_out: 0,
         }
     }
 
     /// Take the next record. A length comes back when the record ends one.
     pub(crate) fn feed(&mut self, index: usize, record: &Record) -> Option<Sample> {
         if record.mechanism_id != self.figure.mechanism {
+            return None;
+        }
+        if record.member == "create_buffer" {
+            self.buffers_now = record
+                .field("buffer_kind")
+                .and_then(crate::record::Native::as_str)
+                .map(str::to_owned);
+        }
+        let follows = match self.figure.buffers {
+            OfBuffers::Any => true,
+            OfBuffers::Shared => self.buffers_now.as_deref().is_none_or(|kind| kind == "shm"),
+            OfBuffers::Kind(kind) => self.buffers_now.as_deref() == Some(kind),
+        };
+        if !follows {
             return None;
         }
         let stamp_ns = |role: &str| record.stamp(role).map(|stamp| stamp.value_ns);
@@ -336,6 +419,11 @@ impl Tracker {
                     .as_ref()
                     .is_some_and(|resource| resource.kind == "stream");
                 if holds_to && *self.followed.get_or_insert(resource) != resource {
+                    return None;
+                }
+                if self.figure.held_to_arrival && super::glass::presented_after_arrival(record) {
+                    self.left_out += 1;
+                    self.last_ns = None;
                     return None;
                 }
                 let now_ns = stamp_ns(role)?;
@@ -523,6 +611,10 @@ pub(crate) struct SeriesReport {
     /// What the capture says of its stream, when it was read from one.
     pub stream: Option<StreamNote>,
     pub records_read: u64,
+    /// Times of the compositor's left out, since they cannot be on the
+    /// clock they are said to be on. Absent when none was.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub left_out: Option<super::timing_report::LeftOut>,
 }
 
 /// A span as a report states it: Its bounds as offsets from the start of
@@ -794,6 +886,7 @@ impl Gathering {
             buckets: self.buckets,
             stream: header.stream.clone(),
             records_read: self.records_read,
+            left_out: super::timing_report::LeftOut::of(self.tracker.left_out),
         }
     }
 }
@@ -1073,6 +1166,9 @@ pub(crate) fn to_text(report: &SeriesReport) -> String {
     let _ = writeln!(out, "figure: {} ({})", report.figure, report.about);
     if let Some(span) = &report.span {
         out.push_str(&span_line(span));
+    }
+    if let Some(left) = &report.left_out {
+        let _ = writeln!(out, "Left out: {}.", left.reason);
     }
     if let Some(session) = &report.session {
         out.push_str(&session_lines(session));
@@ -1454,8 +1550,8 @@ pub(crate) fn machine_states(records: &[Record]) -> Vec<MachineState> {
 /// called idle.
 pub(crate) fn taken_under(states: &[MachineState]) -> String {
     if states.is_empty() {
-        return "the machine's state was not recorded (it is recorded by a run with --soak and \
-                by `dsido load`)"
+        return "the machine's state was not recorded (it is recorded by a command that records \
+                for a window, by a run with --soak and by `dsido load`)"
             .to_owned();
     }
     let mut seen: Vec<String> = states
@@ -1472,8 +1568,11 @@ pub(crate) fn taken_under(states: &[MachineState]) -> String {
         (true, true) => "no load of this toolkit was running".to_owned(),
         (true, false) => format!("running meanwhile was a {}", seen.join(", and a ")),
     };
+    // The readings between the two ends, where an interval was asked for,
+    // are for the counters. The load average is said of the two ends.
     let averages: Vec<String> = states
         .iter()
+        .filter(|state| state.when != "interval")
         .map(|state| {
             format!(
                 "{} at the {}",
@@ -1893,6 +1992,113 @@ mod tests {
             assert_eq!(
                 (whole.count, whole.median_ns, whole.max_ns, whole.p95_ns),
                 (line.count, line.median_ns, line.max_ns, line.p95_ns),
+                "{name}"
+            );
+        }
+    }
+
+    /// A presented time later than its record's arrival is left out of the
+    /// followed figure as it is out of the timing report's line, and the two
+    /// still agree: The interval it would have closed and the one it would
+    /// have opened both go.
+    #[test]
+    fn a_presented_time_the_timing_report_leaves_out_is_left_out_here_too() {
+        let mut animate = crate::capture::parse(
+            include_str!("../../tests/fixtures/captures/sway-screen-animate.json"),
+            "fixture",
+        )
+        .unwrap();
+        for record in animate
+            .records
+            .iter_mut()
+            .filter(|r| r.member == "presented")
+            .skip(3)
+            .step_by(4)
+        {
+            let at = record.instrument_arrival_ns;
+            let presented = record
+                .stamps
+                .iter_mut()
+                .find(|stamp| stamp.role == "presented")
+                .unwrap();
+            presented.value_ns = at + 1_000;
+        }
+        let name = "animation.presented_interval";
+        let timing =
+            crate::lens::timing_report::report(&[("soak".to_owned(), animate.clone())]).unwrap();
+        let line = timing
+            .durations
+            .iter()
+            .find(|line| line.name == name)
+            .unwrap();
+        let followed = series("soak", &animate, the(name), S, &[], None);
+        let whole = followed.whole.as_ref().unwrap();
+        assert_eq!(
+            (whole.count, whole.median_ns, whole.max_ns),
+            (line.count, line.median_ns, line.max_ns)
+        );
+        let left = followed.left_out.as_ref().unwrap();
+        assert_eq!(Some(left), line.left_out.as_ref());
+        assert_eq!(left.count, 3);
+        assert!(to_text(&followed).contains("Left out: 3 time(s) left out"));
+        // A figure of the instrument's own stamps leaves nothing out.
+        let commits = series(
+            "soak",
+            &animate,
+            the("animation.commit_interval"),
+            S,
+            &[],
+            None,
+        );
+        assert!(commits.left_out.is_none());
+    }
+
+    /// A figure of DMA-BUF frames follows those frames and no others, as the
+    /// timing report names them apart, and a figure of shared memory follows
+    /// none of them.
+    #[test]
+    fn frames_of_dmabufs_are_followed_under_their_own_names_alone() {
+        let parse = |text: &str| crate::capture::parse(text, "fixture").unwrap();
+        let dmabuf = parse(include_str!(
+            "../../tests/fixtures/captures/cosmic-capture-dmabuf.json"
+        ));
+        let shm = parse(include_str!(
+            "../../tests/fixtures/captures/cosmic-window-capture.json"
+        ));
+        let timing =
+            crate::lens::timing_report::report(&[("soak".to_owned(), dmabuf.clone())]).unwrap();
+        let counted = |taken: &Capture, name: &str| {
+            series("soak", taken, the(name), S, &[], None)
+                .whole
+                .map_or(0, |whole| whole.count)
+        };
+        for name in [
+            "ext_image_copy.dmabuf.ready_interval",
+            "ext_image_copy.dmabuf.request_to_ready",
+        ] {
+            let line = timing
+                .durations
+                .iter()
+                .find(|line| line.name == name)
+                .unwrap_or_else(|| panic!("no line {name}"));
+            let whole = series("soak", &dmabuf, the(name), S, &[], None)
+                .whole
+                .unwrap();
+            assert_eq!(
+                (whole.count, whole.median_ns, whole.max_ns),
+                (line.count, line.median_ns, line.max_ns),
+                "{name}"
+            );
+            assert_eq!(counted(&shm, name), 0, "{name}");
+        }
+        for name in [
+            "ext_image_copy.ready_interval",
+            "ext_image_copy.request_to_ready",
+        ] {
+            assert_eq!(counted(&dmabuf, name), 0, "{name}");
+            assert!(counted(&shm, name) > 0, "{name}");
+            assert!(
+                timing.durations.iter().all(|line| line.name != name),
                 "{name}"
             );
         }

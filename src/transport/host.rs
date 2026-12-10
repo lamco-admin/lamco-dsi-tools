@@ -219,8 +219,10 @@ mod tests {
             ownership(Path::new("/nonexistent/dsi-tools/node")).unwrap(),
             None
         );
+        // A container may mount the root directory read-only, so only that
+        // its owner may read and search it is held.
         let root = ownership(Path::new("/")).unwrap().unwrap();
         assert_eq!(root.uid, 0);
-        assert_eq!(root.mode & 0o700, 0o700);
+        assert_eq!(root.mode & 0o500, 0o500);
     }
 }

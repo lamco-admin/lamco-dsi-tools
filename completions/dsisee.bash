@@ -125,7 +125,7 @@ _dsisee() {
 
     case "${cmd}" in
         dsisee)
-            opts="-v -h -V --verbose --json --timeout --junit --out --help --version portal pipewire wayland session eis input capture clipboard output audio observe check help"
+            opts="-v -h -V --verbose --json --timeout --junit --machine-every --out --help --version portal pipewire wayland session eis input capture clipboard output audio observe check help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 1 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -136,6 +136,10 @@ _dsisee() {
                     return 0
                     ;;
                 --junit)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
+                --machine-every)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
@@ -151,7 +155,7 @@ _dsisee() {
             return 0
             ;;
         dsisee__subcmd__audio)
-            opts="-v -h --verbose --json --timeout --junit --out --help observe stream"
+            opts="-v -h --verbose --json --timeout --junit --machine-every --out --help observe stream"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -162,6 +166,10 @@ _dsisee() {
                     return 0
                     ;;
                 --junit)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
+                --machine-every)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
@@ -177,7 +185,7 @@ _dsisee() {
             return 0
             ;;
         dsisee__subcmd__audio__subcmd__observe)
-            opts="-v -h --verbose --json --timeout --junit --out --help"
+            opts="-v -h --verbose --json --timeout --junit --machine-every --out --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -188,6 +196,10 @@ _dsisee() {
                     return 0
                     ;;
                 --junit)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
+                --machine-every)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
@@ -203,7 +215,7 @@ _dsisee() {
             return 0
             ;;
         dsisee__subcmd__audio__subcmd__stream)
-            opts="-d -v -h --duration --node --expect --latency --verbose --json --timeout --junit --out --help"
+            opts="-d -v -h --duration --node --expect --latency --verbose --json --timeout --junit --machine-every --out --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -237,6 +249,10 @@ _dsisee() {
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
+                --machine-every)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
                 --out)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
@@ -249,7 +265,7 @@ _dsisee() {
             return 0
             ;;
         dsisee__subcmd__capture)
-            opts="-v -h --verbose --json --timeout --junit --out --help probe observe"
+            opts="-v -h --verbose --json --timeout --junit --machine-every --out --help probe observe"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -260,6 +276,10 @@ _dsisee() {
                     return 0
                     ;;
                 --junit)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
+                --machine-every)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
@@ -275,7 +295,7 @@ _dsisee() {
             return 0
             ;;
         dsisee__subcmd__capture__subcmd__observe)
-            opts="-d -o -f -v -h --duration --output --frames --route --allow-dialogs --dialog-timeout --source-types --cursor-mode --session --persist --restore-token --window --cursor --read-markers --memory-buffers --modifiers --no-dmabuf-map --soak --soak-cap --soak-progress --until-file --verbose --json --timeout --junit --out --help"
+            opts="-d -o -f -v -h --duration --output --frames --route --allow-dialogs --dialog-timeout --source-types --cursor-mode --session --persist --restore-token --window --cursor --read-markers --memory-buffers --modifiers --no-dmabuf-map --buffers --soak --soak-cap --soak-progress --until-file --verbose --json --timeout --junit --machine-every --out --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -341,6 +361,10 @@ _dsisee() {
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
+                --buffers)
+                    COMPREPLY=($(compgen -W "shm dmabuf" -- "${cur}"))
+                    return 0
+                    ;;
                 --soak)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
@@ -365,6 +389,10 @@ _dsisee() {
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
+                --machine-every)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
                 --out)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
@@ -377,7 +405,7 @@ _dsisee() {
             return 0
             ;;
         dsisee__subcmd__capture__subcmd__probe)
-            opts="-d -o -v -h --duration --output --route --allow-dialogs --dialog-timeout --source-types --cursor-mode --session --persist --restore-token --window --cursor --read-markers --memory-buffers --modifiers --no-dmabuf-map --verbose --json --timeout --junit --out --help"
+            opts="-d -o -v -h --duration --output --route --allow-dialogs --dialog-timeout --source-types --cursor-mode --session --persist --restore-token --window --cursor --read-markers --memory-buffers --modifiers --no-dmabuf-map --buffers --verbose --json --timeout --junit --machine-every --out --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -435,11 +463,19 @@ _dsisee() {
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
+                --buffers)
+                    COMPREPLY=($(compgen -W "shm dmabuf" -- "${cur}"))
+                    return 0
+                    ;;
                 --timeout)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
                 --junit)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
+                --machine-every)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
@@ -455,7 +491,7 @@ _dsisee() {
             return 0
             ;;
         dsisee__subcmd__check)
-            opts="-v -h --allow-dialogs --dialog-timeout --wake-portal --wake-services --verbose --json --timeout --junit --out --help"
+            opts="-v -h --allow-dialogs --dialog-timeout --wake-portal --wake-services --verbose --json --timeout --junit --machine-every --out --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -473,6 +509,10 @@ _dsisee() {
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
+                --machine-every)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
                 --out)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
@@ -485,7 +525,7 @@ _dsisee() {
             return 0
             ;;
         dsisee__subcmd__clipboard)
-            opts="-v -h --verbose --json --timeout --junit --out --help routes observe"
+            opts="-v -h --verbose --json --timeout --junit --machine-every --out --help routes observe"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -496,6 +536,10 @@ _dsisee() {
                     return 0
                     ;;
                 --junit)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
+                --machine-every)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
@@ -511,7 +555,7 @@ _dsisee() {
             return 0
             ;;
         dsisee__subcmd__clipboard__subcmd__observe)
-            opts="-d -v -h --duration --read --mime --max-bytes --read-timeout --keep-content --route --allow-dialogs --dialog-timeout --verbose --json --timeout --junit --out --help"
+            opts="-d -v -h --duration --read --mime --max-bytes --read-timeout --keep-content --route --allow-dialogs --dialog-timeout --verbose --json --timeout --junit --machine-every --out --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -557,6 +601,10 @@ _dsisee() {
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
+                --machine-every)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
                 --out)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
@@ -569,7 +617,7 @@ _dsisee() {
             return 0
             ;;
         dsisee__subcmd__clipboard__subcmd__routes)
-            opts="-v -h --verbose --json --timeout --junit --out --help"
+            opts="-v -h --verbose --json --timeout --junit --machine-every --out --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -580,6 +628,10 @@ _dsisee() {
                     return 0
                     ;;
                 --junit)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
+                --machine-every)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
@@ -595,7 +647,7 @@ _dsisee() {
             return 0
             ;;
         dsisee__subcmd__eis)
-            opts="-v -h --verbose --json --timeout --junit --out --help diagnose probe observe"
+            opts="-v -h --verbose --json --timeout --junit --machine-every --out --help diagnose probe observe"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -606,6 +658,10 @@ _dsisee() {
                     return 0
                     ;;
                 --junit)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
+                --machine-every)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
@@ -621,7 +677,7 @@ _dsisee() {
             return 0
             ;;
         dsisee__subcmd__eis__subcmd__diagnose)
-            opts="-f -v -h --format --verbose --json --timeout --junit --out --help"
+            opts="-f -v -h --format --verbose --json --timeout --junit --machine-every --out --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -640,6 +696,10 @@ _dsisee() {
                     return 0
                     ;;
                 --junit)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
+                --machine-every)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
@@ -655,7 +715,7 @@ _dsisee() {
             return 0
             ;;
         dsisee__subcmd__eis__subcmd__observe)
-            opts="-d -v -h --duration --dialog-timeout --persist --restore-token --verbose --json --timeout --junit --out --help"
+            opts="-d -v -h --duration --dialog-timeout --persist --restore-token --verbose --json --timeout --junit --machine-every --out --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -689,6 +749,10 @@ _dsisee() {
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
+                --machine-every)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
                 --out)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
@@ -701,7 +765,7 @@ _dsisee() {
             return 0
             ;;
         dsisee__subcmd__eis__subcmd__probe)
-            opts="-d -f -v -h --duration --format --dialog-timeout --persist --restore-token --verbose --json --timeout --junit --out --help"
+            opts="-d -f -v -h --duration --format --dialog-timeout --persist --restore-token --verbose --json --timeout --junit --machine-every --out --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -743,6 +807,10 @@ _dsisee() {
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
+                --machine-every)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
                 --out)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
@@ -755,7 +823,7 @@ _dsisee() {
             return 0
             ;;
         dsisee__subcmd__help)
-            opts="-v -h --verbose --json --timeout --junit --out --help"
+            opts="-v -h --verbose --json --timeout --junit --machine-every --out --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -766,6 +834,10 @@ _dsisee() {
                     return 0
                     ;;
                 --junit)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
+                --machine-every)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
@@ -781,7 +853,7 @@ _dsisee() {
             return 0
             ;;
         dsisee__subcmd__input)
-            opts="-v -h --verbose --json --timeout --junit --out --help routes witness capture"
+            opts="-v -h --verbose --json --timeout --junit --machine-every --out --help routes witness capture"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -792,6 +864,10 @@ _dsisee() {
                     return 0
                     ;;
                 --junit)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
+                --machine-every)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
@@ -807,7 +883,7 @@ _dsisee() {
             return 0
             ;;
         dsisee__subcmd__input__subcmd__capture)
-            opts="-d -v -h --duration --capabilities --dialog-timeout --verbose --json --timeout --junit --out --help"
+            opts="-d -v -h --duration --capabilities --dialog-timeout --verbose --json --timeout --junit --machine-every --out --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -837,6 +913,10 @@ _dsisee() {
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
+                --machine-every)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
                 --out)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
@@ -849,7 +929,7 @@ _dsisee() {
             return 0
             ;;
         dsisee__subcmd__input__subcmd__routes)
-            opts="-v -h --verbose --json --timeout --junit --out --help"
+            opts="-v -h --verbose --json --timeout --junit --machine-every --out --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -860,6 +940,10 @@ _dsisee() {
                     return 0
                     ;;
                 --junit)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
+                --machine-every)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
@@ -875,7 +959,7 @@ _dsisee() {
             return 0
             ;;
         dsisee__subcmd__input__subcmd__witness)
-            opts="-d -o -v -h --duration --fullscreen --max-events --markers --output --wait-focus --soak --soak-cap --soak-progress --verbose --json --timeout --junit --out --help"
+            opts="-d -o -v -h --duration --fullscreen --max-events --markers --output --wait-focus --soak --soak-cap --soak-progress --verbose --json --timeout --junit --machine-every --out --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -925,6 +1009,10 @@ _dsisee() {
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
+                --machine-every)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
                 --out)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
@@ -937,7 +1025,7 @@ _dsisee() {
             return 0
             ;;
         dsisee__subcmd__observe)
-            opts="-v -h --allow-dialogs --dialog-timeout --wake-portal --wake-services --verbose --json --timeout --junit --out --help"
+            opts="-v -h --allow-dialogs --dialog-timeout --wake-portal --wake-services --verbose --json --timeout --junit --machine-every --out --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -955,6 +1043,10 @@ _dsisee() {
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
+                --machine-every)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
                 --out)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
@@ -967,7 +1059,7 @@ _dsisee() {
             return 0
             ;;
         dsisee__subcmd__output)
-            opts="-v -h --verbose --json --timeout --junit --out --help observe"
+            opts="-v -h --verbose --json --timeout --junit --machine-every --out --help observe"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -978,6 +1070,10 @@ _dsisee() {
                     return 0
                     ;;
                 --junit)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
+                --machine-every)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
@@ -993,7 +1089,7 @@ _dsisee() {
             return 0
             ;;
         dsisee__subcmd__output__subcmd__observe)
-            opts="-d -o -v -h --duration --wake-services --output --verbose --json --timeout --junit --out --help"
+            opts="-d -o -v -h --duration --wake-services --output --verbose --json --timeout --junit --machine-every --out --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -1023,6 +1119,10 @@ _dsisee() {
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
+                --machine-every)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
                 --out)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
@@ -1035,7 +1135,7 @@ _dsisee() {
             return 0
             ;;
         dsisee__subcmd__pipewire)
-            opts="-v -h --verbose --json --timeout --junit --out --help diagnose probe"
+            opts="-v -h --verbose --json --timeout --junit --machine-every --out --help diagnose probe"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -1046,6 +1146,10 @@ _dsisee() {
                     return 0
                     ;;
                 --junit)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
+                --machine-every)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
@@ -1061,7 +1165,7 @@ _dsisee() {
             return 0
             ;;
         dsisee__subcmd__pipewire__subcmd__diagnose)
-            opts="-v -h --verbose --json --timeout --junit --out --help"
+            opts="-v -h --verbose --json --timeout --junit --machine-every --out --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -1072,6 +1176,10 @@ _dsisee() {
                     return 0
                     ;;
                 --junit)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
+                --machine-every)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
@@ -1087,7 +1195,7 @@ _dsisee() {
             return 0
             ;;
         dsisee__subcmd__pipewire__subcmd__probe)
-            opts="-d -v -h --duration --verbose --json --timeout --junit --out --help"
+            opts="-d -v -h --duration --verbose --json --timeout --junit --machine-every --out --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -1109,6 +1217,10 @@ _dsisee() {
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
+                --machine-every)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
                 --out)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
@@ -1121,7 +1233,7 @@ _dsisee() {
             return 0
             ;;
         dsisee__subcmd__portal)
-            opts="-v -h --verbose --json --timeout --junit --out --help diagnose probe"
+            opts="-v -h --verbose --json --timeout --junit --machine-every --out --help diagnose probe"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -1132,6 +1244,10 @@ _dsisee() {
                     return 0
                     ;;
                 --junit)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
+                --machine-every)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
@@ -1147,7 +1263,7 @@ _dsisee() {
             return 0
             ;;
         dsisee__subcmd__portal__subcmd__diagnose)
-            opts="-v -h --wake-portal --wake-services --verbose --json --timeout --junit --out --help"
+            opts="-v -h --wake-portal --wake-services --verbose --json --timeout --junit --machine-every --out --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -1158,6 +1274,10 @@ _dsisee() {
                     return 0
                     ;;
                 --junit)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
+                --machine-every)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
@@ -1173,7 +1293,7 @@ _dsisee() {
             return 0
             ;;
         dsisee__subcmd__portal__subcmd__probe)
-            opts="-d -v -h --duration --wake-portal --wake-services --soak --soak-cap --soak-progress --verbose --json --timeout --junit --out --help"
+            opts="-d -v -h --duration --wake-portal --wake-services --soak --soak-cap --soak-progress --verbose --json --timeout --junit --machine-every --out --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -1207,6 +1327,10 @@ _dsisee() {
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
+                --machine-every)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
                 --out)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
@@ -1219,7 +1343,7 @@ _dsisee() {
             return 0
             ;;
         dsisee__subcmd__session)
-            opts="-v -h --verbose --json --timeout --junit --out --help logind remote-desktop"
+            opts="-v -h --verbose --json --timeout --junit --machine-every --out --help logind remote-desktop"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -1230,6 +1354,10 @@ _dsisee() {
                     return 0
                     ;;
                 --junit)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
+                --machine-every)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
@@ -1245,7 +1373,7 @@ _dsisee() {
             return 0
             ;;
         dsisee__subcmd__session__subcmd__logind)
-            opts="-v -h --verbose --json --timeout --junit --out --help"
+            opts="-v -h --verbose --json --timeout --junit --machine-every --out --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -1256,6 +1384,10 @@ _dsisee() {
                     return 0
                     ;;
                 --junit)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
+                --machine-every)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
@@ -1271,7 +1403,7 @@ _dsisee() {
             return 0
             ;;
         dsisee__subcmd__session__subcmd__remote__subcmd__desktop)
-            opts="-v -h --verbose --json --timeout --junit --out --help"
+            opts="-v -h --verbose --json --timeout --junit --machine-every --out --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -1282,6 +1414,10 @@ _dsisee() {
                     return 0
                     ;;
                 --junit)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
+                --machine-every)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
@@ -1297,7 +1433,7 @@ _dsisee() {
             return 0
             ;;
         dsisee__subcmd__wayland)
-            opts="-v -h --verbose --json --timeout --junit --out --help diagnose protocols"
+            opts="-v -h --verbose --json --timeout --junit --machine-every --out --help diagnose protocols"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -1308,6 +1444,10 @@ _dsisee() {
                     return 0
                     ;;
                 --junit)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
+                --machine-every)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
@@ -1323,7 +1463,7 @@ _dsisee() {
             return 0
             ;;
         dsisee__subcmd__wayland__subcmd__diagnose)
-            opts="-v -h --verbose --json --timeout --junit --out --help"
+            opts="-v -h --verbose --json --timeout --junit --machine-every --out --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -1334,6 +1474,10 @@ _dsisee() {
                     return 0
                     ;;
                 --junit)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
+                --machine-every)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
@@ -1349,7 +1493,7 @@ _dsisee() {
             return 0
             ;;
         dsisee__subcmd__wayland__subcmd__protocols)
-            opts="-v -h --verbose --json --timeout --junit --out --help"
+            opts="-v -h --verbose --json --timeout --junit --machine-every --out --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -1360,6 +1504,10 @@ _dsisee() {
                     return 0
                     ;;
                 --junit)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
+                --machine-every)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;

@@ -614,19 +614,24 @@ pub(crate) const CATALOG: &[FindingKind] = &[
         severity: Severity::Notice,
         title: "The instrument's own mapping of a DMA-BUF was refused",
         raised_when: "A `marker_read` record holds the outcome `not_read` and a `read_path`.",
-        explanation: "A screen cast delivered a DMA-BUF that the PipeWire client library did \
-                      not map, of a stream whose format is fixed on the linear modifier, and \
-                      the instrument's helper was to map it read-only and copy its rows \
-                      between two `DMA_BUF_IOCTL_SYNC` calls. The kernel or the buffer's \
-                      driver refused a step of that, or the buffer was not as large as the \
-                      stream's size and stride say, and the record's reason holds which: The \
-                      call, and the error it answered with. A driver may let no client map \
-                      its buffers, which is a property of that driver and no fault of the \
-                      stream. The buffer arrived and is timed as ever; what it showed is \
-                      unknown, which `CAP-009` says too.",
+        explanation: "The instrument was to map a DMA-BUF read-only to read its rows. On the \
+                      portal route its helper maps a buffer the PipeWire client library did not \
+                      map, of a stream whose format is fixed on the linear modifier, and copies \
+                      its rows between two `DMA_BUF_IOCTL_SYNC` calls (`read_path` \
+                      \"helper mmap, read-only, synced\"). On ext-image-copy-capture a buffer the \
+                      instrument allocated with `--buffers dmabuf` is mapped through libgbm's \
+                      own `gbm_bo_map` (`read_path` \"libgbm map (gbm_bo_map), read-only\"); a \
+                      capture of a build before 2026-12-04 used the helper there too. The \
+                      kernel, libgbm or the buffer's driver refused a step of that, or the \
+                      buffer was not as large as its size and stride say, and the record's \
+                      reason holds which: The call, and the error it answered with. A driver \
+                      may let no client map its buffers, which is a property of that driver and \
+                      no fault of the capture. The frame arrived and is timed as ever; what it \
+                      showed is unknown, which `CAP-009` says too.",
         action: Some(
-            "Take the capture again with `--memory-buffers`, which asks the compositor for \
-             buffers in shared memory. Keep this capture: The reason it holds says what the \
+            "Take the capture again with `--memory-buffers` on the portal route, which asks the \
+             compositor for buffers in shared memory, or with `--buffers shm` on \
+             ext-image-copy-capture. Keep this capture: The reason it holds says what the \
              driver refused.",
         ),
     },
@@ -653,6 +658,61 @@ pub(crate) const CATALOG: &[FindingKind] = &[
              it with one taken with `--cursor-mode embedded`. If the block is still missing, \
              the capture's `stream_update_params` and `sources_requested` records are what \
              to send the compositor's developers.",
+        ),
+    },
+    FindingKind {
+        id: "CAP-014",
+        severity: Severity::Problem,
+        title: "The compositor refused a DMA-BUF made to its own constraints",
+        raised_when: "A `buffer_not_made` or `cursor.buffer_not_made` record of `ext-image-copy` \
+                      holds the step `compositor`.",
+        explanation: "With `--buffers dmabuf` the instrument makes the buffer a frame is copied \
+                      into as a DMA-BUF: On the render node whose device number the capture \
+                      session named in `dmabuf_device`, in a format the session named in a \
+                      `dmabuf_format` event, allocated through libgbm with exactly the \
+                      modifiers that event listed. It handed the buffer over through \
+                      `zwp_linux_dmabuf_v1`, and the compositor answered with `failed`, or \
+                      ended the connection with a protocol error. A compositor that names \
+                      constraints for a client's DMA-BUF and refuses one made to them gives a \
+                      client that copies into a graphics buffer no way to capture. The \
+                      record's reason holds the compositor's answer, and the record beside it \
+                      the device, the format and the modifiers.",
+        action: Some(
+            "Read the session's `dmabuf_device` and `dmabuf_format` records against the \
+             `buffer_not_made` record: The modifier libgbm chose is one the session offered. \
+             Take the capture again with `--buffers shm` to see whether the route works for a \
+             client of shared memory, and send both captures to the compositor's developers.",
+        ),
+    },
+    FindingKind {
+        id: "CAP-015",
+        severity: Severity::Notice,
+        title: "The compositor sent presentation times that cannot be on the clock it names",
+        raised_when: "A `presentation_time` or `cursor.presentation_time` record of \
+                      `ext-image-copy`, or a `presented` record of `input-witness` or \
+                      `animate-screen` whose `clock_id` is the instrument's clock (1, \
+                      `CLOCK_MONOTONIC`), holds a time later than the record's own \
+                      `instrument_arrival_ns`.",
+        explanation: "ext-image-copy-capture-v1 says a frame's presentation time is in the \
+                      system's monotonic time, and wp_presentation has the compositor name the \
+                      clock of its times by id. The compositor runs on the same machine and \
+                      sends the time before the record that carries it arrives, and the \
+                      instrument stamps that arrival from `CLOCK_MONOTONIC`, so a time on that \
+                      clock is never later than the stamp. These times are, so they were read \
+                      from another clock; a time of about 1.8e9 seconds is the wall clock. \
+                      cosmic-comp 1.0.0 sent such times for frames with no damage, which it \
+                      completes at once, and times on the monotonic clock for frames with \
+                      damage. Every figure that rests on these times leaves them out and says \
+                      how many: `presentation_interval` takes no interval that reaches across \
+                      one, and the legs of `dsitell glass` and `dsitell loop` that end or begin \
+                      at the compositor's time take no span from one. The capture still holds \
+                      each time exactly as it came. wlr-screencopy names no clock for its time \
+                      and is not held to this.",
+        action: Some(
+            "Read the records the statement lists: The times and the arrival stamps beside \
+             them show which frames carried another clock, and the `damage` records of the same \
+             frames whether they were the frames with no damage. Send the capture to the \
+             compositor's developers with the protocol's words on the clock.",
         ),
     },
     FindingKind {

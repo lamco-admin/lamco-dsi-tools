@@ -1,10 +1,10 @@
 .ie \n(.g .ds Aq \(aq
 .el .ds Aq '
-.TH dsisee-portal-probe 1  "lamco-dsi-tools 0.4.2" "User Commands"
+.TH dsisee-portal-probe 1  "lamco-dsi-tools 0.5.0" "User Commands"
 .SH NAME
 dsisee\-portal\-probe \- Record the portal, then watch its bus names change owner
 .SH SYNOPSIS
-\fBdsisee portal probe\fR [\fB\-d\fR|\fB\-\-duration\fR] [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-\-json\fR] [\fB\-\-wake\-portal\fR] [\fB\-\-timeout\fR] [\fB\-\-wake\-services\fR] [\fB\-\-junit\fR] [\fB\-\-soak\fR] [\fB\-\-out\fR] [\fB\-\-soak\-cap\fR] [\fB\-\-soak\-progress\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBdsisee portal probe\fR [\fB\-d\fR|\fB\-\-duration\fR] [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-\-json\fR] [\fB\-\-wake\-portal\fR] [\fB\-\-timeout\fR] [\fB\-\-wake\-services\fR] [\fB\-\-junit\fR] [\fB\-\-soak\fR] [\fB\-\-machine\-every\fR] [\fB\-\-soak\-cap\fR] [\fB\-\-out\fR] [\fB\-\-soak\-progress\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Record the portal, then watch its bus names change owner
 .SH OPTIONS
@@ -33,11 +33,14 @@ Write a JUnit XML test report after execution
 \fB\-\-soak\fR \fI<DURATION>\fR
 Record for this long (as 90s, 30m or 2h) in the place of \-\-duration, and write the capture to \-\-out as a stream while the run goes
 .TP
-\fB\-\-out\fR \fI<FILE>\fR
-Also write the command\*(Aqs capture, as JSON, to this file
+\fB\-\-machine\-every\fR \fI<DURATION>\fR
+Beside the readings at the start and at the end, read the machine\*(Aqs state this often while a command records for a window (as 1s or 500ms; 100ms at least)
 .TP
 \fB\-\-soak\-cap\fR \fI<SIZE>\fR [default: 4G]
 With \-\-soak: End the run when its file reaches this size (as 500M or 4G; 0 for no cap)
+.TP
+\fB\-\-out\fR \fI<FILE>\fR
+Also write the command\*(Aqs capture, as JSON, to this file
 .TP
 \fB\-\-soak\-progress\fR \fI<DURATION>\fR [default: 60s]
 With \-\-soak: Say on standard error how far the run is, this often (0 for never)

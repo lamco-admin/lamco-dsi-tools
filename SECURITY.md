@@ -37,6 +37,15 @@ Also in scope:
 - A capture that holds what the documentation says no capture holds: A pixel of the screen, a sample
   of sound, the text of a restore token, or the content of a clipboard selection that was not asked
   for with `--keep-content`.
+- A capture from whose figures of a buffer's rows any part of an image can be rebuilt. With
+  `--read-markers`, a buffer in which no marker was decoded has a `rows_held`: How many pixels were
+  searched and how many were zero, the one value every pixel had where they all had one, how many
+  distinct values there were up to 256, the smallest and largest byte in each of the four places of
+  a pixel, and how many rows were the first row again. None of them can rebuild the image: None
+  belongs to a place in the buffer, none is a value of one row or one column, and none says how
+  often a value other than zero stood there. There is no position, no histogram and no value of a
+  row. A value is kept only where every pixel had it, which is one color and not an image.
+  `docs/reference/capture-format.md` lists each figure.
 
 Not in scope:
 

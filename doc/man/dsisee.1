@@ -1,10 +1,10 @@
 .ie \n(.g .ds Aq \(aq
 .el .ds Aq '
-.TH dsisee 1  "lamco-dsi-tools 0.4.2" "User Commands"
+.TH dsisee 1  "lamco-dsi-tools 0.5.0" "User Commands"
 .SH NAME
 dsisee \- Watch how programs see and control a Linux desktop. Reads and records; never changes anything
 .SH SYNOPSIS
-\fBdsisee\fR [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-\-json\fR] [\fB\-\-timeout\fR] [\fB\-\-junit\fR] [\fB\-\-out\fR] [\fB\-h\fR|\fB\-\-help\fR] [\fB\-V\fR|\fB\-\-version\fR] <\fIsubcommands\fR>
+\fBdsisee\fR [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-\-json\fR] [\fB\-\-timeout\fR] [\fB\-\-junit\fR] [\fB\-\-machine\-every\fR] [\fB\-\-out\fR] [\fB\-h\fR|\fB\-\-help\fR] [\fB\-V\fR|\fB\-\-version\fR] <\fIsubcommands\fR>
 .SH DESCRIPTION
 Watch how programs see and control a Linux desktop. Reads and records; never changes anything
 .SH OPTIONS
@@ -20,6 +20,9 @@ Limit on the command\*(Aqs working time in seconds, not counting a wait for a pe
 .TP
 \fB\-\-junit\fR \fI<JUNIT>\fR
 Write a JUnit XML test report after execution
+.TP
+\fB\-\-machine\-every\fR \fI<DURATION>\fR
+Beside the readings at the start and at the end, read the machine\*(Aqs state this often while a command records for a window (as 1s or 500ms; 100ms at least)
 .TP
 \fB\-\-out\fR \fI<FILE>\fR
 Also write the command\*(Aqs capture, as JSON, to this file
@@ -149,6 +152,31 @@ THE SESSION DURING A RUN:
   instrument_session, and is not followed. Nothing is called that changes a
   session. `observe` and `check`, which read once, follow none.
 
+THE MACHINE DURING A RUN:
+  A command that records for a window, makes a long run with \-\-soak or drives
+  the machine records the machine\*(Aqs state when it starts and when it ends, as
+  machine_state records in the capture: The processors, load averages and
+  memory /proc lists, each `dsido load` and idle inhibitor of this toolkit
+  that was running, the first line of /proc/stat (the time all processors
+  spent in each state, with the time stolen from a virtual machine), and the
+  processor time in user and in system mode of the compositor\*(Aqs process,
+  from its /proc/<pid>/stat. That process is found once when the command
+  starts, and never by a name: It is the one that holds the server end of a
+  Wayland connection of the instrument\*(Aqs own, which the kernel\*(Aqs socket
+  diagnostics and /proc/<pid>/fd show. Where no one holder is found (the
+  kernel\*(Aqs unix_diag is not already loaded, or no holder could be read, or
+  several hold it), it is the holder of the listening Wayland socket, which
+  /proc/net/unix and /proc/<pid>/fd show and which loads nothing; of a
+  wrapper that made the socket and a child of it that both hold it, the
+  child. Where neither is found, it is the process that made the socket
+  (SO_PEERCRED), which on a desktop whose socket a wrapper makes is the
+  wrapper. The record says how and why, and holds every process. The times are
+  counters in the kernel\*(Aqs clock ticks with the tick rate beside them, and
+  nothing is subtracted or converted in the capture; `dsitell timing` gives
+  what was spent between the first reading and the last. \-\-machine\-every
+  adds a reading at that interval. What could not be read is recorded as not
+  read, with the reason. `observe` and `check`, which read once, record none.
+
 TIME LIMITS:
   \-\-timeout bounds the command\*(Aqs working time (default 30 seconds, 0 for none).
   It does not count the window a command was asked to keep open with
@@ -177,4 +205,4 @@ EXAMPLES:
   dsisee observe \-\-out capture.json
   dsisee check
 .SH VERSION
-v0.4.2
+v0.5.0

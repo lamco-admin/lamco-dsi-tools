@@ -461,7 +461,10 @@ static COMMANDS: &[CommandDoc] = &[
                 time spent waiting for a person, and eis.open.working_total, the other steps \
                 added up; ext_image_copy.request_to_ready and ext_image_copy.ready_interval on \
                 the instrument's clock, and ext_image_copy.presentation_interval on the \
-                compositor's; the same three under wlr_screencopy. for frames that came through \
+                compositor's, which leaves out and counts a time later than the arrival of the \
+                record that carried it, since a time on the monotonic clock the protocol names \
+                cannot be (so do the figures through a witness's or an animation's presentation \
+                time, where the compositor named that clock); the same three under wlr_screencopy. for frames that came through \
                 that protocol, which are never pooled with the others; \
                 pipewire.driver.signal_interval and the two \
                 pipewire.follower lines, on the clock PipeWire reports; for a stream on a \
@@ -1316,10 +1319,42 @@ struct Stopped {
 
 impl From<ReadFault> for Stopped {
     fn from(fault: ReadFault) -> Self {
+        let message = match when_a_capture_is_there(&fault) {
+            Some(advice) => format!("{fault}. {advice}"),
+            None => fault.to_string(),
+        };
         Self {
             kind: fault.kind(),
-            message: fault.to_string(),
+            message,
         }
+    }
+}
+
+/// What to do about a file that is not there, is empty or is cut off, which
+/// is what a capture is before the command that takes it has written it. It
+/// says when a capture comes to be at its path and never that a command is
+/// running, which nothing here can know.
+fn when_a_capture_is_there(fault: &ReadFault) -> Option<&'static str> {
+    match fault {
+        ReadFault::Absent { .. } => Some(
+            "A capture that is written whole appears at its path when the command that takes it \
+             ends, which with --duration is after the time asked for: Read it after that command \
+             has ended. Only a capture taken with --soak is written as it goes, and can be read \
+             before its command ends",
+        ),
+        ReadFault::Empty { .. } => Some(
+            "A capture that is written whole is written when the command that takes it ends, \
+             which with --duration is after the time asked for, and a file a shell made for that \
+             command's output is empty until then: Read it after that command has ended",
+        ),
+        ReadFault::CutOff { .. } => Some(
+            "That is what a file holds while a capture is being written to it, and what is left \
+             when the writing was ended early: Read it again after the command that writes it \
+             has ended, and take the capture again if it is still cut off then",
+        ),
+        ReadFault::Unreadable { .. }
+        | ReadFault::NotACapture { .. }
+        | ReadFault::UnknownSchema { .. } => None,
     }
 }
 
@@ -2595,7 +2630,12 @@ fn captures_of(directory: &Path) -> Result<Directory, Stopped> {
                     taken.push((written_as(&path, &name), capture));
                     continue;
                 }
+                Err(ReadFault::Absent { .. }) => "no longer there".to_owned(),
                 Err(ReadFault::Unreadable { reason, .. }) => format!("cannot be read: {reason}"),
+                Err(ReadFault::Empty { .. }) => "empty, so it holds no capture".to_owned(),
+                Err(ReadFault::CutOff { reason, .. }) => format!(
+                    "not a whole capture: Its JSON ends before the document does ({reason})"
+                ),
                 Err(ReadFault::NotACapture { reason, .. }) => format!("not a capture: {reason}"),
                 Err(ReadFault::UnknownSchema { found, .. }) => format!(
                     "a capture with schema version \"{found}\", which this build does not read"
@@ -3325,6 +3365,50 @@ mod tests {
         let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml");
         let stopped = read_captures(&[manifest]).unwrap_err();
         assert_eq!(stopped.kind, "not_a_capture");
+    }
+
+    /// The file of a capture whose command has not ended is absent, empty or
+    /// cut off. The message says which, and when a capture comes to be at
+    /// its path, and does not say that a command is running.
+    #[test]
+    fn a_capture_that_is_not_written_yet_is_said_to_be_that() {
+        let absent = Stopped::from(ReadFault::Absent {
+            source: "wit.json".to_owned(),
+        });
+        assert_eq!(absent.kind, "unreadable");
+        assert!(
+            absent
+                .message
+                .starts_with("wit.json: there is no such file. A capture")
+        );
+        assert!(absent.message.contains("--duration"), "{}", absent.message);
+
+        let empty = Stopped::from(capture::parse("", "wit.json").unwrap_err());
+        assert_eq!(empty.kind, "not_a_capture");
+        assert!(empty.message.starts_with("wit.json: it is empty"));
+        assert!(empty.message.contains("--duration"), "{}", empty.message);
+
+        let cut =
+            Stopped::from(capture::parse("{\n  \"schema_version\": \"v1\",", "w").unwrap_err());
+        assert_eq!(cut.kind, "not_a_capture");
+        assert!(
+            cut.message.starts_with("w: not a whole capture"),
+            "{}",
+            cut.message
+        );
+
+        for stopped in [&absent, &empty, &cut] {
+            assert!(
+                !stopped.message.contains("is running"),
+                "{}",
+                stopped.message
+            );
+            assert!(!stopped.message.ends_with('.'), "{}", stopped.message);
+        }
+
+        // Every other fault is worded as it was.
+        let other = capture::parse("sh: command not found", "w").unwrap_err();
+        assert_eq!(Stopped::from(other.clone()).message, other.to_string());
     }
 
     // ── dsitell connects to nothing ─────────────────────────────────────────

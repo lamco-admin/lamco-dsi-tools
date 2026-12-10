@@ -792,6 +792,63 @@ fn a_capture_that_read_markers_says_so_in_its_header_and_holds_no_pixel() {
 }
 
 #[test]
+fn buffers_with_no_marker_say_what_their_rows_held_as_figures_and_no_pixel() {
+    let capture: serde_json::Value = serde_json::from_str(
+        &std::fs::read_to_string(fixture("cosmic-capture-dmabuf.json")).unwrap(),
+    )
+    .unwrap();
+    for record in capture["records"].as_array().unwrap() {
+        if record["member"] != "marker_read" {
+            continue;
+        }
+        let held = &record["payload"]["map"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|pair| pair[0] == "rows_held")
+            .expect("each buffer with no marker says what its rows held")[1];
+        // Counts, and lists of no more than four numbers.
+        let said = held.to_string();
+        assert!(!said.contains("\"bytes\":"), "{said}");
+        assert!(said.len() < 600, "{said}");
+    }
+    let glass = dsitell(&[
+        "glass",
+        text(&fixture("cosmic-screen-animate.json")),
+        text(&fixture("cosmic-capture-dmabuf.json")),
+    ]);
+    let said = stdout(&glass);
+    assert!(
+        said.contains(
+            "  What the rows held, as read, of 8 of 8 buffer(s) with no marker decoded: 8 held \
+             only zero bytes; 8 had every row byte for byte the same as the first.\n"
+        ),
+        "{said}"
+    );
+    // The same in the JSON report, under the reads.
+    let json = dsitell(&[
+        "glass",
+        "--json",
+        text(&fixture("cosmic-screen-animate.json")),
+        text(&fixture("cosmic-capture-dmabuf.json")),
+    ]);
+    let report: serde_json::Value = serde_json::from_str(&stdout(&json)).unwrap();
+    let rows = &report["reads"]["rows_held"];
+    assert_eq!(rows["unmarked"], 8);
+    assert_eq!(rows["only_zero"], 8);
+    // And in the health summary, as a statement on those buffers' records.
+    let health = dsitell(&["health", text(&fixture("cosmic-capture-dmabuf.json"))]);
+    let said = stdout(&health);
+    assert!(
+        said.contains(
+            "What the rows held of `ext-image-copy`, as read, of 8 of 8 buffer(s) with no marker \
+             decoded: 8 held only zero bytes"
+        ),
+        "{said}"
+    );
+}
+
+#[test]
 fn a_leg_through_the_compositors_time_is_refused_for_a_header_with_no_clock_id() {
     // The same pair when the capture's header does not say which clock its
     // instrument stamped with, as a build before that was recorded wrote

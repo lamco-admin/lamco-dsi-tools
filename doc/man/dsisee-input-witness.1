@@ -1,10 +1,10 @@
 .ie \n(.g .ds Aq \(aq
 .el .ds Aq '
-.TH dsisee-input-witness 1  "lamco-dsi-tools 0.4.2" "User Commands"
+.TH dsisee-input-witness 1  "lamco-dsi-tools 0.5.0" "User Commands"
 .SH NAME
 dsisee\-input\-witness \- Open a window and record the input events delivered to it
 .SH SYNOPSIS
-\fBdsisee input witness\fR [\fB\-d\fR|\fB\-\-duration\fR] [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-\-fullscreen\fR] [\fB\-\-json\fR] [\fB\-\-max\-events\fR] [\fB\-\-timeout\fR] [\fB\-\-junit\fR] [\fB\-\-markers\fR] [\fB\-o\fR|\fB\-\-output\fR] [\fB\-\-out\fR] [\fB\-\-wait\-focus\fR] [\fB\-\-soak\fR] [\fB\-\-soak\-cap\fR] [\fB\-\-soak\-progress\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBdsisee input witness\fR [\fB\-d\fR|\fB\-\-duration\fR] [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-\-fullscreen\fR] [\fB\-\-json\fR] [\fB\-\-max\-events\fR] [\fB\-\-timeout\fR] [\fB\-\-junit\fR] [\fB\-\-markers\fR] [\fB\-\-machine\-every\fR] [\fB\-o\fR|\fB\-\-output\fR] [\fB\-\-out\fR] [\fB\-\-wait\-focus\fR] [\fB\-\-soak\fR] [\fB\-\-soak\-cap\fR] [\fB\-\-soak\-progress\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Open a window and record the input events delivered to it
 .SH OPTIONS
@@ -32,6 +32,9 @@ Write a JUnit XML test report after execution
 .TP
 \fB\-\-markers\fR
 Answer each input event with a frame that carries a screen marker, for `dsitell glass`
+.TP
+\fB\-\-machine\-every\fR \fI<DURATION>\fR
+Beside the readings at the start and at the end, read the machine\*(Aqs state this often while a command records for a window (as 1s or 500ms; 100ms at least)
 .TP
 \fB\-o\fR, \fB\-\-output\fR \fI<NAME>\fR
 Make the window fill this output, by the name `wl_output` gives it

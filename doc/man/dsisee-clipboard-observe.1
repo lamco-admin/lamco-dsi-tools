@@ -1,10 +1,10 @@
 .ie \n(.g .ds Aq \(aq
 .el .ds Aq '
-.TH dsisee-clipboard-observe 1  "lamco-dsi-tools 0.4.2" "User Commands"
+.TH dsisee-clipboard-observe 1  "lamco-dsi-tools 0.5.0" "User Commands"
 .SH NAME
 dsisee\-clipboard\-observe \- Record the selections through one route, and read content on request
 .SH SYNOPSIS
-\fBdsisee clipboard observe\fR [\fB\-d\fR|\fB\-\-duration\fR] [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-\-json\fR] [\fB\-\-read\fR] [\fB\-\-mime\fR] [\fB\-\-timeout\fR] [\fB\-\-junit\fR] [\fB\-\-max\-bytes\fR] [\fB\-\-out\fR] [\fB\-\-read\-timeout\fR] [\fB\-\-keep\-content\fR] [\fB\-\-route\fR] [\fB\-\-allow\-dialogs\fR] [\fB\-\-dialog\-timeout\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBdsisee clipboard observe\fR [\fB\-d\fR|\fB\-\-duration\fR] [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-\-json\fR] [\fB\-\-read\fR] [\fB\-\-mime\fR] [\fB\-\-timeout\fR] [\fB\-\-junit\fR] [\fB\-\-max\-bytes\fR] [\fB\-\-machine\-every\fR] [\fB\-\-read\-timeout\fR] [\fB\-\-keep\-content\fR] [\fB\-\-out\fR] [\fB\-\-route\fR] [\fB\-\-allow\-dialogs\fR] [\fB\-\-dialog\-timeout\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Record the selections through one route, and read content on request
 .SH OPTIONS
@@ -33,14 +33,17 @@ Write a JUnit XML test report after execution
 \fB\-\-max\-bytes\fR \fI<BYTES>\fR [default: 67108864]
 Stop a read at this many bytes
 .TP
-\fB\-\-out\fR \fI<FILE>\fR
-Also write the command\*(Aqs capture, as JSON, to this file
+\fB\-\-machine\-every\fR \fI<DURATION>\fR
+Beside the readings at the start and at the end, read the machine\*(Aqs state this often while a command records for a window (as 1s or 500ms; 100ms at least)
 .TP
 \fB\-\-read\-timeout\fR \fI<SECONDS>\fR [default: 5]
 Longest a source may take to deliver a selection\*(Aqs content, in seconds
 .TP
 \fB\-\-keep\-content\fR \fI<BYTES>\fR [default: 0]
 Also store the first bytes of each content read in the capture (default: none; a clipboard can hold a password)
+.TP
+\fB\-\-out\fR \fI<FILE>\fR
+Also write the command\*(Aqs capture, as JSON, to this file
 .TP
 \fB\-\-route\fR \fI<ROUTE>\fR [default: auto]
 The clipboard route to use

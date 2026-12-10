@@ -632,7 +632,9 @@ def profiler(c, cycles, driver=(48, "alsa_output.pci-0000_00_1f.3.analog-stereo"
 
 def ext_image_copy(c, output_global, output_name, width, height, frames, presented_at,
                    wait_ns=15_900_000):
-    """`frames` ready frames. `presented_at` is on the compositor's clock, in seconds.
+    """`frames` ready frames. `presented_at` is on the compositor's clock, in seconds,
+    which the protocol names as the monotonic clock: Each time has to come before
+    the arrival of the record that carries it, as a real one does.
     `wait_ns` is how long the first frame takes from its request to its transform."""
     c.begin("ext-image-copy")
     session = {"kind": "session", "id": 0, "phase": "updated"}
@@ -1306,7 +1308,9 @@ def wlroots_sway():
              {"application.name": "Example Player"}),
     ])
     profiler(c, 6)
-    ext_image_copy(c, 6, "DP-1", 2560, 1440, 3, 4212)
+    # A presentation time on the monotonic clock comes before the arrival of
+    # the record that carries it, which is in second 4212 of this boot.
+    ext_image_copy(c, 6, "DP-1", 2560, 1440, 3, 4211)
     wlr_screencopy(c, 6, "DP-1", 2560, 1440, 3, 4212)
     c.not_run("portal-screencast", "skipped", DIALOG_SKIPPED)
     c.not_run("eis", "skipped", DIALOG_SKIPPED)
@@ -1364,7 +1368,8 @@ def pair_sway(name, version, boot, start_ns, timestamp, globals_, cast_version, 
     else:
         c.not_run("pipewire-profiler", "not_available",
                   "it needs the pw-profiler program, and this session has none")
-    ext_image_copy(c, 6, "DP-1", 2560, 1440, 8, start_ns // 1_000_000_000 + 2,
+    # Before the arrival of each record, as a time on the monotonic clock is.
+    ext_image_copy(c, 6, "DP-1", 2560, 1440, 8, start_ns // 1_000_000_000 - 1,
                    wait_ns=frame_wait_ns)
     wlr_screencopy(c, 6, "DP-1", 2560, 1440, 3, start_ns // 1_000_000_000 + 2)
     c.not_run("portal-screencast", "skipped", DIALOG_SKIPPED)
@@ -3038,13 +3043,17 @@ def marked_screencopy(c, frames):
                                    ("height", u32(height))), kind="event", advance=1_000, **about)
         c.record("buffer_done", m(), kind="event", advance=1_000, **about)
         if serial == 0:
+            # A capture of a build that says what its buffers are: The kind
+            # and the size on the buffer, and the kind on each copy request.
+            # The fixtures of wlr_screencopy() above are of a build before it.
             c.record("create_buffer", m(
+                ("buffer_kind", s("shm")),
                 ("width", u32(width)), ("height", u32(height)), ("stride", u32(width * 4)),
-                ("format", s("Xrgb8888")),
+                ("format", s("Xrgb8888")), ("size", u64(width * 4 * height)),
             ), kind=OP, advance=2_300_000)
             c.records[-1]["stamps"] = [c.stamp("requested")]
-        c.record("copy" if serial == 0 else "copy_with_damage", m(), kind=OP, advance=40_000,
-                 **about)
+        c.record("copy" if serial == 0 else "copy_with_damage", m(("buffer_kind", s("shm"))),
+                 kind=OP, advance=40_000, **about)
         c.records[-1]["stamps"] = [c.stamp("requested")]
         at(c, ready_at - 5_000)
         c.record("flags", m(("flags", s("Value(Flags(0x0))"))), kind="event", advance=0, **about)
@@ -4015,16 +4024,20 @@ def cosmic_window_capture():
         c.record(prefix + "done", m(), kind="event", advance=1_000,
                  resource={"kind": "session", "id": session_id, "phase": "created"}, **about)
 
+    # A capture of a build that says what its buffers are: The kind and the
+    # size on each buffer, and the kind on each request. The fixtures of
+    # ext_image_copy() above are of a build before it.
     def create_buffer(prefix, width, height, shm):
         c.record(prefix + "create_buffer", m(
+            ("buffer_kind", s("shm")),
             ("width", u32(width)), ("height", u32(height)), ("stride", u32(width * 4)),
-            ("format", s(shm)),
+            ("format", s(shm)), ("size", u64(width * 4 * height)),
         ), kind=OP, advance=1_900_000)
         c.records[-1]["stamps"] = [c.stamp("requested")]
 
     def request(prefix, kind, serial, advance):
-        c.record(prefix + "capture", m(), kind=OP, advance=advance, batch_ref=serial,
-                 correlation={"id": serial},
+        c.record(prefix + "capture", m(("buffer_kind", s("shm"))), kind=OP, advance=advance,
+                 batch_ref=serial, correlation={"id": serial},
                  resource={"kind": kind, "id": serial, "phase": "created"})
         c.records[-1]["stamps"] = [c.stamp("requested")]
 
@@ -4151,6 +4164,224 @@ GPU_BOOT = "5b1e7c93-0a4d-4e26-b8f1-6d3a9c5e7b40"
 MARKER_ROWS = 168 * 10_240
 SYNC_REFUSED = (HELPER_REFUSED + "DMA_BUF_IOCTL_SYNC at the start of the read was refused: "
                 "Input/output error (os error 5)")
+
+
+# What the instrument's records of a DMA-BUF on ext-image-copy-capture say:
+# The render node 226:128 of a machine whose graphics device sysfs places at
+# one PCI address, and the format the shared-memory route takes.
+RENDER_NODE = "/dev/dri/renderD128"
+RENDER_DEVICE = (226 << 8) | 128
+XR24 = int.from_bytes(b"XR24", "little")
+# What a build from 2026-12-04 on says of a DMA-BUF it allocated: Read through
+# libgbm's own mapping, which gives linear rows whatever the modifier.
+DMABUF_STATEMENT = (
+    "a DMA-BUF the instrument allocated through libgbm, read through libgbm's own read-only "
+    "mapping (gbm_bo_map), which gives linear rows whatever the buffer's modifier, and copied "
+    "out of it")
+DMABUF_MEMORY = (
+    f"DMA-BUF allocated through libgbm on {RENDER_NODE}, modifier 0x0 (DRM_FORMAT_MOD_LINEAR); "
+    "mapped read-only through libgbm (gbm_bo_map) and its rows copied out")
+GBM_MAP_PATH = "libgbm map (gbm_bo_map), read-only"
+FORMAT_BECAUSE = ("the format the shared-memory route takes, Xrgb8888 (DRM XR24), which the "
+                  "session also offers as a DMA-BUF")
+
+
+def dmabuf_constraints(c, width, height, modifiers):
+    """A session's constraints for an output, with a render node and the format
+    the shared-memory route takes offered as a DMA-BUF too."""
+    session = {"kind": "session", "id": 0, "phase": "updated"}
+    about = {"correlation": {"id": 0}, "resource": session}
+    c.record("buffer_size", m(("width", u32(width)), ("height", u32(height))), kind="event",
+             advance=340_000, **about)
+    c.record("shm_format", m(("format", s("Argb8888"))), kind="event", advance=1_000, **about)
+    c.record("shm_format", m(("format", s("Xrgb8888"))), kind="event", advance=1_000, **about)
+    c.record("dmabuf_device", m(("device", {"bytes": list(RENDER_DEVICE.to_bytes(8, "little"))})),
+             kind="event", advance=1_000, **about)
+    c.record("dmabuf_format", m(("fourcc", u32(XR24)),
+                                ("modifiers", lst([u64(raw) for raw in modifiers]))),
+             kind="event", advance=1_000, **about)
+    c.record("done", m(), kind="event", advance=1_000, correlation={"id": 0},
+             resource={"kind": "session", "id": 0, "phase": "created"})
+
+
+KEEPS_WITH_ROWS_HELD = (
+    "the counter decoded, the emitter, where the marker was found and a confidence; for a "
+    "buffer with no marker decoded, figures of what its rows held from which no image can be "
+    "rebuilt; no pixel")
+
+
+def rows_held_only_zero(width, height):
+    """A `marker_read`'s `rows_held` for a buffer whose every byte was zero:
+    One value, so every row is the first."""
+    zero = lst([u32(0)] * 4)
+    return m(("rows", u32(height)), ("pixels", u64(width * height)),
+             ("all_zero", u64(width * height)), ("color_zero", u64(width * height)),
+             ("only_value", zero), ("distinct_values", u32(1)),
+             ("byte_min", zero), ("byte_max", zero), ("rows_like_first", u32(height)))
+
+
+def dmabuf_output_source(c, output_global, output_name):
+    out = {"kind": "output", "id": output_global, "phase": "updated"}
+    c.record("wl_output.name", m(("name", s(output_name))), kind="event", advance=700_000,
+             resource=out)
+    c.record("create_source", m(
+        ("source", s("output")), ("output_global", u32(output_global)),
+        ("output_name", s(output_name)),
+    ), kind=OP, advance=90_000)
+    c.records[-1]["stamps"] = [c.stamp("requested")]
+
+
+def cosmic_capture_dmabuf():
+    """`dsisee capture probe --buffers dmabuf --read-markers` on cosmic-comp: The
+    session names a render node and offers the format the shared-memory route
+    takes as a DMA-BUF too. The instrument allocates a linear buffer through
+    libgbm and every frame is copied into it and read through libgbm's own
+    mapping, which names the stride it gave. The
+    compositor damages a part of each frame after the first, which is what it
+    gives a client of DMA-BUFs. No marker is found in any buffer, and the
+    figures of what the rows held say each held only zero bytes (see
+    `rows_held_only_zero`)."""
+    c = Capture(COSMIC_HOST, COSMIC_MACHINE, COSMIC_BOOT, 6_400_000_000_000,
+                "2026-12-04T15:12:40.118204551+00:00")
+    c.environment = environment("wayland-1", 1000, EVERYTHING)
+    c.instrument_clock_id = 1
+    c.says_pixel_reading = True
+    width, height = 1280, 720
+    c.begin("ext-image-copy")
+    c.record("pixel_reading", m(
+        ("on", b(True)), ("looks_for", s("a screen marker in each buffer")),
+        ("keeps", s(KEEPS_WITH_ROWS_HELD)),
+        ("memory", s(DMABUF_STATEMENT)),
+    ), kind=OP, advance=30_000, stamps=[c.stamp("observed")])
+    dmabuf_output_source(c, 41, "eDP-1")
+    dmabuf_constraints(c, width, height, [0x0200_0000_0000_0003, 0])
+    c.record("create_buffer", m(
+        ("buffer_kind", s("dmabuf")),
+        ("width", u32(width)), ("height", u32(height)), ("stride", u32(width * 4)),
+        ("format", s("Xrgb8888")),
+        ("drm_format", m(("fourcc", u32(XR24)), ("code", s("XR24")))),
+        ("format_chosen_because", s(FORMAT_BECAUSE)),
+        ("modifiers_offered", lst([u64(0x0200_0000_0000_0003), u64(0)])),
+        ("modifier", drm_modifier(0)),
+        ("planes", lst([m(("plane", u32(0)), ("offset", u32(0)), ("stride", u32(width * 4)))])),
+        ("device", u64(RENDER_DEVICE)), ("device_major", u32(226)), ("device_minor", u32(128)),
+        ("render_node", s(RENDER_NODE)),
+        ("render_node_found", s("its device number, 226:128, is the one the session named")),
+        ("gbm_backend", s("drm")),
+        ("linux_dmabuf_version", u32(4)),
+    ), kind=OP, advance=3_100_000)
+    c.records[-1]["stamps"] = [c.stamp("requested")]
+    for serial in range(8):
+        frame = {"kind": "frame", "id": serial, "phase": "updated"}
+        about = {"batch_ref": serial, "correlation": {"id": serial}, "resource": frame}
+        c.record("capture", m(("buffer_kind", s("dmabuf"))), kind=OP, advance=110_000,
+                 batch_ref=serial, correlation={"id": serial},
+                 resource={"kind": "frame", "id": serial, "phase": "created"})
+        c.records[-1]["stamps"] = [c.stamp("requested")]
+        c.record("transform", m(("transform", s("Normal"))), kind="event",
+                 advance=14_200_000 + serial * 150_000, **about)
+        damage = (0, 0, width, height) if serial == 0 else (96, 64, 216, 216)
+        c.record("damage", m(("x", i32(damage[0])), ("y", i32(damage[1])),
+                             ("width", i32(damage[2])), ("height", i32(damage[3]))),
+                 kind="event", advance=2_000, **about)
+        nanos = 220_000_000 + serial * 16_666_667
+        c.record("presentation_time", m(
+            ("tv_sec_hi", u32(0)), ("tv_sec_lo", u32(6399)), ("tv_nsec", u32(nanos)),
+        ), kind="event", advance=2_000, **about,
+            stamps=[c.stamp("presentation", 6399 * 1_000_000_000 + nanos,
+                            clock="compositor_monotonic")])
+        c.record("ready", m(), kind="event", advance=3_000, **about)
+        started = c.now + 50_000
+        at(c, started + 1_900_000)
+        c.record("marker_read", m(
+            ("outcome", s("not_found")), ("rows_held", rows_held_only_zero(width, height)),
+            ("memory", s(DMABUF_MEMORY)),
+            ("read_path", s(GBM_MAP_PATH)), ("map_stride", u32(width * 4)),
+            ("pixel_format", s("Xrgb8888")),
+            ("bytes_copied", u64(width * 4 * height)),
+        ), kind="derived", advance=0, batch_ref=serial, resource=frame,
+            stamps=[c.stamp("read_started", started), c.stamp("observed")])
+    c.end()
+    c.write("cosmic-capture-dmabuf.json", 30_400_000)
+
+
+def cosmic_capture_dmabuf_refused():
+    """The same command where the compositor answered the DMA-BUF's parameters
+    with `failed`: No frame was asked for, and the capture ends refused."""
+    c = Capture(COSMIC_HOST, COSMIC_MACHINE, COSMIC_BOOT, 6_410_000_000_000,
+                "2026-12-04T15:12:51.402715920+00:00")
+    c.environment = environment("wayland-1", 1000, EVERYTHING)
+    c.instrument_clock_id = 1
+    c.begin("ext-image-copy")
+    dmabuf_output_source(c, 41, "eDP-1")
+    dmabuf_constraints(c, 1280, 720, [0x0200_0000_0000_0003])
+    c.record("linux_dmabuf_params.failed", m(), kind="event", advance=2_600_000)
+    reason = ("the compositor answered the buffer's parameters with `failed`: It did not take the "
+              "DMA-BUF made to the constraints its session named")
+    c.record("buffer_not_made", m(
+        ("buffer_kind", s("dmabuf")), ("step", s("compositor")), ("fault_kind", s("refused")),
+        ("reason", s(reason)), ("device", u64(RENDER_DEVICE)),
+        ("modifiers_offered", lst([u64(0x0200_0000_0000_0003)])),
+        ("render_node", s(RENDER_NODE)), ("modifier", u64(0x0200_0000_0000_0003)),
+    ), advance=40_000, correlation={"id": 0})
+    c.end("refused", reason)
+    c.write("cosmic-capture-dmabuf-refused.json", 6_100_000)
+
+
+# The wall clock's seconds when cosmic-comp 1.0.0 sent a frame with no damage
+# the time it completed it, read from SystemTime (measured 2026-12-04).
+WALL_CLOCK_S = 1_796_406_660
+
+
+def cosmic_capture_wall_clock():
+    """`dsisee capture probe --route ext-image-copy` on cosmic-comp of a still
+    screen: The first frame has damage and a presentation time on the monotonic
+    clock. Every later frame has no damage, which the compositor completes at
+    once, and carries a time read from the wall clock, which is later than the
+    arrival of the record that holds it."""
+    c = Capture(COSMIC_HOST, COSMIC_MACHINE, COSMIC_BOOT, 6_420_000_000_000,
+                "2026-12-04T15:13:01.553120874+00:00")
+    c.environment = environment("wayland-1", 1000, EVERYTHING)
+    c.instrument_clock_id = 1
+    width, height = 1280, 720
+    c.begin("ext-image-copy")
+    dmabuf_output_source(c, 41, "eDP-1")
+    session = {"kind": "session", "id": 0, "phase": "updated"}
+    about = {"correlation": {"id": 0}, "resource": session}
+    c.record("buffer_size", m(("width", u32(width)), ("height", u32(height))), kind="event",
+             advance=340_000, **about)
+    c.record("shm_format", m(("format", s("Xrgb8888"))), kind="event", advance=1_000, **about)
+    c.record("done", m(), kind="event", advance=1_000, correlation={"id": 0},
+             resource={"kind": "session", "id": 0, "phase": "created"})
+    c.record("create_buffer", m(
+        ("buffer_kind", s("shm")),
+        ("width", u32(width)), ("height", u32(height)), ("stride", u32(width * 4)),
+        ("format", s("Xrgb8888")), ("size", u64(width * 4 * height)),
+    ), kind=OP, advance=900_000)
+    c.records[-1]["stamps"] = [c.stamp("requested")]
+    for serial in range(6):
+        frame = {"kind": "frame", "id": serial, "phase": "updated"}
+        about = {"batch_ref": serial, "correlation": {"id": serial}, "resource": frame}
+        c.record("capture", m(("buffer_kind", s("shm"))), kind=OP, advance=90_000,
+                 batch_ref=serial, correlation={"id": serial},
+                 resource={"kind": "frame", "id": serial, "phase": "created"})
+        c.records[-1]["stamps"] = [c.stamp("requested")]
+        c.record("transform", m(("transform", s("Normal"))), kind="event",
+                 advance=13_300_000 if serial == 0 else 240_000, **about)
+        if serial == 0:
+            c.record("damage", m(("x", i32(0)), ("y", i32(0)), ("width", i32(width)),
+                                 ("height", i32(height))), kind="event", advance=2_000, **about)
+            seconds, nanos = divmod(c.now - 2_600_000, 1_000_000_000)
+        else:
+            seconds, nanos = WALL_CLOCK_S, 841_460_830 + serial * 310_000
+        c.record("presentation_time", m(
+            ("tv_sec_hi", u32(0)), ("tv_sec_lo", u32(seconds)), ("tv_nsec", u32(nanos)),
+        ), kind="event", advance=2_000, **about,
+            stamps=[c.stamp("presentation", seconds * 1_000_000_000 + nanos,
+                            clock="compositor_monotonic")])
+        c.record("ready", m(), kind="event", advance=3_000, **about)
+    c.end()
+    c.write("cosmic-capture-wall-clock.json", 9_800_000)
 
 
 def linear_cast(c, buffers, period=16_666_667, refused_at=5):
@@ -4316,11 +4547,96 @@ def sway_two_outputs():
 
 # ── Long runs and loads ─────────────────────────────────────────────────────
 
-def machine_state(c, when, load_one, loads, available_kb=20_480_000, inhibitors=None):
+CPU_COLUMNS = ("user", "nice", "system", "idle", "iowait", "irq", "softirq", "steal", "guest",
+               "guest_nice")
+PEER_SOURCE = ("SO_PEERCRED of the Wayland socket, read once when the command started, then "
+               "/proc/<pid>/stat at each reading")
+HOLDER_SOURCE = ("the process that holds the server end of the instrument's Wayland connection, "
+                 "found once when the command started through NETLINK_SOCK_DIAG and "
+                 "/proc/<pid>/fd, then /proc/<pid>/stat at each reading")
+CREATOR_SOURCE = ("SO_PEERCRED of the instrument's Wayland connection, which names the process "
+                  "that set the display socket listening, read once when the command started")
+LISTENER_SOURCE = ("the process that holds the listening Wayland socket, found once when the "
+                   "command started through /proc/net/unix and /proc/<pid>/fd, then "
+                   "/proc/<pid>/stat at each reading")
+LISTENING_SOURCE = ("/proc/net/unix, the one listening line bound to the display's path, then "
+                    "/proc/<pid>/fd, read once when the command started")
+UNIX_DIAG_NOT_LOADED = ("the kernel's unix_diag is not in /proc/modules nor in modules.builtin, and "
+                        "a request for a Unix socket would have the kernel load it")
+
+
+def processor_times(cpu, process, found=None, by_listener=None):
+    """The counters a build that records them adds to a machine_state: The ten
+    columns of the first line of /proc/stat, and of the compositor's process its
+    number, name, utime, stime and starttime, all in clock ticks at 100 a second.
+    `found` is, for a build that looks up the holder of the server end of its
+    connection, the socket's creator (pid, comm) and the one holder found (pid,
+    ppid, comm), which is taken; None for a build from before the lookup, whose
+    process is the socket's creator. `by_listener` is, for a build that also looks
+    up the holders of the listening socket and found the compositor that way where
+    unix_diag was not loaded, the socket's creator (pid, comm), the display's path
+    and the holders of the listening socket (pid, ppid, comm), of which the child of
+    the creator is taken."""
+    pid, comm, utime, stime, started = process
+    how = [("source", s(PEER_SOURCE))]
+    found_members = []
+    if found is not None:
+        (creator_pid, creator_comm), (holder_pid, holder_ppid, holder_comm) = found
+        how = [("source", s(HOLDER_SOURCE)), ("found_by", s("connection_peer"))]
+        found_members = [
+            ("socket_creator", m(("source", s(CREATOR_SOURCE)), ("pid", i32(creator_pid)),
+                                 ("uid", u32(1000)), ("comm", s(creator_comm)))),
+            ("connection_peer", m(
+                ("client_inode", u64(88_001)), ("peer_inode", u64(88_002)),
+                ("holders", lst([m(("pid", i32(holder_pid)), ("ppid", i32(holder_ppid)),
+                                   ("comm", s(holder_comm)))])),
+                ("processes_searched", u64(412)), ("processes_not_readable", u64(160)),
+                ("taken", i32(holder_pid)),
+                ("taken_because", s("the one process that holds socket:[88002]")),
+            )),
+        ]
+    if by_listener is not None:
+        (creator_pid, creator_comm), path, holders = by_listener
+        how = [("source", s(LISTENER_SOURCE)), ("found_by", s("listening_holder")),
+               ("why_not_connection_peer", s(UNIX_DIAG_NOT_LOADED))]
+        found_members = [
+            ("socket_creator", m(("source", s(CREATOR_SOURCE)), ("pid", i32(creator_pid)),
+                                 ("uid", u32(1000)), ("comm", s(creator_comm)))),
+            ("connection_peer", not_read(UNIX_DIAG_NOT_LOADED)),
+            ("listening_socket", m(
+                ("source", s(LISTENING_SOURCE)), ("path", s(path)),
+                ("lines_read", u64(806)), ("lines_not_read", u64(0)),
+                ("lines_with_path", u64(31)), ("listening_inodes", lst([u64(41_203)])),
+                ("inode", u64(41_203)),
+                ("holders", lst([m(("pid", i32(h_pid)), ("ppid", i32(h_ppid)), ("comm", s(h_comm)))
+                                 for h_pid, h_ppid, h_comm in holders])),
+                ("processes_searched", u64(398)), ("processes_not_readable", u64(171)),
+                ("taken", i32(pid)),
+                ("taken_because", s(f"socket:[41203] is held by the process SO_PEERCRED named "
+                                    f"({creator_pid}) and by a child of it, and the child is "
+                                    f"taken")),
+            )),
+        ]
+    return [
+        ("clock_ticks_per_second", u64(100)),
+        ("cpu_ticks", m(*[(name, u64(value)) for name, value in zip(CPU_COLUMNS, cpu)])),
+        ("compositor_process", m(
+            *how, ("pid", i32(pid)), ("comm", s(comm)),
+            ("utime_ticks", u64(utime)), ("stime_ticks", u64(stime)),
+            ("starttime_ticks", u64(started)),
+        )),
+        *found_members,
+    ]
+
+
+def machine_state(c, when, load_one, loads, available_kb=20_480_000, inhibitors=None, times=None,
+                  found=None, by_listener=None):
     """The machine's state as a long run and a load record it, at one end of the run.
     `loads` is the notes of the `dsido load` commands that were running, and
     `inhibitors` those of the commands that held an idle inhibitor; None for a
-    capture of a build from before those were listed."""
+    capture of a build from before those were listed. `times` is what
+    processor_times() takes; None for a capture of a build from before the
+    processor times were recorded."""
     c.tick(60_000)
     c.records.append({
         "mechanism_id": "machine-state",
@@ -4341,6 +4657,8 @@ def machine_state(c, when, load_one, loads, available_kb=20_480_000, inhibitors=
                          ("free_kb", u64(9_216_000)), ("swap_free_kb", u64(8_388_604)))),
             ("loads_running", lst(loads)),
             *([] if inhibitors is None else [("inhibitors_running", lst(inhibitors))]),
+            *([] if times is None else processor_times(*times, found=found,
+                                                       by_listener=by_listener)),
         ),
     })
     listed = [d for d in c.dissectors if d["mechanism_id"] == "machine-state"]
@@ -4400,9 +4718,15 @@ def soak_sway_loaded():
     """The same run beside `dsido load cpu --workers 4`: The rate halves after 50
     seconds, and one frame takes three seconds."""
     c = soak_capture(5_100_000_000_000, "2026-11-28T10:06:40.730551093+00:00")
-    machine_state(c, "start", 3.82, [CPU_LOAD_NOTE])
+    # Eight processors for 110 seconds are 88,000 ticks, of which the four
+    # workers of the load take half; 35 were stolen, as on a virtual machine.
+    machine_state(c, "start", 3.82, [CPU_LOAD_NOTE], times=(
+        (812_000, 1_200, 201_000, 9_400_000, 3_100, 0, 2_050, 120, 0, 0),
+        (1211, "sway", 30_410, 9_880, 2_104)))
     soak_frames(c, [250] * 200 + [500] * 40 + [3000] + [500] * 74)
-    machine_state(c, "end", 4.11, [CPU_LOAD_NOTE])
+    machine_state(c, "end", 4.11, [CPU_LOAD_NOTE], times=(
+        (857_100, 1_200, 203_300, 9_440_300, 3_140, 0, 2_075, 155, 0, 0),
+        (1211, "sway", 31_360, 10_120, 2_104)))
     c.write_stream("soak-sway-loaded.jsonl", 3_120_000_000, soak_asked(110_000))
 
 
@@ -4822,7 +5146,9 @@ def sway_load_cpu():
                 "2026-11-28T10:16:39.300127744+00:00")
     c.environment = environment("wayland-1", 1000, EVERYTHING)
     c.instrument_clock_id = 1
-    machine_state(c, "start", 0.24, [])
+    machine_state(c, "start", 0.24, [], times=(
+        (812_000, 1_200, 201_000, 9_400_000, 3_100, 0, 2_050, 0, 0, 0),
+        (1211, "sway", 30_410, 9_880, 2_104)))
     c.begin("load-cpu")
     c.record("action", m(("action", s("load")), ("kind", s("cpu")),
                          ("duration_ms", u64(600_000)), ("workers", u32(4))), kind=OP)
@@ -4843,8 +5169,74 @@ def sway_load_cpu():
         ("instrument_cpu_total_ns", u64(2_399_431_000_000)), ("steps", u64(sum(steps))),
     ), kind=OP, advance=0, stamps=[c.stamp("load_started", began), c.stamp("load_ended")])
     c.end()
-    machine_state(c, "end", 4.02, [])
+    machine_state(c, "end", 4.02, [], times=(
+        (1_053_000, 1_200, 202_900, 9_636_800, 3_220, 0, 2_230, 0, 0, 0),
+        (1211, "sway", 30_720, 9_975, 2_104)))
     c.write("sway-load-cpu.json", 2_399_440_000_000, tool="dsido")
+
+
+def kwin_witness_by_peer():
+    """`dsisee input witness --duration 10s` on KWin by a build that finds the
+    compositor's process as the holder of the server end of its own connection:
+    The wrapper made the socket (SO_PEERCRED names it), and kwin_wayland, its
+    child, is the one process that holds the end, so its processor time is the
+    one recorded. The 0.37 s it spent are made up."""
+    start = 9_600_000_000_000
+    c = Capture("example-kwin", KWIN_MACHINE, KWIN_BOOT, start,
+                "2026-12-04T15:20:11.904771032+00:00")
+    c.instrument_clock_id = 1
+    c.environment = environment("wayland-0", 1000, EVERYTHING)
+    found = ((1309, "kwin_wayland_wr"), (1317, 1309, "kwin_wayland"))
+    machine_state(c, "start", 0.41, [], inhibitors=[], times=(
+        (402_000, 900, 88_000, 4_100_000, 1_200, 0, 700, 0, 0, 0),
+        (1317, "kwin_wayland", 12_040, 3_310, 1_876)), found=found)
+    c.begin("input-witness")
+    c.record("window_requested", m(
+        ("title", s("dsisee input witness")), ("app_id", s("dsisee-input-witness")),
+        ("fullscreen", b(False)), ("output", {"null": None}), ("presentation_feedback", b(True)),
+    ), kind="event", advance=1_500_000)
+    c.record("configured", m(("first", b(True)), ("width", u32(640)), ("height", u32(360)),
+                             ("states", lst([]))), kind="event", advance=3_300_000)
+    c.record("witness_ended", m(("how", s("duration_elapsed")), ("input_events", u64(0))),
+             kind="event", advance=10_000_000_000)
+    c.end()
+    machine_state(c, "end", 0.44, [], inhibitors=[], times=(
+        (403_100, 900, 88_310, 4_107_900, 1_200, 0, 704, 0, 0, 0),
+        (1317, "kwin_wayland", 12_068, 3_346, 1_876)), found=found)
+    c.write("kwin-witness-by-peer.json", 41_000_000)
+
+
+def kwin_witness_by_listener():
+    """`dsisee input witness --duration 10s` on KWin by a build that also looks up
+    the holders of the listening socket, on a kernel whose unix_diag is a module
+    that is not loaded, so the holder of the connection's server end is not looked
+    for. The wrapper made the socket and keeps it, and kwin_wayland, its child,
+    holds it too, so the rule takes kwin_wayland. The 0.31 s it spent are made
+    up."""
+    start = 9_700_000_000_000
+    c = Capture("example-kwin", KWIN_MACHINE, KWIN_BOOT, start,
+                "2026-12-04T18:02:47.310529118+00:00")
+    c.instrument_clock_id = 1
+    c.environment = environment("wayland-1", 1000, EVERYTHING)
+    by_listener = ((1305, "kwin_wayland_wr"), "/run/user/1000/wayland-1",
+                   [(1305, 1290, "kwin_wayland_wr"), (1311, 1305, "kwin_wayland")])
+    machine_state(c, "start", 0.38, [], inhibitors=[], times=(
+        (512_000, 1_100, 91_000, 4_600_000, 1_300, 0, 750, 0, 0, 0),
+        (1311, "kwin_wayland", 9_410, 2_870, 1_702)), by_listener=by_listener)
+    c.begin("input-witness")
+    c.record("window_requested", m(
+        ("title", s("dsisee input witness")), ("app_id", s("dsisee-input-witness")),
+        ("fullscreen", b(False)), ("output", {"null": None}), ("presentation_feedback", b(True)),
+    ), kind="event", advance=1_500_000)
+    c.record("configured", m(("first", b(True)), ("width", u32(640)), ("height", u32(360)),
+                             ("states", lst([]))), kind="event", advance=3_300_000)
+    c.record("witness_ended", m(("how", s("duration_elapsed")), ("input_events", u64(0))),
+             kind="event", advance=10_000_000_000)
+    c.end()
+    machine_state(c, "end", 0.40, [], inhibitors=[], times=(
+        (513_090, 1_100, 91_290, 4_607_950, 1_300, 0, 753, 0, 0, 0),
+        (1311, "kwin_wayland", 9_433, 2_878, 1_702)), by_listener=by_listener)
+    c.write("kwin-witness-by-listener.json", 41_000_000)
 
 
 if __name__ == "__main__":
@@ -4864,7 +5256,10 @@ if __name__ == "__main__":
                     soak_sway_until_file, sway_inject_layout_de, soak_sway_locked,
                     sway_session_inhibit, kwin_watch_from_remote_shell,
                     sway_witness_touch, sway_witness_touch_before, sway_inject_touch,
-                    sway_inject_touch_wlr):
+                    sway_inject_touch_wlr, cosmic_capture_dmabuf,
+                    cosmic_capture_dmabuf_refused, kwin_witness_by_peer,
+                    kwin_witness_by_listener,
+                    cosmic_capture_wall_clock):
         fixture()
         print(f"wrote {fixture.__name__}")
     # The clipboard driver's capture answers the read in the watcher's.

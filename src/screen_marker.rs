@@ -232,6 +232,13 @@ impl PixelLayout {
             _ => None,
         }
     }
+
+    /// Where in a pixel the three colors are, red, green and blue. The
+    /// fourth byte is the one none of them names.
+    #[cfg(feature = "capture")]
+    pub(crate) fn color_bytes(self) -> [usize; 3] {
+        [self.red, self.green, self.blue]
+    }
 }
 
 /// A buffer of pixels, four bytes each, as a capture route delivered it.

@@ -378,13 +378,16 @@ NOTES:
   waiting for a person, and eis.open.working_total, the other steps added up;
   ext_image_copy.request_to_ready and ext_image_copy.ready_interval on the
   instrument's clock, and ext_image_copy.presentation_interval on the
-  compositor's; the same three under wlr_screencopy. for frames that came
-  through that protocol, which are never pooled with the others;
-  pipewire.driver.signal_interval and the two pipewire.follower lines, on the
-  clock PipeWire reports; for a stream on a sink's monitor,
-  audio.monitor_stream.buffer_interval on the instrument's clock and
-  audio.monitor_stream.stream_time_interval on PipeWire's, and for the stream
-  that plays the marker, audio.play_stream.buffer_interval and
+  compositor's, which leaves out and counts a time later than the arrival of
+  the record that carried it, since a time on the monotonic clock the protocol
+  names cannot be (so do the figures through a witness's or an animation's
+  presentation time, where the compositor named that clock); the same three
+  under wlr_screencopy. for frames that came through that protocol, which are
+  never pooled with the others; pipewire.driver.signal_interval and the two
+  pipewire.follower lines, on the clock PipeWire reports; for a stream on a
+  sink's monitor, audio.monitor_stream.buffer_interval on the instrument's
+  clock and audio.monitor_stream.stream_time_interval on PipeWire's, and for
+  the stream that plays the marker, audio.play_stream.buffer_interval and
   audio.play_stream.requested_to_written; the delay PipeWire reported for each
   stream, audio.monitor_stream.reported_delay and
   audio.play_stream.reported_delay, which are its figures and are marked

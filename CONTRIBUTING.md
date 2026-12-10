@@ -39,7 +39,9 @@ issue first and say what you have in mind.
 
 ## Building
 
-Rust 1.89 or later. The repository is a Cargo workspace of two packages: `lamco-dsi-tools`, and the
+Rust 1.89 or later builds it. CI lints with Rust 1.100.0, and an older clippy raises and misses other
+lints, so run the clippy checks below as `cargo +1.100.0 clippy ...` where you have that toolchain. The
+repository is a Cargo workspace of two packages: `lamco-dsi-tools`, and the
 helper crate `crates/lamco-dmabuf-read`. A cargo command run at the top with no `-p` and no
 `--workspace` builds the first alone.
 

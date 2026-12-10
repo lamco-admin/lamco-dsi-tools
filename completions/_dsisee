@@ -17,6 +17,7 @@ _dsisee() {
     _arguments "${_arguments_options[@]}" : \
 '--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
 '--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--machine-every=[Beside the readings at the start and at the end, read the machine'\''s state this often while a command records for a window (as 1s or 500ms; 100ms at least)]:DURATION:_default' \
 '--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
 '-v[Enable verbose output]' \
 '--verbose[Enable verbose output]' \
@@ -38,6 +39,7 @@ _dsisee() {
 _arguments "${_arguments_options[@]}" : \
 '--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
 '--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--machine-every=[Beside the readings at the start and at the end, read the machine'\''s state this often while a command records for a window (as 1s or 500ms; 100ms at least)]:DURATION:_default' \
 '--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
 '-v[Enable verbose output]' \
 '--verbose[Enable verbose output]' \
@@ -58,6 +60,7 @@ _arguments "${_arguments_options[@]}" : \
 _arguments "${_arguments_options[@]}" : \
 '--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
 '--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--machine-every=[Beside the readings at the start and at the end, read the machine'\''s state this often while a command records for a window (as 1s or 500ms; 100ms at least)]:DURATION:_default' \
 '--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
 '--wake-portal[If the portal is not running, ask D-Bus to start it, and record that the instrument did]' \
 '--wake-services[If a service this command reads is started on demand and is not running (the portal, a desktop'\''s display configuration service), ask D-Bus to start it, and record that the instrument did]' \
@@ -77,6 +80,7 @@ _arguments "${_arguments_options[@]}" : \
 '--soak-progress=[With --soak\: Say on standard error how far the run is, this often (0 for never)]:DURATION:_default' \
 '--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
 '--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--machine-every=[Beside the readings at the start and at the end, read the machine'\''s state this often while a command records for a window (as 1s or 500ms; 100ms at least)]:DURATION:_default' \
 '--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
 '--wake-portal[If the portal is not running, ask D-Bus to start it, and record that the instrument did]' \
 '--wake-services[If a service this command reads is started on demand and is not running (the portal, a desktop'\''s display configuration service), ask D-Bus to start it, and record that the instrument did]' \
@@ -95,6 +99,7 @@ esac
 _arguments "${_arguments_options[@]}" : \
 '--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
 '--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--machine-every=[Beside the readings at the start and at the end, read the machine'\''s state this often while a command records for a window (as 1s or 500ms; 100ms at least)]:DURATION:_default' \
 '--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
 '-v[Enable verbose output]' \
 '--verbose[Enable verbose output]' \
@@ -115,6 +120,7 @@ _arguments "${_arguments_options[@]}" : \
 _arguments "${_arguments_options[@]}" : \
 '--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
 '--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--machine-every=[Beside the readings at the start and at the end, read the machine'\''s state this often while a command records for a window (as 1s or 500ms; 100ms at least)]:DURATION:_default' \
 '--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
 '-v[Enable verbose output]' \
 '--verbose[Enable verbose output]' \
@@ -129,6 +135,7 @@ _arguments "${_arguments_options[@]}" : \
 '--duration=[How long to collect profiler output (seconds)]:DURATION:_default' \
 '--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
 '--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--machine-every=[Beside the readings at the start and at the end, read the machine'\''s state this often while a command records for a window (as 1s or 500ms; 100ms at least)]:DURATION:_default' \
 '--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
 '-v[Enable verbose output]' \
 '--verbose[Enable verbose output]' \
@@ -145,6 +152,7 @@ esac
 _arguments "${_arguments_options[@]}" : \
 '--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
 '--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--machine-every=[Beside the readings at the start and at the end, read the machine'\''s state this often while a command records for a window (as 1s or 500ms; 100ms at least)]:DURATION:_default' \
 '--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
 '-v[Enable verbose output]' \
 '--verbose[Enable verbose output]' \
@@ -165,6 +173,7 @@ _arguments "${_arguments_options[@]}" : \
 _arguments "${_arguments_options[@]}" : \
 '--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
 '--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--machine-every=[Beside the readings at the start and at the end, read the machine'\''s state this often while a command records for a window (as 1s or 500ms; 100ms at least)]:DURATION:_default' \
 '--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
 '-v[Enable verbose output]' \
 '--verbose[Enable verbose output]' \
@@ -177,6 +186,7 @@ _arguments "${_arguments_options[@]}" : \
 _arguments "${_arguments_options[@]}" : \
 '--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
 '--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--machine-every=[Beside the readings at the start and at the end, read the machine'\''s state this often while a command records for a window (as 1s or 500ms; 100ms at least)]:DURATION:_default' \
 '--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
 '-v[Enable verbose output]' \
 '--verbose[Enable verbose output]' \
@@ -193,6 +203,7 @@ esac
 _arguments "${_arguments_options[@]}" : \
 '--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
 '--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--machine-every=[Beside the readings at the start and at the end, read the machine'\''s state this often while a command records for a window (as 1s or 500ms; 100ms at least)]:DURATION:_default' \
 '--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
 '-v[Enable verbose output]' \
 '--verbose[Enable verbose output]' \
@@ -213,6 +224,7 @@ _arguments "${_arguments_options[@]}" : \
 _arguments "${_arguments_options[@]}" : \
 '--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
 '--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--machine-every=[Beside the readings at the start and at the end, read the machine'\''s state this often while a command records for a window (as 1s or 500ms; 100ms at least)]:DURATION:_default' \
 '--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
 '-v[Enable verbose output]' \
 '--verbose[Enable verbose output]' \
@@ -225,6 +237,7 @@ _arguments "${_arguments_options[@]}" : \
 _arguments "${_arguments_options[@]}" : \
 '--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
 '--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--machine-every=[Beside the readings at the start and at the end, read the machine'\''s state this often while a command records for a window (as 1s or 500ms; 100ms at least)]:DURATION:_default' \
 '--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
 '-v[Enable verbose output]' \
 '--verbose[Enable verbose output]' \
@@ -241,6 +254,7 @@ esac
 _arguments "${_arguments_options[@]}" : \
 '--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
 '--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--machine-every=[Beside the readings at the start and at the end, read the machine'\''s state this often while a command records for a window (as 1s or 500ms; 100ms at least)]:DURATION:_default' \
 '--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
 '-v[Enable verbose output]' \
 '--verbose[Enable verbose output]' \
@@ -263,6 +277,7 @@ _arguments "${_arguments_options[@]}" : \
 '--format=[Output format]:FORMAT:_default' \
 '--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
 '--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--machine-every=[Beside the readings at the start and at the end, read the machine'\''s state this often while a command records for a window (as 1s or 500ms; 100ms at least)]:DURATION:_default' \
 '--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
 '-v[Enable verbose output]' \
 '--verbose[Enable verbose output]' \
@@ -284,6 +299,7 @@ permanent\:"Until a person revokes it"))' \
 '--restore-token=[Portal session\: The file a restore token is read from and sent when it holds one, and a token the portal issues is written to (mode 0600)]:FILE:_files' \
 '--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
 '--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--machine-every=[Beside the readings at the start and at the end, read the machine'\''s state this often while a command records for a window (as 1s or 500ms; 100ms at least)]:DURATION:_default' \
 '--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
 '-v[Enable verbose output]' \
 '--verbose[Enable verbose output]' \
@@ -303,6 +319,7 @@ permanent\:"Until a person revokes it"))' \
 '--restore-token=[Portal session\: The file a restore token is read from and sent when it holds one, and a token the portal issues is written to (mode 0600)]:FILE:_files' \
 '--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
 '--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--machine-every=[Beside the readings at the start and at the end, read the machine'\''s state this often while a command records for a window (as 1s or 500ms; 100ms at least)]:DURATION:_default' \
 '--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
 '-v[Enable verbose output]' \
 '--verbose[Enable verbose output]' \
@@ -319,6 +336,7 @@ esac
 _arguments "${_arguments_options[@]}" : \
 '--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
 '--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--machine-every=[Beside the readings at the start and at the end, read the machine'\''s state this often while a command records for a window (as 1s or 500ms; 100ms at least)]:DURATION:_default' \
 '--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
 '-v[Enable verbose output]' \
 '--verbose[Enable verbose output]' \
@@ -339,6 +357,7 @@ _arguments "${_arguments_options[@]}" : \
 _arguments "${_arguments_options[@]}" : \
 '--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
 '--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--machine-every=[Beside the readings at the start and at the end, read the machine'\''s state this often while a command records for a window (as 1s or 500ms; 100ms at least)]:DURATION:_default' \
 '--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
 '-v[Enable verbose output]' \
 '--verbose[Enable verbose output]' \
@@ -360,6 +379,7 @@ _arguments "${_arguments_options[@]}" : \
 '--soak-progress=[With --soak\: Say on standard error how far the run is, this often (0 for never)]:DURATION:_default' \
 '--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
 '--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--machine-every=[Beside the readings at the start and at the end, read the machine'\''s state this often while a command records for a window (as 1s or 500ms; 100ms at least)]:DURATION:_default' \
 '--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
 '--fullscreen[Ask the compositor to make the window fill an output]' \
 '--markers[Answer each input event with a frame that carries a screen marker, for \`dsitell glass\`]' \
@@ -378,6 +398,7 @@ _arguments "${_arguments_options[@]}" : \
 '--dialog-timeout=[Longest wait for the permission dialog to be answered, in seconds (0 = no limit)]:DIALOG_TIMEOUT:_default' \
 '--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
 '--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--machine-every=[Beside the readings at the start and at the end, read the machine'\''s state this often while a command records for a window (as 1s or 500ms; 100ms at least)]:DURATION:_default' \
 '--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
 '-v[Enable verbose output]' \
 '--verbose[Enable verbose output]' \
@@ -394,6 +415,7 @@ esac
 _arguments "${_arguments_options[@]}" : \
 '--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
 '--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--machine-every=[Beside the readings at the start and at the end, read the machine'\''s state this often while a command records for a window (as 1s or 500ms; 100ms at least)]:DURATION:_default' \
 '--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
 '-v[Enable verbose output]' \
 '--verbose[Enable verbose output]' \
@@ -435,14 +457,17 @@ permanent\:"Until a person revokes it"))' \
 '--restore-token=[Portal session\: The file a restore token is read from and sent when it holds one, and a token the portal issues is written to (mode 0600)]:FILE:_files' \
 '--window=[ext-image-copy-capture\: Capture a window in the place of an output, the one whose app id, title or identifier this is; with no value, the window of \`dsido screen animate\`]::APP-ID|TITLE|IDENTIFIER:_default' \
 '--modifiers=[Portal route\: The DRM format modifiers to offer with the DMA-BUF formats, which is auto (the implicit and the linear one), linear, all (every one the stream'\''s node lists), or a list such as 0x100000000000009,0]:auto|linear|all|LIST:_default' \
+'--buffers=[ext-image-copy-capture\: The kind of buffer the instrument makes for the frames, shm or dmabuf. dmabuf allocates through libgbm on the render node the session names and needs the dmabuf build feature; wlr-screencopy and the portal route are not changed by it]:KIND:((shm\:"A buffer of a \`wl_shm\` pool over a file of the instrument'\''s own"
+dmabuf\:"A DMA-BUF the instrument allocates through libgbm on the render node the session names, handed over through \`zwp_linux_dmabuf_v1\`"))' \
 '--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
 '--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--machine-every=[Beside the readings at the start and at the end, read the machine'\''s state this often while a command records for a window (as 1s or 500ms; 100ms at least)]:DURATION:_default' \
 '--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
 '--allow-dialogs[Let --route auto take the portal route, which shows a permission dialog]' \
 '--cursor[ext-image-copy-capture\: Also capture the cursor'\''s own session over the source, which gives where the cursor is, its hotspot, when it enters and leaves, and the frames of its image]' \
-'--read-markers[Read each buffer'\''s pixels and look for a screen marker; only its counter, place and a confidence are stored]' \
+'--read-markers[Read each buffer'\''s pixels and look for a screen marker; its counter, place and a confidence are stored, or figures of what its rows held, and no pixel]' \
 '--memory-buffers[Portal route\: Ask for memory buffers and no DMA-BUF, which are the buffers --read-markers can read]' \
-'--no-dmabuf-map[Portal route, with --read-markers\: Map no DMA-BUF in the instrument'\''s helper, so that one is read only where the stream'\''s client library mapped it]' \
+'--no-dmabuf-map[With --read-markers\: Map no DMA-BUF, neither in the instrument'\''s helper on the portal route nor through libgbm with --buffers dmabuf. On the portal route a DMA-BUF is then read only where the stream'\''s client library mapped it, and with --buffers dmabuf none is read]' \
 '-v[Enable verbose output]' \
 '--verbose[Enable verbose output]' \
 '--json[Output JSON instead of human-readable text]' \
@@ -477,18 +502,21 @@ permanent\:"Until a person revokes it"))' \
 '--restore-token=[Portal session\: The file a restore token is read from and sent when it holds one, and a token the portal issues is written to (mode 0600)]:FILE:_files' \
 '--window=[ext-image-copy-capture\: Capture a window in the place of an output, the one whose app id, title or identifier this is; with no value, the window of \`dsido screen animate\`]::APP-ID|TITLE|IDENTIFIER:_default' \
 '--modifiers=[Portal route\: The DRM format modifiers to offer with the DMA-BUF formats, which is auto (the implicit and the linear one), linear, all (every one the stream'\''s node lists), or a list such as 0x100000000000009,0]:auto|linear|all|LIST:_default' \
+'--buffers=[ext-image-copy-capture\: The kind of buffer the instrument makes for the frames, shm or dmabuf. dmabuf allocates through libgbm on the render node the session names and needs the dmabuf build feature; wlr-screencopy and the portal route are not changed by it]:KIND:((shm\:"A buffer of a \`wl_shm\` pool over a file of the instrument'\''s own"
+dmabuf\:"A DMA-BUF the instrument allocates through libgbm on the render node the session names, handed over through \`zwp_linux_dmabuf_v1\`"))' \
 '--soak=[Record for this long (as 90s, 30m or 2h) in the place of --duration, and write the capture to --out as a stream while the run goes]:DURATION:_default' \
 '--soak-cap=[With --soak\: End the run when its file reaches this size (as 500M or 4G; 0 for no cap)]:SIZE:_default' \
 '--soak-progress=[With --soak\: Say on standard error how far the run is, this often (0 for never)]:DURATION:_default' \
 '--until-file=[End the capture when a file appears at this path, which is how it is ended together with what it runs beside\: \`dsido screen animate ...; touch <path>\`]:PATH:_files' \
 '--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
 '--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--machine-every=[Beside the readings at the start and at the end, read the machine'\''s state this often while a command records for a window (as 1s or 500ms; 100ms at least)]:DURATION:_default' \
 '--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
 '--allow-dialogs[Let --route auto take the portal route, which shows a permission dialog]' \
 '--cursor[ext-image-copy-capture\: Also capture the cursor'\''s own session over the source, which gives where the cursor is, its hotspot, when it enters and leaves, and the frames of its image]' \
-'--read-markers[Read each buffer'\''s pixels and look for a screen marker; only its counter, place and a confidence are stored]' \
+'--read-markers[Read each buffer'\''s pixels and look for a screen marker; its counter, place and a confidence are stored, or figures of what its rows held, and no pixel]' \
 '--memory-buffers[Portal route\: Ask for memory buffers and no DMA-BUF, which are the buffers --read-markers can read]' \
-'--no-dmabuf-map[Portal route, with --read-markers\: Map no DMA-BUF in the instrument'\''s helper, so that one is read only where the stream'\''s client library mapped it]' \
+'--no-dmabuf-map[With --read-markers\: Map no DMA-BUF, neither in the instrument'\''s helper on the portal route nor through libgbm with --buffers dmabuf. On the portal route a DMA-BUF is then read only where the stream'\''s client library mapped it, and with --buffers dmabuf none is read]' \
 '-v[Enable verbose output]' \
 '--verbose[Enable verbose output]' \
 '--json[Output JSON instead of human-readable text]' \
@@ -504,6 +532,7 @@ esac
 _arguments "${_arguments_options[@]}" : \
 '--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
 '--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--machine-every=[Beside the readings at the start and at the end, read the machine'\''s state this often while a command records for a window (as 1s or 500ms; 100ms at least)]:DURATION:_default' \
 '--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
 '-v[Enable verbose output]' \
 '--verbose[Enable verbose output]' \
@@ -524,6 +553,7 @@ _arguments "${_arguments_options[@]}" : \
 _arguments "${_arguments_options[@]}" : \
 '--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
 '--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--machine-every=[Beside the readings at the start and at the end, read the machine'\''s state this often while a command records for a window (as 1s or 500ms; 100ms at least)]:DURATION:_default' \
 '--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
 '-v[Enable verbose output]' \
 '--verbose[Enable verbose output]' \
@@ -547,6 +577,7 @@ portal\:"The portal'\''s Clipboard interface, which shows a permission dialog"))
 '--dialog-timeout=[Longest wait for the permission dialog to be answered, in seconds (0 = no limit)]:DIALOG_TIMEOUT:_default' \
 '--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
 '--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--machine-every=[Beside the readings at the start and at the end, read the machine'\''s state this often while a command records for a window (as 1s or 500ms; 100ms at least)]:DURATION:_default' \
 '--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
 '--read[Read the content of each selection that is seen, and record its length and SHA-256]' \
 '--allow-dialogs[Let --route auto take the portal route, which shows a permission dialog]' \
@@ -565,6 +596,7 @@ esac
 _arguments "${_arguments_options[@]}" : \
 '--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
 '--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--machine-every=[Beside the readings at the start and at the end, read the machine'\''s state this often while a command records for a window (as 1s or 500ms; 100ms at least)]:DURATION:_default' \
 '--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
 '-v[Enable verbose output]' \
 '--verbose[Enable verbose output]' \
@@ -589,6 +621,7 @@ _arguments "${_arguments_options[@]}" : \
 '--output=[Describe only the output of this name, as each interface names it; every output is still recorded]:NAME:_default' \
 '--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
 '--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--machine-every=[Beside the readings at the start and at the end, read the machine'\''s state this often while a command records for a window (as 1s or 500ms; 100ms at least)]:DURATION:_default' \
 '--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
 '--wake-services[If a desktop'\''s display configuration service is started on demand and is not running, ask D-Bus to start it, and record that the instrument did]' \
 '-v[Enable verbose output]' \
@@ -606,6 +639,7 @@ esac
 _arguments "${_arguments_options[@]}" : \
 '--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
 '--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--machine-every=[Beside the readings at the start and at the end, read the machine'\''s state this often while a command records for a window (as 1s or 500ms; 100ms at least)]:DURATION:_default' \
 '--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
 '-v[Enable verbose output]' \
 '--verbose[Enable verbose output]' \
@@ -626,6 +660,7 @@ _arguments "${_arguments_options[@]}" : \
 _arguments "${_arguments_options[@]}" : \
 '--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
 '--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--machine-every=[Beside the readings at the start and at the end, read the machine'\''s state this often while a command records for a window (as 1s or 500ms; 100ms at least)]:DURATION:_default' \
 '--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
 '-v[Enable verbose output]' \
 '--verbose[Enable verbose output]' \
@@ -643,6 +678,7 @@ _arguments "${_arguments_options[@]}" : \
 '--latency=[The buffer size to ask the graph for, in frames (default\: The graph'\''s own)]:FRAMES:_default' \
 '--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
 '--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--machine-every=[Beside the readings at the start and at the end, read the machine'\''s state this often while a command records for a window (as 1s or 500ms; 100ms at least)]:DURATION:_default' \
 '--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
 '-v[Enable verbose output]' \
 '--verbose[Enable verbose output]' \
@@ -660,6 +696,7 @@ _arguments "${_arguments_options[@]}" : \
 '--dialog-timeout=[Longest wait for the permission dialog to be answered, in seconds (0 = no limit)]:DIALOG_TIMEOUT:_default' \
 '--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
 '--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--machine-every=[Beside the readings at the start and at the end, read the machine'\''s state this often while a command records for a window (as 1s or 500ms; 100ms at least)]:DURATION:_default' \
 '--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
 '--allow-dialogs[Also run the dissectors that show a permission dialog]' \
 '--wake-portal[If the portal is not running, ask D-Bus to start it, and record that the instrument did]' \
@@ -676,6 +713,7 @@ _arguments "${_arguments_options[@]}" : \
 '--dialog-timeout=[Longest wait for the permission dialog to be answered, in seconds (0 = no limit)]:DIALOG_TIMEOUT:_default' \
 '--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
 '--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--machine-every=[Beside the readings at the start and at the end, read the machine'\''s state this often while a command records for a window (as 1s or 500ms; 100ms at least)]:DURATION:_default' \
 '--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
 '--allow-dialogs[Also run the dissectors that show a permission dialog]' \
 '--wake-portal[If the portal is not running, ask D-Bus to start it, and record that the instrument did]' \
@@ -691,6 +729,7 @@ _arguments "${_arguments_options[@]}" : \
 _arguments "${_arguments_options[@]}" : \
 '--timeout=[Limit on the command'\''s working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit)]:TIMEOUT:_default' \
 '--junit=[Write a JUnit XML test report after execution]:JUNIT:_default' \
+'--machine-every=[Beside the readings at the start and at the end, read the machine'\''s state this often while a command records for a window (as 1s or 500ms; 100ms at least)]:DURATION:_default' \
 '--out=[Also write the command'\''s capture, as JSON, to this file]:FILE:_files' \
 '-v[Enable verbose output]' \
 '--verbose[Enable verbose output]' \

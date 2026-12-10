@@ -19,13 +19,14 @@ Commands:
   help       Show command help: all commands, one group, or one command
 
 Options:
-  -v, --verbose            Enable verbose output
-      --json               Output JSON instead of human-readable text
-      --timeout <TIMEOUT>  Limit on the command's working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit) [default: 30]
-      --junit <JUNIT>      Write a JUnit XML test report after execution
-      --out <FILE>         Also write the command's capture, as JSON, to this file
-  -h, --help               Print help
-  -V, --version            Print version
+  -v, --verbose                   Enable verbose output
+      --json                      Output JSON instead of human-readable text
+      --timeout <TIMEOUT>         Limit on the command's working time in seconds, not counting a wait for a permission dialog or a --duration window (0 = no limit) [default: 30]
+      --junit <JUNIT>             Write a JUnit XML test report after execution
+      --machine-every <DURATION>  Beside the readings at the start and at the end, read the machine's state this often while a command records for a window (as 1s or 500ms; 100ms at least)
+      --out <FILE>                Also write the command's capture, as JSON, to this file
+  -h, --help                      Print help
+  -V, --version                   Print version
 
 COMMANDS:
   dsisee reads and records. No command here injects input or changes a setting.
@@ -105,6 +106,31 @@ THE SESSION DURING A RUN:
   session is then read at the start and at the end and recorded as
   instrument_session, and is not followed. Nothing is called that changes a
   session. `observe` and `check`, which read once, follow none.
+
+THE MACHINE DURING A RUN:
+  A command that records for a window, makes a long run with --soak or drives
+  the machine records the machine's state when it starts and when it ends, as
+  machine_state records in the capture: The processors, load averages and
+  memory /proc lists, each `dsido load` and idle inhibitor of this toolkit
+  that was running, the first line of /proc/stat (the time all processors
+  spent in each state, with the time stolen from a virtual machine), and the
+  processor time in user and in system mode of the compositor's process,
+  from its /proc/<pid>/stat. That process is found once when the command
+  starts, and never by a name: It is the one that holds the server end of a
+  Wayland connection of the instrument's own, which the kernel's socket
+  diagnostics and /proc/<pid>/fd show. Where no one holder is found (the
+  kernel's unix_diag is not already loaded, or no holder could be read, or
+  several hold it), it is the holder of the listening Wayland socket, which
+  /proc/net/unix and /proc/<pid>/fd show and which loads nothing; of a
+  wrapper that made the socket and a child of it that both hold it, the
+  child. Where neither is found, it is the process that made the socket
+  (SO_PEERCRED), which on a desktop whose socket a wrapper makes is the
+  wrapper. The record says how and why, and holds every process. The times are
+  counters in the kernel's clock ticks with the tick rate beside them, and
+  nothing is subtracted or converted in the capture; `dsitell timing` gives
+  what was spent between the first reading and the last. --machine-every
+  adds a reading at that interval. What could not be read is recorded as not
+  read, with the reason. `observe` and `check`, which read once, record none.
 
 TIME LIMITS:
   --timeout bounds the command's working time (default 30 seconds, 0 for none).
@@ -250,6 +276,7 @@ Info:
 
 dsisee reads and records; it never injects input or changes a setting.
 A command that records for a window, makes a long run or drives the machine also records the display session meanwhile (session-state), the one the compositor runs in, also when the command was started from a remote shell: Locked, idle and active as logind says them, and the outputs' power where it can be read.
+Such a command also records the machine's state when it starts and when it ends (machine_state), and with --machine-every between: The load, the kernel's processor times with steal, and the processor time of the compositor's process.
 [dialog] marks a command that needs a person to approve a permission dialog.
 Exit codes: 0 the command ran, 1 it failed, 2 a time limit ran out or bad command line
 
@@ -503,8 +530,8 @@ NOTES:
   time and a 64 KiB buffer in front of the file that is flushed after every
   hand-over. A run that is killed leaves the file without its closing line,
   which every reader accepts and says. The machine's state is recorded at the
-  start and at the end as machine_state: The processors, load averages and
-  memory /proc lists, and each `dsido load` that was running. The run ends
+  start and at the end as machine_state, as it is by every command that
+  records for a window (`dsisee --help` says what it holds). The run ends
   itself when the file reaches --soak-cap, with the closing line written,
   cut_short_by size_cap and exit code 1. In place of the command's summary it
   prints how the run ended and how many records of each member were written,
@@ -939,8 +966,8 @@ NOTES:
   buffer in front of the file that is flushed after every hand-over. A run
   that is killed leaves the file without its closing line, which every reader
   accepts and says. The machine's state is recorded at the start and at the
-  end as machine_state: The processors, load averages and memory /proc lists,
-  and each `dsido load` that was running. The run ends itself when the file
+  end as machine_state, as it is by every command that records for a window
+  (`dsisee --help` says what it holds). The run ends itself when the file
   reaches --soak-cap, with the closing line written, cut_short_by size_cap and
   exit code 1. In place of the command's summary it prints how the run ended
   and how many records of each member were written, since the records are in
@@ -1373,13 +1400,30 @@ ARGUMENTS:
   --read-markers                                       Read each buffer's
                                                        pixels and look for a
                                                        screen marker in them.
-                                                       Only the counter
-                                                       decoded, where the
-                                                       marker was found and a
-                                                       confidence are stored,
-                                                       never a pixel. Without
-                                                       the flag no buffer's
-                                                       contents are touched.
+                                                       The counter decoded,
+                                                       where the marker was
+                                                       found and a confidence
+                                                       are stored, never a
+                                                       pixel. Of a buffer in
+                                                       which no marker was
+                                                       decoded, figures of
+                                                       what its rows held are
+                                                       stored, from which no
+                                                       image can be rebuilt:
+                                                       How many pixels were
+                                                       zero, the one value
+                                                       every pixel had where
+                                                       they all had one, how
+                                                       many distinct values
+                                                       there were up to 256,
+                                                       the smallest and
+                                                       largest byte in each
+                                                       place of a pixel, and
+                                                       how many rows were the
+                                                       first row again.
+                                                       Without the flag no
+                                                       buffer's contents are
+                                                       touched.
   --memory-buffers                                     Portal route: Ask the
                                                        compositor for buffers
                                                        in shared memory and no
@@ -1389,15 +1433,21 @@ ARGUMENTS:
                                                        path through the
                                                        compositor than
                                                        DMA-BUF.
-  --no-dmabuf-map                                      Portal route, with
-                                                       --read-markers: Map no
-                                                       DMA-BUF in the
-                                                       instrument's helper. A
+  --no-dmabuf-map                                      With --read-markers:
+                                                       Map no DMA-BUF. On the
+                                                       portal route the
+                                                       instrument's helper
+                                                       maps none, and a
                                                        DMA-BUF is then read
                                                        only where the PipeWire
                                                        client library mapped
                                                        it, as every capture
-                                                       before the helper was.
+                                                       before the helper was;
+                                                       with --buffers dmabuf
+                                                       on
+                                                       ext-image-copy-capture,
+                                                       libgbm's mapping reads
+                                                       none.
   --modifiers <auto|linear|all|LIST>                   Portal route: The DRM
                                                        format modifiers
                                                        offered with the
@@ -1498,66 +1548,74 @@ NOTES:
   with each interval longer than three times the median listed as a gap; with
   fewer than two ready frames the report says gaps were not looked for.
   Presentation to presentation: the interval between successive presentation
-  times, on the compositor's clock (JSON only). estimated_capture_rate_hz is
-  one second divided by the median ready interval: an estimate, and the rate
-  this probe's own request loop reached, not the output's refresh rate. Damage
-  is the mean number of rectangles and of pixels per ready frame. An --output
-  name that no output has exits 1 and lists the names that exist; the first
-  output is never used in its place. An output advertised below wl_output
-  version 4 sends no name and cannot be selected by one. With no frame ready
-  the command exits 1. The Wayland protocols involve no permission dialog,
-  because they have none. With --read-markers each buffer is searched for the
-  screen marker a window of `dsido screen animate` or `dsisee input witness
-  --markers` draws, and a marker_read record is written for it in the buffer's
-  batch: The outcome (decoded, not_decodable, not_found or not_read), the
-  counter and the emitter when decoded, where the block was found in buffer
-  pixels, a confidence from 0 to 1 (the smallest distance of any cell's luma
-  from the middle of the range), whether the rows were read from the bottom
-  up, what memory the pixels were read from, the bytes copied, and when the
-  reading began and ended. No pixel is stored, and this package maps nothing
-  itself: A frame of the two Wayland protocols is in a wl_shm pool the
-  instrument made over a file of its own and is read back through that file,
-  the rows the last marker was in first and the whole buffer only when it is
-  not there; a buffer of a screen cast is read where the PipeWire client
-  library mapped it, which the stream is then connected asking for
-  (MAP_BUFFERS): A memory buffer always, and a DMA-BUF when its producer set
-  MAPPABLE among its data flags. A DMA-BUF the library did not map is read
-  through the instrument's helper when the stream's format is fixed on the
-  linear modifier (0x0): The helper, which is the one crate here with unsafe
-  code and is in a build with the pipewire feature only, maps the buffer
-  read-only, copies the rows asked for between a DMA_BUF_IOCTL_SYNC that
-  starts a read and one that ends it, and unmaps. The reading's read_path is
-  then "helper mmap, read-only, synced", its bytes_copied the rows copied, and
-  a refusal of the helper (mmap refused, a sync refused, a size that does not
-  fit the buffer) is recorded as not read with the helper's reason.
-  --no-dmabuf-map turns the helper off, and such a buffer is then recorded as
-  not read with the reason "DMA-BUF not mappable", which goes on to name the
-  data flags the buffer came with. A DMA-BUF of a format that names no
-  modifier but the implicit one is recorded so with or without the helper: Its
-  layout is the driver's own. A DMA-BUF whose format is fixed on a modifier
-  other than the linear one is never read as pixels, mapped or not, and is
-  recorded as not read with the reason "modifier <number> is not linear".
-  Where the library mapped a DMA-BUF the instrument issues no
-  DMA_BUF_IOCTL_SYNC. A pixel format other than the four-byte ones (Xrgb8888,
-  Argb8888, Xbgr8888, Abgr8888; BGRx, BGRA, RGBx, RGBA) is recorded as not
-  read. A marker is found at a fifth of its drawn size and up, upright or
-  upside down, and not rotated. The reading happens after the buffer's arrival
-  is stamped, so it moves no arrival time; on the Wayland routes the next
-  frame is requested only after it, and on the portal route the buffer goes
-  back to the compositor only after it, which is the cost the record's two
-  stamps give. The capture header says whether pixel reading was on and what
-  it cost in all (instrument.pixel_reading), a pixel_reading record says so
-  before the first buffer, and the command prints how many buffers were
-  decoded and not. --memory-buffers, for the portal route, offers the
-  compositor the four pixel formats with no modifier and takes MemPtr and
-  MemFd buffers and no DMA-BUF, so that the stream's buffers are ones that can
-  be read; on another route it is refused. --modifiers, for the portal route,
-  says which DRM format modifiers go with the DMA-BUF formats the stream
-  offers; the default is the offer made before the option, so that earlier
-  captures stay comparable. With all, the stream is connected only after its
-  node has answered with the formats it lists, and each pixel format is
-  offered with exactly the modifiers the node lists for it; a node that lists
-  none is offered memory formats alone, and the record says so. The
+  times, on the compositor's clock (JSON only). On ext-image-copy, whose
+  protocol names the monotonic clock, a time later than the arrival of the
+  record that carried it cannot be on that clock: It is left out, no interval
+  reaches across it, and how many were left out is printed.
+  estimated_capture_rate_hz is one second divided by the median ready
+  interval: an estimate, and the rate this probe's own request loop reached,
+  not the output's refresh rate. Damage is the mean number of rectangles and
+  of pixels per ready frame. An --output name that no output has exits 1 and
+  lists the names that exist; the first output is never used in its place. An
+  output advertised below wl_output version 4 sends no name and cannot be
+  selected by one. With no frame ready the command exits 1. The Wayland
+  protocols involve no permission dialog, because they have none. With
+  --read-markers each buffer is searched for the screen marker a window of
+  `dsido screen animate` or `dsisee input witness --markers` draws, and a
+  marker_read record is written for it in the buffer's batch: The outcome
+  (decoded, not_decodable, not_found or not_read), the counter and the emitter
+  when decoded, where the block was found in buffer pixels, a confidence from
+  0 to 1 (the smallest distance of any cell's luma from the middle of the
+  range), whether the rows were read from the bottom up, what memory the
+  pixels were read from, the bytes copied, and when the reading began and
+  ended. No pixel is stored, and this package maps nothing itself: A frame of
+  the two Wayland protocols is in a wl_shm pool the instrument made over a
+  file of its own and is read back through that file, the rows the last marker
+  was in first and the whole buffer only when it is not there; with --buffers
+  dmabuf a frame of ext-image-copy-capture is in a DMA-BUF the instrument
+  allocated through libgbm and is read through libgbm's own read-only mapping
+  (gbm_bo_map), which gives linear rows whatever the buffer's modifier, with
+  read_path "libgbm map (gbm_bo_map), read-only" and map_stride the stride the
+  mapping gave, and a mapping libgbm refused is recorded as not read with its
+  reason; a buffer of a screen cast is read where the PipeWire client library
+  mapped it, which the stream is then connected asking for (MAP_BUFFERS): A
+  memory buffer always, and a DMA-BUF when its producer set MAPPABLE among its
+  data flags. A DMA-BUF the library did not map is read through the
+  instrument's helper when the stream's format is fixed on the linear modifier
+  (0x0): The helper, which is the one crate here with unsafe code and is in a
+  build with the pipewire feature only, maps the buffer read-only, copies the
+  rows asked for between a DMA_BUF_IOCTL_SYNC that starts a read and one that
+  ends it, and unmaps. The reading's read_path is then "helper mmap,
+  read-only, synced", its bytes_copied the rows copied, and a refusal of the
+  helper (mmap refused, a sync refused, a size that does not fit the buffer)
+  is recorded as not read with the helper's reason. --no-dmabuf-map turns the
+  helper off, and such a buffer is then recorded as not read with the reason
+  "DMA-BUF not mappable", which goes on to name the data flags the buffer came
+  with. A DMA-BUF of a format that names no modifier but the implicit one is
+  recorded so with or without the helper: Its layout is the driver's own. A
+  DMA-BUF whose format is fixed on a modifier other than the linear one is
+  never read as pixels, mapped or not, and is recorded as not read with the
+  reason "modifier <number> is not linear". Where the library mapped a DMA-BUF
+  the instrument issues no DMA_BUF_IOCTL_SYNC. A pixel format other than the
+  four-byte ones (Xrgb8888, Argb8888, Xbgr8888, Abgr8888; BGRx, BGRA, RGBx,
+  RGBA) is recorded as not read. A marker is found at a fifth of its drawn
+  size and up, upright or upside down, and not rotated. The reading happens
+  after the buffer's arrival is stamped, so it moves no arrival time; on the
+  Wayland routes the next frame is requested only after it, and on the portal
+  route the buffer goes back to the compositor only after it, which is the
+  cost the record's two stamps give. The capture header says whether pixel
+  reading was on and what it cost in all (instrument.pixel_reading), a
+  pixel_reading record says so before the first buffer, and the command prints
+  how many buffers were decoded and not. --memory-buffers, for the portal
+  route, offers the compositor the four pixel formats with no modifier and
+  takes MemPtr and MemFd buffers and no DMA-BUF, so that the stream's buffers
+  are ones that can be read; on another route it is refused. --modifiers, for
+  the portal route, says which DRM format modifiers go with the DMA-BUF
+  formats the stream offers; the default is the offer made before the option,
+  so that earlier captures stay comparable. With all, the stream is connected
+  only after its node has answered with the formats it lists, and each pixel
+  format is offered with exactly the modifiers the node lists for it; a node
+  that lists none is offered memory formats alone, and the record says so. The
   stream_connect record holds what was asked and each modifier offered, a
   node_param record the modifiers the node lists, and a param_changed record
   of a Format whether its modifier is fixed on one value and which, so the
@@ -1750,13 +1808,30 @@ ARGUMENTS:
   --read-markers                                       Read each buffer's
                                                        pixels and look for a
                                                        screen marker in them.
-                                                       Only the counter
-                                                       decoded, where the
-                                                       marker was found and a
-                                                       confidence are stored,
-                                                       never a pixel. Without
-                                                       the flag no buffer's
-                                                       contents are touched.
+                                                       The counter decoded,
+                                                       where the marker was
+                                                       found and a confidence
+                                                       are stored, never a
+                                                       pixel. Of a buffer in
+                                                       which no marker was
+                                                       decoded, figures of
+                                                       what its rows held are
+                                                       stored, from which no
+                                                       image can be rebuilt:
+                                                       How many pixels were
+                                                       zero, the one value
+                                                       every pixel had where
+                                                       they all had one, how
+                                                       many distinct values
+                                                       there were up to 256,
+                                                       the smallest and
+                                                       largest byte in each
+                                                       place of a pixel, and
+                                                       how many rows were the
+                                                       first row again.
+                                                       Without the flag no
+                                                       buffer's contents are
+                                                       touched.
   --memory-buffers                                     Portal route: Ask the
                                                        compositor for buffers
                                                        in shared memory and no
@@ -1766,15 +1841,21 @@ ARGUMENTS:
                                                        path through the
                                                        compositor than
                                                        DMA-BUF.
-  --no-dmabuf-map                                      Portal route, with
-                                                       --read-markers: Map no
-                                                       DMA-BUF in the
-                                                       instrument's helper. A
+  --no-dmabuf-map                                      With --read-markers:
+                                                       Map no DMA-BUF. On the
+                                                       portal route the
+                                                       instrument's helper
+                                                       maps none, and a
                                                        DMA-BUF is then read
                                                        only where the PipeWire
                                                        client library mapped
                                                        it, as every capture
-                                                       before the helper was.
+                                                       before the helper was;
+                                                       with --buffers dmabuf
+                                                       on
+                                                       ext-image-copy-capture,
+                                                       libgbm's mapping reads
+                                                       none.
   --modifiers <auto|linear|all|LIST>                   Portal route: The DRM
                                                        format modifiers
                                                        offered with the
@@ -1970,46 +2051,51 @@ NOTES:
   maps nothing itself: A frame of the two Wayland protocols is in a wl_shm
   pool the instrument made over a file of its own and is read back through
   that file, the rows the last marker was in first and the whole buffer only
-  when it is not there; a buffer of a screen cast is read where the PipeWire
-  client library mapped it, which the stream is then connected asking for
-  (MAP_BUFFERS): A memory buffer always, and a DMA-BUF when its producer set
-  MAPPABLE among its data flags. A DMA-BUF the library did not map is read
-  through the instrument's helper when the stream's format is fixed on the
-  linear modifier (0x0): The helper, which is the one crate here with unsafe
-  code and is in a build with the pipewire feature only, maps the buffer
-  read-only, copies the rows asked for between a DMA_BUF_IOCTL_SYNC that
-  starts a read and one that ends it, and unmaps. The reading's read_path is
-  then "helper mmap, read-only, synced", its bytes_copied the rows copied, and
-  a refusal of the helper (mmap refused, a sync refused, a size that does not
-  fit the buffer) is recorded as not read with the helper's reason.
-  --no-dmabuf-map turns the helper off, and such a buffer is then recorded as
-  not read with the reason "DMA-BUF not mappable", which goes on to name the
-  data flags the buffer came with. A DMA-BUF of a format that names no
-  modifier but the implicit one is recorded so with or without the helper: Its
-  layout is the driver's own. A DMA-BUF whose format is fixed on a modifier
-  other than the linear one is never read as pixels, mapped or not, and is
-  recorded as not read with the reason "modifier <number> is not linear".
-  Where the library mapped a DMA-BUF the instrument issues no
-  DMA_BUF_IOCTL_SYNC. A pixel format other than the four-byte ones (Xrgb8888,
-  Argb8888, Xbgr8888, Abgr8888; BGRx, BGRA, RGBx, RGBA) is recorded as not
-  read. A marker is found at a fifth of its drawn size and up, upright or
-  upside down, and not rotated. The reading happens after the buffer's arrival
-  is stamped, so it moves no arrival time; on the Wayland routes the next
-  frame is requested only after it, and on the portal route the buffer goes
-  back to the compositor only after it, which is the cost the record's two
-  stamps give. The capture header says whether pixel reading was on and what
-  it cost in all (instrument.pixel_reading), a pixel_reading record says so
-  before the first buffer, and the command prints how many buffers were
-  decoded and not. --memory-buffers, for the portal route, offers the
-  compositor the four pixel formats with no modifier and takes MemPtr and
-  MemFd buffers and no DMA-BUF, so that the stream's buffers are ones that can
-  be read; on another route it is refused. --modifiers, for the portal route,
-  says which DRM format modifiers go with the DMA-BUF formats the stream
-  offers; the default is the offer made before the option, so that earlier
-  captures stay comparable. With all, the stream is connected only after its
-  node has answered with the formats it lists, and each pixel format is
-  offered with exactly the modifiers the node lists for it; a node that lists
-  none is offered memory formats alone, and the record says so. The
+  when it is not there; with --buffers dmabuf a frame of
+  ext-image-copy-capture is in a DMA-BUF the instrument allocated through
+  libgbm and is read through libgbm's own read-only mapping (gbm_bo_map),
+  which gives linear rows whatever the buffer's modifier, with read_path
+  "libgbm map (gbm_bo_map), read-only" and map_stride the stride the mapping
+  gave, and a mapping libgbm refused is recorded as not read with its reason;
+  a buffer of a screen cast is read where the PipeWire client library mapped
+  it, which the stream is then connected asking for (MAP_BUFFERS): A memory
+  buffer always, and a DMA-BUF when its producer set MAPPABLE among its data
+  flags. A DMA-BUF the library did not map is read through the instrument's
+  helper when the stream's format is fixed on the linear modifier (0x0): The
+  helper, which is the one crate here with unsafe code and is in a build with
+  the pipewire feature only, maps the buffer read-only, copies the rows asked
+  for between a DMA_BUF_IOCTL_SYNC that starts a read and one that ends it,
+  and unmaps. The reading's read_path is then "helper mmap, read-only,
+  synced", its bytes_copied the rows copied, and a refusal of the helper (mmap
+  refused, a sync refused, a size that does not fit the buffer) is recorded as
+  not read with the helper's reason. --no-dmabuf-map turns the helper off, and
+  such a buffer is then recorded as not read with the reason "DMA-BUF not
+  mappable", which goes on to name the data flags the buffer came with. A
+  DMA-BUF of a format that names no modifier but the implicit one is recorded
+  so with or without the helper: Its layout is the driver's own. A DMA-BUF
+  whose format is fixed on a modifier other than the linear one is never read
+  as pixels, mapped or not, and is recorded as not read with the reason
+  "modifier <number> is not linear". Where the library mapped a DMA-BUF the
+  instrument issues no DMA_BUF_IOCTL_SYNC. A pixel format other than the
+  four-byte ones (Xrgb8888, Argb8888, Xbgr8888, Abgr8888; BGRx, BGRA, RGBx,
+  RGBA) is recorded as not read. A marker is found at a fifth of its drawn
+  size and up, upright or upside down, and not rotated. The reading happens
+  after the buffer's arrival is stamped, so it moves no arrival time; on the
+  Wayland routes the next frame is requested only after it, and on the portal
+  route the buffer goes back to the compositor only after it, which is the
+  cost the record's two stamps give. The capture header says whether pixel
+  reading was on and what it cost in all (instrument.pixel_reading), a
+  pixel_reading record says so before the first buffer, and the command prints
+  how many buffers were decoded and not. --memory-buffers, for the portal
+  route, offers the compositor the four pixel formats with no modifier and
+  takes MemPtr and MemFd buffers and no DMA-BUF, so that the stream's buffers
+  are ones that can be read; on another route it is refused. --modifiers, for
+  the portal route, says which DRM format modifiers go with the DMA-BUF
+  formats the stream offers; the default is the offer made before the option,
+  so that earlier captures stay comparable. With all, the stream is connected
+  only after its node has answered with the formats it lists, and each pixel
+  format is offered with exactly the modifiers the node lists for it; a node
+  that lists none is offered memory formats alone, and the record says so. The
   stream_connect record holds what was asked and each modifier offered, a
   node_param record the modifiers the node lists, and a param_changed record
   of a Format whether its modifier is fixed on one value and which, so the
@@ -2053,8 +2139,8 @@ NOTES:
   one frame and a 64 KiB buffer in front of the file that is flushed after
   every hand-over. A run that is killed leaves the file without its closing
   line, which every reader accepts and says. The machine's state is recorded
-  at the start and at the end as machine_state: The processors, load averages
-  and memory /proc lists, and each `dsido load` that was running. The run ends
+  at the start and at the end as machine_state, as it is by every command that
+  records for a window (`dsisee --help` says what it holds). The run ends
   itself when the file reaches --soak-cap, with the closing line written,
   cut_short_by size_cap and exit code 1. In place of the command's summary it
   prints how the run ended and how many records of each member were written,

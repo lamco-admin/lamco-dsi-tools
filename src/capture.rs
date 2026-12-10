@@ -406,8 +406,15 @@ impl CaptureSink {
 /// Why a file could not be read as a capture.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum ReadFault {
+    /// There is no file of that name.
+    Absent { source: String },
     /// The file could not be opened or read.
     Unreadable { source: String, reason: String },
+    /// It was read and holds nothing, or nothing but white space.
+    Empty { source: String },
+    /// It was read and its JSON ends before the document does, which is what
+    /// the first part of a capture is.
+    CutOff { source: String, reason: String },
     /// It was read and is not a capture.
     NotACapture { source: String, reason: String },
     /// It is a capture in a format version this build does not know.
@@ -420,12 +427,29 @@ pub(crate) enum ReadFault {
 }
 
 impl ReadFault {
-    /// The kind, as the JSON error document names it.
+    /// The kind, as the JSON error document names it. A file that is not
+    /// there was not read, and one that is empty or cut off was read and is
+    /// no capture, so the three have the kinds those had before they were
+    /// told apart.
     pub(crate) fn kind(&self) -> &'static str {
         match self {
-            Self::Unreadable { .. } => "unreadable",
-            Self::NotACapture { .. } => "not_a_capture",
+            Self::Absent { .. } | Self::Unreadable { .. } => "unreadable",
+            Self::Empty { .. } | Self::CutOff { .. } | Self::NotACapture { .. } => "not_a_capture",
             Self::UnknownSchema { .. } => "unknown_schema_version",
+        }
+    }
+
+    /// A failure to open or read `source`. Only the system's own word that
+    /// the file is not there makes it absent.
+    pub(crate) fn of_io(source: &str, error: &std::io::Error) -> Self {
+        if error.kind() == std::io::ErrorKind::NotFound {
+            return Self::Absent {
+                source: source.to_owned(),
+            };
+        }
+        Self::Unreadable {
+            source: source.to_owned(),
+            reason: error.to_string(),
         }
     }
 }
@@ -433,7 +457,13 @@ impl ReadFault {
 impl fmt::Display for ReadFault {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            Self::Absent { source } => write!(f, "{source}: there is no such file"),
             Self::Unreadable { source, reason } => write!(f, "{source}: cannot be read: {reason}"),
+            Self::Empty { source } => write!(f, "{source}: it is empty, so it holds no capture"),
+            Self::CutOff { source, reason } => write!(
+                f,
+                "{source}: not a whole capture: Its JSON ends before the document does ({reason})"
+            ),
             Self::NotACapture { source, reason } => {
                 write!(f, "{source}: not a capture: {reason}")
             }
@@ -485,10 +515,7 @@ pub(crate) fn read_text(path: &Path) -> Result<(String, String), ReadFault> {
     } else {
         std::fs::read_to_string(path)
     }
-    .map_err(|e| ReadFault::Unreadable {
-        source: source.clone(),
-        reason: e.to_string(),
-    })?;
+    .map_err(|e| ReadFault::of_io(&source, &e))?;
     Ok((source, text))
 }
 
@@ -496,6 +523,11 @@ pub(crate) fn read_text(path: &Path) -> Result<(String, String), ReadFault> {
 /// the message. A text that begins as a stream does is read as one, every
 /// record of it into memory.
 pub(crate) fn parse(text: &str, source: &str) -> Result<Capture, ReadFault> {
+    if text.trim().is_empty() {
+        return Err(ReadFault::Empty {
+            source: source.to_owned(),
+        });
+    }
     if crate::capture_stream::is_stream(text) {
         return crate::capture_stream::assemble(text, source);
     }
@@ -503,8 +535,17 @@ pub(crate) fn parse(text: &str, source: &str) -> Result<Capture, ReadFault> {
         source: source.to_owned(),
         reason,
     };
-    let value: serde_json::Value =
-        serde_json::from_str(text).map_err(|e| not_a_capture(format!("it is not JSON ({e})")))?;
+    let value: serde_json::Value = serde_json::from_str(text).map_err(|e| {
+        // A text that is JSON as far as it goes is told apart from one that
+        // is no JSON: The first is what a capture is while it is written.
+        if e.is_eof() {
+            return ReadFault::CutOff {
+                source: source.to_owned(),
+                reason: e.to_string(),
+            };
+        }
+        not_a_capture(format!("it is not JSON ({e})"))
+    })?;
     let Some(fields) = value.as_object() else {
         return Err(not_a_capture(
             "the document is not a JSON object".to_owned(),
@@ -638,6 +679,53 @@ mod tests {
         assert_eq!(read.tool, "watcher");
         assert_eq!(read.clock, capture.clock);
         assert_eq!(read.window.elapsed_ns(), capture.window.elapsed_ns());
+    }
+
+    /// What a reader finds of a capture whose command has not ended: No file,
+    /// an empty one, or the first part of the document. Each is said as what
+    /// it is, under the kind it had before the three were told apart.
+    #[test]
+    fn a_file_that_is_absent_empty_or_cut_off_is_said_to_be_that() {
+        let absent = read(Path::new("/nonexistent/captures/witness.json")).unwrap_err();
+        assert_eq!(
+            absent,
+            ReadFault::Absent {
+                source: "/nonexistent/captures/witness.json".to_owned()
+            }
+        );
+        assert_eq!(absent.kind(), "unreadable");
+        assert!(absent.to_string().ends_with("there is no such file"));
+
+        // A path that is there and cannot be read as a file is not absent.
+        let directory = read(Path::new(env!("CARGO_MANIFEST_DIR"))).unwrap_err();
+        assert!(
+            matches!(directory, ReadFault::Unreadable { .. }),
+            "{directory:?}"
+        );
+
+        for nothing in ["", "\n", "  \n\n"] {
+            let empty = parse(nothing, "w.json").unwrap_err();
+            assert_eq!(
+                empty,
+                ReadFault::Empty {
+                    source: "w.json".to_owned()
+                }
+            );
+            assert_eq!(empty.kind(), "not_a_capture");
+        }
+
+        let whole = serde_json::to_string_pretty(&empty_capture()).unwrap();
+        assert!(parse(&whole, "w.json").is_ok());
+        for upto in [1, whole.len() / 2, whole.len() - 2] {
+            let cut = parse(&whole[..upto], "w.json").unwrap_err();
+            assert!(matches!(cut, ReadFault::CutOff { .. }), "{upto}: {cut:?}");
+            assert_eq!(cut.kind(), "not_a_capture");
+            assert!(cut.to_string().starts_with("w.json: not a whole capture"));
+        }
+
+        // A text that is no JSON at all is not the first part of a capture.
+        let other = parse("sh: command not found", "w.json").unwrap_err();
+        assert!(matches!(other, ReadFault::NotACapture { .. }));
     }
 
     #[test]

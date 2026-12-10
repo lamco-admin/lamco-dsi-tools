@@ -1125,6 +1125,7 @@ pub(crate) fn compare(
             durations: Vec::new(),
             rates: Vec::new(),
             refused: Vec::new(),
+            machine: Vec::new(),
         })
     };
     let (timing_a, timing_b) = (timing_of(baseline), timing_of(candidate));
@@ -1583,6 +1584,30 @@ mod tests {
             .unwrap_or_else(|| panic!("no timing row {name}"))
     }
 
+    const SHM_WINDOW: &str =
+        include_str!("../../tests/fixtures/captures/cosmic-window-capture.json");
+    const DMABUF: &str = include_str!("../../tests/fixtures/captures/cosmic-capture-dmabuf.json");
+
+    /// Frames copied into shared memory and frames copied into DMA-BUFs are
+    /// two figures, each on its own row, and no difference is taken between
+    /// them: A compositor may treat the two kinds of client differently.
+    #[test]
+    fn a_figure_of_dmabufs_is_never_set_beside_one_of_shared_memory() {
+        let comparison = compared(SHM_WINDOW, DMABUF);
+        let shm = timing(&comparison, "ext_image_copy.request_to_ready");
+        assert!(shm.baseline.is_some() && shm.candidate.is_none());
+        assert_eq!(shm.median_difference_ns, None);
+        let dmabuf = timing(&comparison, "ext_image_copy.dmabuf.request_to_ready");
+        assert!(dmabuf.baseline.is_none() && dmabuf.candidate.is_some());
+        assert_eq!(dmabuf.median_difference_ns, None);
+        // Two captures of DMA-BUFs are compared as ever.
+        let same = compared(DMABUF, DMABUF);
+        assert_eq!(
+            timing(&same, "ext_image_copy.dmabuf.request_to_ready").median_difference_ns,
+            Some(0)
+        );
+    }
+
     #[test]
     fn a_capture_compared_with_itself_differs_in_nothing() {
         let same = compared(SWAY, SWAY);
@@ -1978,6 +2003,7 @@ mod tests {
             about: "test",
             one_clock: None,
             rests_on: None,
+            left_out: None,
         };
         let checked = |clock_id| DurationLine {
             one_clock: Some(crate::timing::OneClock { clock_id }),

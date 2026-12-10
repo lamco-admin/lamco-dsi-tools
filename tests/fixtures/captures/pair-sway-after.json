@@ -4318,7 +4318,7 @@
       "stamps": [
         {
           "clock": "compositor_monotonic",
-          "value_ns": 214416000000,
+          "value_ns": 211416000000,
           "role": "presentation"
         }
       ],
@@ -4343,7 +4343,7 @@
           [
             "tv_sec_lo",
             {
-              "u32": 214
+              "u32": 211
             }
           ],
           [
@@ -4503,7 +4503,7 @@
       "stamps": [
         {
           "clock": "compositor_monotonic",
-          "value_ns": 214432666667,
+          "value_ns": 211432666667,
           "role": "presentation"
         }
       ],
@@ -4528,7 +4528,7 @@
           [
             "tv_sec_lo",
             {
-              "u32": 214
+              "u32": 211
             }
           ],
           [
@@ -4688,7 +4688,7 @@
       "stamps": [
         {
           "clock": "compositor_monotonic",
-          "value_ns": 214449333334,
+          "value_ns": 211449333334,
           "role": "presentation"
         }
       ],
@@ -4713,7 +4713,7 @@
           [
             "tv_sec_lo",
             {
-              "u32": 214
+              "u32": 211
             }
           ],
           [
@@ -4873,7 +4873,7 @@
       "stamps": [
         {
           "clock": "compositor_monotonic",
-          "value_ns": 214466000001,
+          "value_ns": 211466000001,
           "role": "presentation"
         }
       ],
@@ -4898,7 +4898,7 @@
           [
             "tv_sec_lo",
             {
-              "u32": 214
+              "u32": 211
             }
           ],
           [
@@ -5058,7 +5058,7 @@
       "stamps": [
         {
           "clock": "compositor_monotonic",
-          "value_ns": 214482666668,
+          "value_ns": 211482666668,
           "role": "presentation"
         }
       ],
@@ -5083,7 +5083,7 @@
           [
             "tv_sec_lo",
             {
-              "u32": 214
+              "u32": 211
             }
           ],
           [
@@ -5243,7 +5243,7 @@
       "stamps": [
         {
           "clock": "compositor_monotonic",
-          "value_ns": 214499333335,
+          "value_ns": 211499333335,
           "role": "presentation"
         }
       ],
@@ -5268,7 +5268,7 @@
           [
             "tv_sec_lo",
             {
-              "u32": 214
+              "u32": 211
             }
           ],
           [
@@ -5428,7 +5428,7 @@
       "stamps": [
         {
           "clock": "compositor_monotonic",
-          "value_ns": 214516000002,
+          "value_ns": 211516000002,
           "role": "presentation"
         }
       ],
@@ -5453,7 +5453,7 @@
           [
             "tv_sec_lo",
             {
-              "u32": 214
+              "u32": 211
             }
           ],
           [
@@ -5613,7 +5613,7 @@
       "stamps": [
         {
           "clock": "compositor_monotonic",
-          "value_ns": 214532666669,
+          "value_ns": 211532666669,
           "role": "presentation"
         }
       ],
@@ -5638,7 +5638,7 @@
           [
             "tv_sec_lo",
             {
-              "u32": 214
+              "u32": 211
             }
           ],
           [

@@ -34,6 +34,24 @@ Most commands add a `summary` member beside the records, holding what the comman
 | `session remote-desktop` | What the session bus shows of the draft interface: `names` (each name looked up, with `record`, `bus_name`, `named_by`, `has_owner` and `activatable`), `exported` (each interface under `org.freedesktop.RemoteDesktop1` an object exports, with `record`, `bus_name`, `path`, `interface`, and its `methods`, `properties` and `signals` as text), `root_interface_exported`, `root_properties` (each `name` and `value` as read) and `root_properties_not_read`, `session_desktop`, `session_entries` (each `.desktop` file with `record`, `path`, `value` and `read`), `differs_from_draft` (each `interface` and `what`), `draft_interfaces_not_seen`, and `draft` (the `url`, `commit`, `file`, `read_on` and `status` of the draft the differences were taken against). `remote-desktop-interface.md` says what this rests on. |
 | `session logind`, `eis observe`, `input capture`, `observe` | None. The document is the capture. |
 
+The frame timing's `buffer` (`width`, `height`, `format`) has `kind`, the kind of buffer the instrument
+made for the frames (`shm` or `dmabuf`), only where the capture's record of the buffer says it; the member
+is absent for a capture that does not. A `dmabuf` buffer also has `modifier`, the DRM format modifier
+libgbm chose, as a number.
+
+The figures `dsitell timing` gives of ext-image-copy-capture are named with `dmabuf` before their last part
+for a capture whose frames were copied into DMA-BUFs: `ext_image_copy.dmabuf.request_to_ready`,
+`ext_image_copy.cursor.dmabuf.ready_interval`, `glass.animation.ext_image_copy.dmabuf.presented_to_captured`,
+`ext_image_copy.dmabuf.marker_read` and the rest. A figure is paired across captures by its name in
+`dsitell compare` and `dsitell matrix`, so a figure of DMA-BUFs and one of shared memory are two rows, and
+no difference is taken between them.
+
+On ext-image-copy, the frame timing of `capture probe` has `presentation_times_left_out` when a frame's
+presentation time was later than the arrival of the `presentation_time` record that carried it, which a
+time on the monotonic clock the protocol names cannot be: How many such times `presentation_interval` left
+out, with no interval taken across one. The member is absent when none was, and the text form prints the
+count with the rule.
+
 Where frames of more than one output were captured, the frame timing of `capture probe` has `outputs`: For
 each output its `output_name`, `output_global`, `frames_requested`, `frames_ready` and `frames_failed`.
 With `--window`, the frame timing has `window` (`title`, `app_id`, `identifier`, `asked_for` and
@@ -89,7 +107,8 @@ describes, and print no capture. The document on standard output is what the run
     "size_cap_bytes": 4294967296,
     "asked_ms": 1800000,
     "ran_ns": 1800412000000,
-    "by_member": [ ["capture_output", 108210], ["machine_state", 2], ["ready", 108209] ]
+    "by_member": [ ["capture_output", 108210], ["machine_state", 2], ["ready", 108209] ],
+    "machine": { "...": "what was spent between the two readings, as under dsitell timing below" }
   }
 }
 ```
@@ -97,6 +116,10 @@ describes, and print no capture. The document on standard output is what the run
 `ended` is the word of the stream's closing line: `ran_its_length`, `size_cap`, `cut_short`, `fell_short`
 or `until_file`.
 `write_error` is present, with the system's message, when the file could not be written to its end.
+`machine` is what the machine and the process at the Wayland socket spent from the reading at the start
+of the run to the one at its end, with the members `dsitell timing` gives it; its `from.record` and
+`to.record` are the first and the last record of the file. It is absent when the file could not be
+written to its end.
 
 ## dsitell
 
@@ -309,10 +332,10 @@ permission dialog, which belongs in no latency figure.
 | `eis.handshake_to_seat`, `eis.handshake_to_first_device`, `eis.handshake_to_first_resume` | From the end of the libei handshake to the compositor announcing the first seat, announcing the first device, and resuming the first device, which is when input can first be sent. One that never came has no line. | `instrument_arrival` |
 | `ext_image_copy.request_to_ready` | From a capture request to that frame's ready event. | `instrument_arrival` |
 | `ext_image_copy.ready_interval` | Between successive ready events. | `instrument_arrival` |
-| `ext_image_copy.presentation_interval` | Between successive presentation times. | `compositor_monotonic` |
+| `ext_image_copy.presentation_interval` | Between successive presentation times. A time later than the arrival of the record that carried it is left out, and no interval reaches across it (see `left_out`, below). | `compositor_monotonic` |
 | `wlr_screencopy.request_to_ready` | From a `capture_output` request to that frame's ready event. | `instrument_arrival` |
 | `wlr_screencopy.ready_interval` | Between successive ready events. | `instrument_arrival` |
-| `wlr_screencopy.presentation_interval` | Between the times successive ready events carry. | `compositor_monotonic` |
+| `wlr_screencopy.presentation_interval` | Between the times successive ready events carry. The protocol says this time "may have an arbitrary offset at start" and names no clock, so none is left out. | `compositor_monotonic` |
 | `portal_screencast.open.<step>` | One step of opening the screen cast session through the portal. `portal_screencast.open.start` waits for a person. `portal_screencast.open.activate_portal` is there only when the portal was not running and the dissector had D-Bus start it. | `instrument_arrival` |
 | `portal_screencast.open.working_total` | The steps that did not wait for a person, added up. | `instrument_arrival` |
 | `portal_screencast.start_to_first_buffer` | From the portal answering `Start` to the first buffer of the screen cast arriving. | `instrument_arrival` |
@@ -362,6 +385,44 @@ arrived at, which is not the output's refresh rate, since a compositor sends non
 often a buffer brought a new cursor position while the pointer moved, which follows the pointer's own
 motion and is no rate of the display) and `pipewire.estimated_cycles_per_second`.
 
+`machine` is present when a capture's `machine_state` records hold processor times, with one entry for
+each such capture and never one pooled over several:
+
+```json
+"machine": [
+  { "source": "capture.json",
+    "from": { "record": 0, "when": "start", "arrival_ns": 5100000060000 },
+    "to": { "record": 4521, "when": "end", "arrival_ns": 5120004060000 },
+    "readings": 2,
+    "elapsed_ns": 20004000000,
+    "clock_ticks_per_second": 100,
+    "compositor_found_by": "connection_peer",
+    "compositor_process": { "pid": 1423, "comm": "cosmic-comp", "user_ticks": 1290, "system_ticks": 310,
+                            "seconds": 16.0, "of_one_processor": 0.7998 },
+    "machine": { "steal_ticks": 12, "total_ticks": 16003, "steal_share": 0.00075,
+                 "user_ticks": 1900, "system_ticks": 100, "idle_ticks": 13991, "iowait_ticks": 0 } }
+]
+```
+
+Each figure is the last reading of the capture less the first, by arrival, and `from` and `to` are the
+two records it rests on. `readings` counts every reading the capture holds, those at an interval
+included. `compositor_process` is the process the capture's last reading names, by its number and the name
+its stat file gave. `compositor_found_by` says how the capture found it: `connection_peer`, the holder of
+the server end of the instrument's own Wayland connection; `listening_holder`, the holder of the listening
+Wayland socket, with `why_not_connection_peer` saying why no holder of the server end was taken; or
+`socket_creator`, the process that made the socket, which `SO_PEERCRED` names, with
+`why_not_connection_peer` and `why_not_listening_holder` saying why no holder of either was taken. Where
+it is the socket's creator and a wrapper made the socket, it is the wrapper. `socket_creator` is present
+only where the process was found as a holder and the socket was made by another process, which it names.
+All of these are absent for a capture of a build from before the search, whose process is the socket's
+creator, and `why_not_listening_holder` for one from before the listening socket's lookup. `seconds` is the two
+tick counts together over `clock_ticks_per_second`, and `of_one_processor` those seconds over
+`elapsed_ns`; both are absent when the two readings do not hold one tick rate. `machine` is all
+processors together, and `total_ticks` the ticks of the eight states that are all of a processor's time.
+A figure that cannot be given is absent, and `compositor_process_not_given` or `machine_not_given` says
+why: One reading only, a value that was not read, two readings of two processes, or a counter that is
+lower at the end. Nothing here is a verdict, and no finding rests on it.
+
 `refused` lists each duration that was asked for and not computed because its two stamps are on different
 clocks: `ext_image_copy.presentation_to_ready`, `wlr_screencopy.presentation_to_ready`,
 `portal_screencast.pts_to_arrival` and `audio.monitor_stream.stream_time_to_arrival`, from the time of a
@@ -378,6 +439,19 @@ made on, and `rests_on`, the check in words. No other entry has them. In every o
 listed in `refused`, and the reason ends with why the two clocks were not taken for one: The compositor's
 clock id is not recorded, a header does not record the instrument's, the two ids differ, or the captures
 are of two machines or boots.
+
+A time of the compositor's that is said to be on `CLOCK_MONOTONIC` is held to one rule before any entry
+uses it: It cannot be later than the instrument's arrival stamp of the record that carried it, which is
+read from `CLOCK_MONOTONIC` of the same machine after the time was sent. The times held to it are those of
+ext-image-copy-capture-v1 (`presentation_time`, whose protocol names the system's monotonic clock) and the
+`presented` times of a witness or an animation whose `clock_id` is the instrument's clock (1). A time that
+is later was read from another clock (cosmic-comp 1.0.0 sent the wall clock for frames with no damage), and
+is left out of every entry built on it: `ext_image_copy.presentation_interval` (and its cursor and DMA-BUF
+forms), `animation.presented_interval`, and the two `glass.` entries that end or begin at the
+compositor's time. No interval reaches across a time left out. Such an entry has `left_out`, an object
+with `count` and `reason` (the count and the rule in words); it is absent when nothing was left out. An
+entry every time of which was left out has no line and is listed in `refused` with the same words. The
+finding `CAP-015` says the same in `dsitell health`.
 
 With several captures, `durations` pools the lengths of all of them and `captures` lists each. The command
 refuses, with exit code 2, unless every capture has the same `machine_id` and `boot_id`.
@@ -419,6 +493,7 @@ With `--series <figure>` the document is one figure of one capture over time, in
 | `span` | `null` when every length was counted. With `--from`, `--until` or `--animation`, the span outside which none was: `from_offset_ns` and `until_offset_ns` from the start of the capture's window (`null` for a bound that is open, 0 for a start before the capture's own), `basis` (where the bounds come from, in words: Given on the line, or the time in which the animation of the capture named was presenting, from its first commit to its last), and `left_out_before` and `left_out_after`, the lengths that began before the span and that ended after it. A length is counted when it began at or after the start and ended at or before the end. With a span, `whole`, `over`, `longest`, `buckets` and `rate` are of the lengths inside it, and the first bucket listed is the one the span begins in. |
 | `first_bucket_covers_ns`, `last_bucket_covers_ns` | How much of the first and of the last bucket listed is covered, when that is less than `bucket_ns`: The span began inside the first, or the run or the span ended inside the last, so its count is not that of a whole bucket. `null` for a bucket that is whole, and also where nothing says when the run ended (a stream with no closing line and no span's end). |
 | `stream` | What the capture says of its stream, or `null` for a capture written as one document. |
+| `left_out` | Absent when nothing was left out. For `animation.presented_interval`, the presented times left out since they are later than the arrival of their record, which a time on the clock the compositor named cannot be: `count` and `reason`, as in `dsitell timing`. The interval such a time would have closed and the one it would have opened are not counted. |
 | `session` | Absent for a capture with no watch of the display session (no `session-state` records). Otherwise `seen`, what the watch says (below); `lengths_while_away`, how many lengths of the figure reached into a span in which the session was locked, idle, not active or had an output switched off; `excluded`, whether `--exclude-locked` left those out of everything the document counts; and `rate_fell_while_away`, for a rate that fell, whether the session was so in the part of the run it fell in (`null` when the rate did not fall). |
 
 Three members are added to the above where the capture holds a watch. An entry of `over` has
@@ -522,7 +597,7 @@ says that the number was not read.
   "baseline": { "source": "before.json", "tool": "dsisee", "tool_version": "0.1.0", "timestamp": "...", "records": 165,
                 "desktop": { "compositor": "Sway", "version_output": "1.11", "process": "sway",
                              "xdg_current": "sway:wlroots", "session_type": "wayland" },
-                "taken_under": "the machine's state was not recorded (it is recorded by a run with --soak and by `dsido load`)",
+                "taken_under": "the machine's state was not recorded (it is recorded by a command that records for a window, by a run with --soak and by `dsido load`)",
                 "machine": [] },
   "candidate": { "...": "the same members" },
   "clocks": "one_machine_two_boots",
@@ -726,7 +801,8 @@ The whole catalog, or the one entry asked for. `findings.md` is the same content
                  "first_focus_ns": 2030000000 },
   "witness": { "input_events": 4, "had_keyboard_focus": true, "...": "..." },
   "injection_ended_ns": 5170000000,
-  "events_after_injection": 0
+  "events_after_injection": 0,
+  "presented_left_out": 0
 }
 ```
 
@@ -746,6 +822,9 @@ gives as `instrument_clock_id` (`wp_presentation`'s `clock_id` event against the
 are `null` and `not_computed` lists `loop.delivered_to_presented`, with both clock names and the reason
 the two were not taken for one clock: The compositor's clock id is not recorded, the header does not
 record the instrument's, as a capture of an older build does not, or the two ids differ.
+`presented_left_out` counts the pairs whose answering frame's presentation time was not used, since it
+is later than the arrival of the `presented` record that carried it, which a time on `CLOCK_MONOTONIC`
+cannot be; such a pair has no `delivered_to_presented_ns`, and is not listed in `not_computed`.
 
 `key_focus` is the witness window's keyboard focus over the time the key steps took, from the first being
 requested to the last being written, read from the witness's `keyboard_enter` and `keyboard_leave` records.
@@ -841,10 +920,26 @@ came through: `ext-image-copy`, `wlr-screencopy` or `portal-screencast`. `emitte
 `reads` is what the capture's pixel reading came to: `buffers` (how many `marker_read` records the route
 wrote), the count of each outcome, `not_read_reasons` (each reason with how many buffers it applies to),
 `read_paths` (each `read_path` the records name with how many buffers went through it or were refused by
-it, as in `"helper mmap, read-only, synced": 472`; the member is absent when no record names a path, which
-is every capture of a Wayland route), `flipped` (buffers read from the bottom up), `lowest_confidence`
-(among the buffers decoded, as text with three decimals, or `null`) and `memory` (what the first reading
-says the pixels were read from).
+it, as in `"helper mmap, read-only, synced": 472` or `"libgbm map (gbm_bo_map), read-only": 151`; the
+member is absent when no record names a path, which is every capture of a Wayland route into shared
+memory), `flipped` (buffers read from the bottom up), `lowest_confidence`
+(among the buffers decoded, as text with three decimals, or `null`), `memory` (what the first reading
+says the pixels were read from), and `rows_held`, absent when no record of the route holds the figures
+of capture-format.md's `rows_held`.
+
+`rows_held` sums those figures over the buffers searched with no marker decoded, and says what was read,
+not why. `unmarked` is how many such buffers there were, `not_found` and `not_decodable` together, and
+`counted` how many of them have the figures. Each buffer counted is in the first of these groups it fits:
+`only_zero` (every byte zero), `one_value` (one value in every pixel that is not zero, by its four bytes in
+hexadecimal in the order of memory, as in `"00 00 00 ff": 3`), `colors_zero` (several values, and the
+three color bytes of every pixel zero), `more_values` (more distinct values than were counted, with
+`counted_to`, the count it stopped at), and `few_values` (from two to as many as were counted, with
+`most_few`, the most any of them held). `rows_alike` counts the buffers every row of which was the
+first, whatever their group, and `not_counted` holds each reason a record gives for figures it could not
+count, with how often; it is absent when empty. The text report prints one line of it, as in `What the
+rows held, as read, of 121 of 121 buffer(s) with no marker decoded: 121 held only zero bytes; 121 had
+every row byte for byte the same as the first.`, and so does the text of `dsisee capture probe` and
+`capture observe`.
 
 `frames` accounts for the frames the window committed with a marker. `presented`, `discarded` and
 `no_feedback` are what the compositor said of them and add up to `committed`. `captured` is the frames a
@@ -885,6 +980,10 @@ check was made on, and `rests_on`, the check in words; both are `null` for every
 other case the two are in `not_computed`, each with both clock names and the reason the two were not taken
 for one clock: The compositor's clock id is not recorded, a header does not record the instrument's, as a
 capture of an older build does not, the ids differ, or the captures are of two machines or boots.
+A frame whose presentation time is later than the arrival of its `presented` record, which a time on
+`CLOCK_MONOTONIC` cannot be, gives neither figure a length: The figure then has `left_out` (`count` and
+`reason`), absent when none was left out, and a figure every frame of which was left out is in
+`not_computed` with the same words.
 
 `frame_pairs` is the animation form's pairs, one for each captured frame: `commit`, `counter`,
 `read_record` (the index of the `marker_read` record in the read capture), and two lengths, each `null`
@@ -1056,8 +1155,9 @@ The three `replay` commands print the same document as the route's `inject`.
 `ticks_missed_by_reason` (ticks of the schedule that got no frame), `deadline_to_commit` and
 `presented_interval` as distributions (the first on the instrument's clock, the second on the
 compositor's), `presentation_clock_id`, `refresh_ns`, `presented_late` (frames presented more than one and
-a half refresh periods after the one before, or `null` when the feedback named no refresh period) and
-`ended`.
+a half refresh periods after the one before, or `null` when the feedback named no refresh period),
+`presented_left_out` (presented times left out of the two before it, since they are later than the
+arrival of their record, which a time on the clock the compositor named cannot be) and `ended`.
 
 `load cpu` and `load memory` add a `summary` of the load: `kind` (`cpu` or `memory`), `workers` or
 `megabytes`, `how` it ended, `ran_ns`, `instrument_cpu_ns` (the processor time the instrument's own process

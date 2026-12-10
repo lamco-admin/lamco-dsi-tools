@@ -1,10 +1,10 @@
 .ie \n(.g .ds Aq \(aq
 .el .ds Aq '
-.TH dsido-screen-animate 1  "lamco-dsi-tools 0.4.2" "User Commands"
+.TH dsido-screen-animate 1  "lamco-dsi-tools 0.5.0" "User Commands"
 .SH NAME
 dsido\-screen\-animate \- Open a window that presents a marked frame at a requested rate
 .SH SYNOPSIS
-\fBdsido screen animate\fR [\fB\-d\fR|\fB\-\-duration\fR] [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-\-json\fR] [\fB\-\-rate\fR] [\fB\-\-pattern\fR] [\fB\-\-timeout\fR] [\fB\-\-fullscreen\fR] [\fB\-\-junit\fR] [\fB\-o\fR|\fB\-\-output\fR] [\fB\-\-out\fR] [\fB\-\-soak\fR] [\fB\-\-soak\-cap\fR] [\fB\-\-soak\-progress\fR] [\fB\-\-inhibit\-idle\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBdsido screen animate\fR [\fB\-d\fR|\fB\-\-duration\fR] [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-\-json\fR] [\fB\-\-rate\fR] [\fB\-\-pattern\fR] [\fB\-\-timeout\fR] [\fB\-\-fullscreen\fR] [\fB\-\-junit\fR] [\fB\-\-machine\-every\fR] [\fB\-o\fR|\fB\-\-output\fR] [\fB\-\-out\fR] [\fB\-\-soak\fR] [\fB\-\-soak\-cap\fR] [\fB\-\-soak\-progress\fR] [\fB\-\-inhibit\-idle\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Open a window that presents a marked frame at a requested rate
 .SH OPTIONS
@@ -42,6 +42,9 @@ Ask the compositor to make the window fill an output
 .TP
 \fB\-\-junit\fR \fI<JUNIT>\fR
 Write a JUnit XML test report after execution
+.TP
+\fB\-\-machine\-every\fR \fI<DURATION>\fR
+Beside the readings at the start and at the end, read the machine\*(Aqs state this often while a command records for a window (as 1s or 500ms; 100ms at least)
 .TP
 \fB\-o\fR, \fB\-\-output\fR \fI<NAME>\fR
 Make the window fill this output, by the name `wl_output` gives it
