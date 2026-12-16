@@ -869,6 +869,7 @@ pub(crate) async fn run_probe(
     let sink = CaptureSink {
         json: sink.json || args.format == "json",
         out: sink.out.clone(),
+        shareable: sink.shareable,
     };
     if !sink.json {
         println!("=== libei connection ===");

@@ -1,10 +1,10 @@
 .ie \n(.g .ds Aq \(aq
 .el .ds Aq '
-.TH dsisee-capture-probe 1  "lamco-dsi-tools 0.5.0" "User Commands"
+.TH dsisee-capture-probe 1  "lamco-dsi-tools 0.6.0" "User Commands"
 .SH NAME
 dsisee\-capture\-probe \- Capture frames and summarize their timing, with gaps
 .SH SYNOPSIS
-\fBdsisee capture probe\fR [\fB\-d\fR|\fB\-\-duration\fR] [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-\-json\fR] [\fB\-o\fR|\fB\-\-output\fR] [\fB\-\-route\fR] [\fB\-\-timeout\fR] [\fB\-\-allow\-dialogs\fR] [\fB\-\-junit\fR] [\fB\-\-dialog\-timeout\fR] [\fB\-\-machine\-every\fR] [\fB\-\-out\fR] [\fB\-\-source\-types\fR] [\fB\-\-cursor\-mode\fR] [\fB\-\-session\fR] [\fB\-\-persist\fR] [\fB\-\-restore\-token\fR] [\fB\-\-window\fR] [\fB\-\-cursor\fR] [\fB\-\-read\-markers\fR] [\fB\-\-memory\-buffers\fR] [\fB\-\-modifiers\fR] [\fB\-\-no\-dmabuf\-map\fR] [\fB\-\-buffers\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBdsisee capture probe\fR [\fB\-d\fR|\fB\-\-duration\fR] [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-\-json\fR] [\fB\-o\fR|\fB\-\-output\fR] [\fB\-\-route\fR] [\fB\-\-timeout\fR] [\fB\-\-allow\-dialogs\fR] [\fB\-\-junit\fR] [\fB\-\-dialog\-timeout\fR] [\fB\-\-machine\-every\fR] [\fB\-\-out\fR] [\fB\-\-source\-types\fR] [\fB\-\-cursor\-mode\fR] [\fB\-\-session\fR] [\fB\-\-persist\fR] [\fB\-\-restore\-token\fR] [\fB\-\-window\fR] [\fB\-\-cursor\fR] [\fB\-\-read\-markers\fR] [\fB\-\-memory\-buffers\fR] [\fB\-\-modifiers\fR] [\fB\-\-pixel\-formats\fR] [\fB\-\-hold\-buffers\fR] [\fB\-\-hold\-for\fR] [\fB\-\-no\-dmabuf\-map\fR] [\fB\-\-buffers\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Capture frames and summarize their timing, with gaps
 .SH OPTIONS
@@ -130,7 +130,16 @@ Read each buffer\*(Aqs pixels and look for a screen marker; its counter, place a
 Portal route: Ask for memory buffers and no DMA\-BUF, which are the buffers \-\-read\-markers can read
 .TP
 \fB\-\-modifiers\fR \fI<auto|linear|all|LIST>\fR [default: auto]
-Portal route: The DRM format modifiers to offer with the DMA\-BUF formats, which is auto (the implicit and the linear one), linear, all (every one the stream\*(Aqs node lists), or a list such as 0x100000000000009,0
+Portal route: The DRM format modifiers to offer with the DMA\-BUF formats, which is auto (the implicit and the linear one), linear, all (every one the stream\*(Aqs node lists, read again once if it lists none, and said when it still lists none), or a list such as 0x100000000000009,0
+.TP
+\fB\-\-pixel\-formats\fR \fI<LIST>\fR [default: BGRx,BGRA,RGBx,RGBA]
+Portal route: The pixel formats the stream accepts, by SPA\*(Aqs names and the one preferred first, as `RGBx,BGRx`. Each is offered as a DMA\-BUF format and again as a memory format, in this order, and a producer that picks the consumer\*(Aqs first of the formats both name then picks the first of these (default: `BGRx,BGRA,RGBx,RGBA`, the order before there was a choice). Of the eight 8\-bit RGB formats: `RGBx, BGRx, xRGB, xBGR, RGBA, BGRA, ARGB, ABGR`
+.TP
+\fB\-\-hold\-buffers\fR \fI<N|all>\fR
+Portal route: Keep the first this many buffers the stream gives, or `all` of them, and give none of them back until \-\-hold\-for has gone by from the first. A consumer that holds every buffer of its sender\*(Aqs pool, then lets them go, is what shows a sender that stops sending when none comes back. In this mode the instrument leaks one `PipeWire` stream object per run: The crate forbids unsafe code, and the library\*(Aqs buffer guard gives the buffer back when it is dropped, so a buffer can be kept past the event that dequeued it only by keeping the stream it borrows for good (nothing else is leaked, and the stream is disconnected at the end). Not with \-\-soak
+.TP
+\fB\-\-hold\-for\fR \fI<DURATION>\fR
+With \-\-hold\-buffers: How long the held buffers are kept, counted from the first (as 500ms, 2s or 1m; default: 2s). Give \-\-duration and \-\-frames room beyond it: The read lasts until the buffers are given back
 .TP
 \fB\-\-no\-dmabuf\-map\fR
 With \-\-read\-markers: Map no DMA\-BUF, neither in the instrument\*(Aqs helper on the portal route nor through libgbm with \-\-buffers dmabuf. On the portal route a DMA\-BUF is then read only where the stream\*(Aqs client library mapped it, and with \-\-buffers dmabuf none is read

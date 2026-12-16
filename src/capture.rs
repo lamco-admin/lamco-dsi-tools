@@ -371,6 +371,28 @@ pub(crate) struct Summarized<'a, S: Serialize> {
     summary: &'a S,
 }
 
+/// Create a file to write a capture to, readable and writable by its owner
+/// only (mode 0600).
+///
+/// A capture holds what the machine said: Names, identifiers, paths and the
+/// content of what was asked for. The mode is given when the file is created,
+/// so the process's umask can only take bits away from it, and no other user
+/// can open the file at any moment, which a `set_permissions` after the write
+/// could not promise. A file that exists already keeps the mode it has, since
+/// the mode applies on creation only: Writing over a file somebody made on
+/// purpose changes who can read it no more than it did before. Where there are
+/// no Unix modes the file is created as usual.
+pub(crate) fn create_private(path: &Path) -> std::io::Result<std::fs::File> {
+    let mut options = std::fs::OpenOptions::new();
+    options.write(true).create(true).truncate(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt as _;
+        options.mode(0o600);
+    }
+    options.open(path)
+}
+
 /// Where a command's capture goes, besides its text report.
 #[derive(Debug, Clone, Default)]
 pub(crate) struct CaptureSink {
@@ -378,6 +400,11 @@ pub(crate) struct CaptureSink {
     pub json: bool,
     /// A file that receives the same JSON document.
     pub out: Option<PathBuf>,
+    /// Whether the file is made to be passed on, as a redacted copy is. It is
+    /// then created with the ordinary mode, which the umask decides. By
+    /// default it is created readable by its owner only: A capture as it was
+    /// taken holds what the machine said, and is not made to be shared.
+    pub shareable: bool,
 }
 
 impl CaptureSink {
@@ -390,8 +417,15 @@ impl CaptureSink {
         }
         let text = serde_json::to_string_pretty(document)?;
         if let Some(path) = &self.out {
-            std::fs::write(path, format!("{text}\n"))
-                .with_context(|| format!("writing the capture to '{}'", path.display()))?;
+            let written = if self.shareable {
+                std::fs::write(path, format!("{text}\n"))
+            } else {
+                create_private(path).and_then(|mut file| {
+                    use std::io::Write as _;
+                    writeln!(file, "{text}")
+                })
+            };
+            written.with_context(|| format!("writing the capture to '{}'", path.display()))?;
             if !self.json {
                 eprintln!("capture written to {}", path.display());
             }
@@ -576,6 +610,9 @@ pub(crate) fn parse(text: &str, source: &str) -> Result<Capture, ReadFault> {
 
 #[cfg(test)]
 mod tests {
+    use std::fs::Permissions;
+    use std::os::unix::fs::PermissionsExt as _;
+
     use super::*;
     use crate::timing::Stamp;
 
@@ -866,5 +903,104 @@ mod tests {
     fn a_file_that_is_not_there_is_unreadable() {
         let fault = read(Path::new("/nonexistent/dsi-tools/capture.json")).unwrap_err();
         assert_eq!(fault.kind(), "unreadable");
+    }
+
+    /// The test runs twice. In the first run it starts itself again as a child
+    /// process whose umask was set by the shell that starts it, since the
+    /// umask belongs to the process and changing it here would change the
+    /// mode of every file another test creates meanwhile. In the child, which
+    /// is told so by `CHILD_UMASK`, it writes and checks the files. The child
+    /// leaves a marker file when it got to the end, so that a child that ran
+    /// no test at all, because a name did not match, cannot pass.
+    const CHILD_UMASK: &str = "LAMCO_CAPTURE_MODE_TEST_UMASK";
+
+    fn child_umask() -> Option<String> {
+        std::env::var(CHILD_UMASK).ok()
+    }
+
+    fn rerun_under_umask(test: &str, umask: &str, scratch: &Path) {
+        let marker = scratch.join(format!("finished-{umask}"));
+        let status = std::process::Command::new("sh")
+            .args(["-c", &format!("umask {umask}; exec \"$0\" \"$@\"")])
+            .arg(std::env::current_exe().unwrap())
+            .args(["--exact", test, "--nocapture", "--test-threads=1"])
+            .env(CHILD_UMASK, umask)
+            .env("LAMCO_CAPTURE_MODE_TEST_DIR", scratch)
+            .status()
+            .unwrap();
+        assert!(status.success(), "the child under umask {umask} failed");
+        assert!(marker.exists(), "the child under umask {umask} ran no test");
+    }
+
+    fn mode_of(path: &Path) -> u32 {
+        use std::os::unix::fs::PermissionsExt as _;
+        std::fs::metadata(path).unwrap().permissions().mode() & 0o777
+    }
+
+    /// What the umask leaves of the ordinary mode of a new file, 0666.
+    fn ordinary_mode(umask: &str) -> u32 {
+        0o666 & !u32::from_str_radix(umask, 8).unwrap()
+    }
+
+    #[test]
+    fn a_capture_file_is_private_whatever_the_umask_unless_it_is_made_shareable() {
+        const NAME: &str = "capture::tests::a_capture_file_is_private_whatever_the_umask_unless_it_is_made_shareable";
+        let Some(umask) = child_umask() else {
+            let scratch = std::env::temp_dir().join(format!("capture-mode-{}", std::process::id()));
+            let _ = std::fs::remove_dir_all(&scratch);
+            std::fs::create_dir_all(&scratch).unwrap();
+            for umask in ["022", "002", "000"] {
+                rerun_under_umask(NAME, umask, &scratch);
+            }
+            std::fs::remove_dir_all(&scratch).unwrap();
+            return;
+        };
+        let scratch = PathBuf::from(std::env::var_os("LAMCO_CAPTURE_MODE_TEST_DIR").unwrap());
+        let document = serde_json::json!({ "a": 1 });
+
+        let private = scratch.join(format!("private-{umask}.json"));
+        CaptureSink {
+            json: false,
+            out: Some(private.clone()),
+            shareable: false,
+        }
+        .emit(&document)
+        .unwrap();
+        assert_eq!(mode_of(&private), 0o600);
+        assert!(std::fs::read_to_string(&private).unwrap().ends_with("}\n"));
+
+        let shareable = scratch.join(format!("shareable-{umask}.json"));
+        CaptureSink {
+            json: false,
+            out: Some(shareable.clone()),
+            shareable: true,
+        }
+        .emit(&document)
+        .unwrap();
+        assert_eq!(mode_of(&shareable), ordinary_mode(&umask));
+
+        // A file that is there keeps its mode, and is written over whole.
+        let existing = scratch.join(format!("existing-{umask}.json"));
+        std::fs::write(
+            &existing,
+            "a longer text than the capture that replaces it\n",
+        )
+        .unwrap();
+        std::fs::set_permissions(&existing, Permissions::from_mode(0o640)).unwrap();
+        CaptureSink {
+            json: false,
+            out: Some(existing.clone()),
+            shareable: false,
+        }
+        .emit(&document)
+        .unwrap();
+        assert_eq!(mode_of(&existing), 0o640);
+        assert!(
+            !std::fs::read_to_string(&existing)
+                .unwrap()
+                .contains("longer")
+        );
+
+        std::fs::write(scratch.join(format!("finished-{umask}")), "").unwrap();
     }
 }

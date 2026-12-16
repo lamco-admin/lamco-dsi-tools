@@ -100,6 +100,7 @@ mod without_client {
         let sink = CaptureSink {
             json: false,
             out: None,
+            shareable: false,
         };
         let error = run("dsisee", &line.args, &sink, &Bounds::of(&line.flags))
             .await

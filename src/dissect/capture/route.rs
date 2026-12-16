@@ -22,6 +22,8 @@ use anyhow::Result;
 use super::buffer_kind::BufferKind;
 use super::drm_modifier::ModifierChoice;
 use super::outputs::CapturePlan;
+use super::pipewire_stream::{HoldCount, HoldPlan};
+use super::pixel_formats::PixelFormats;
 use super::portal_screencast::{self, CastArgs};
 use super::{ext_image_copy, wlr_screencopy};
 use crate::capture::CaptureSink;
@@ -30,7 +32,7 @@ use crate::cli::{DialogArgs, PersistArgs};
 use crate::dissect::protocols::portal;
 use crate::dissector::{self, Dissector};
 use crate::lens::frame_timing::{self, EXT_IMAGE_COPY, FrameProtocol, WLR_SCREENCOPY};
-use crate::lens::{cast_timing, glass, intervals};
+use crate::lens::{cast_timing, glass, intervals, machine_cost};
 use crate::record::Record;
 use crate::soak::SoakArgs;
 use crate::transport::dbus::{self, Bus};
@@ -108,9 +110,21 @@ pub(crate) struct RouteArgs {
     #[arg(long)]
     pub memory_buffers: bool,
 
-    /// Portal route: The DRM format modifiers to offer with the DMA-BUF formats, which is auto (the implicit and the linear one), linear, all (every one the stream's node lists), or a list such as 0x100000000000009,0
+    /// Portal route: The DRM format modifiers to offer with the DMA-BUF formats, which is auto (the implicit and the linear one), linear, all (every one the stream's node lists, read again once if it lists none, and said when it still lists none), or a list such as 0x100000000000009,0
     #[arg(long, default_value = "auto", value_name = "auto|linear|all|LIST")]
     pub modifiers: ModifierChoice,
+
+    /// Portal route: The pixel formats the stream accepts, by SPA's names and the one preferred first, as `RGBx,BGRx`. Each is offered as a DMA-BUF format and again as a memory format, in this order, and a producer that picks the consumer's first of the formats both name then picks the first of these (default: `BGRx,BGRA,RGBx,RGBA`, the order before there was a choice). Of the eight 8-bit RGB formats: `RGBx, BGRx, xRGB, xBGR, RGBA, BGRA, ARGB, ABGR`
+    #[arg(long, default_value = "BGRx,BGRA,RGBx,RGBA", value_name = "LIST")]
+    pub pixel_formats: PixelFormats,
+
+    /// Portal route: Keep the first this many buffers the stream gives, or `all` of them, and give none of them back until --hold-for has gone by from the first. A consumer that holds every buffer of its sender's pool, then lets them go, is what shows a sender that stops sending when none comes back. In this mode the instrument leaks one `PipeWire` stream object per run: The crate forbids unsafe code, and the library's buffer guard gives the buffer back when it is dropped, so a buffer can be kept past the event that dequeued it only by keeping the stream it borrows for good (nothing else is leaked, and the stream is disconnected at the end). Not with --soak
+    #[arg(long, value_name = "N|all")]
+    pub hold_buffers: Option<HoldCount>,
+
+    /// With --hold-buffers: How long the held buffers are kept, counted from the first (as 500ms, 2s or 1m; default: 2s). Give --duration and --frames room beyond it: The read lasts until the buffers are given back
+    #[arg(long, value_name = "DURATION", value_parser = crate::timing::parse_span, requires = "hold_buffers")]
+    pub hold_for: Option<Duration>,
 
     /// With --read-markers: Map no DMA-BUF, neither in the instrument's helper on the portal route nor through libgbm with --buffers dmabuf. On the portal route a DMA-BUF is then read only where the stream's client library mapped it, and with --buffers dmabuf none is read
     #[arg(long)]
@@ -148,6 +162,10 @@ pub(crate) struct CaptureObserveArgs {
 
     #[command(flatten)]
     pub soak: SoakArgs,
+
+    /// Before the capture, hold still for this many seconds with nothing capturing, and read the compositor's processor time at both ends of the wait: The report then gives the compositor's milliseconds for each captured frame, beside what it spends unasked over the same time (a quiet reference window; not with --soak)
+    #[arg(long, value_name = "SECONDS")]
+    pub quiet_reference: Option<u64>,
 
     /// End the capture when a file appears at this path, which is how it is ended together with what it runs beside: `dsido screen animate ...; touch <path>`
     #[arg(long, value_name = "PATH")]
@@ -438,6 +456,44 @@ async fn route_for(args: &RouteArgs) -> Result<Route, Fault> {
     choose_route(&offered, args.route, args.allow_dialogs)
 }
 
+/// How long held buffers are kept when `--hold-for` does not say.
+const DEFAULT_HOLD: Duration = Duration::from_secs(2);
+
+impl RouteArgs {
+    /// What `--hold-buffers` and `--hold-for` ask for, when they ask.
+    pub(crate) fn hold_plan(&self) -> Option<HoldPlan> {
+        self.hold_buffers.map(|count| HoldPlan {
+            count: match count {
+                HoldCount::Some(count) => Some(count),
+                HoldCount::All => None,
+            },
+            for_: self.hold_for.unwrap_or(DEFAULT_HOLD),
+        })
+    }
+}
+
+/// The pixel formats are offered when a screen cast's stream is negotiated,
+/// which a Wayland capture protocol has none of.
+fn refuse_portal_only_flags(route: &Route, args: &RouteArgs) -> Result<(), Fault> {
+    if !args.pixel_formats.is_default() && route.way != Way::Portal {
+        return Err(Fault::failed(format!(
+            "--pixel-formats does not apply to {}: The pixel formats a consumer accepts are \
+             offered when the format of a screen cast's stream is negotiated, which is the \
+             portal route's",
+            route.way.name()
+        )));
+    }
+    if args.hold_buffers.is_some() && route.way != Way::Portal {
+        return Err(Fault::failed(format!(
+            "--hold-buffers does not apply to {}: The instrument holds buffers of a screen cast's \
+             stream, which is the portal route's; the frames of a Wayland capture protocol are \
+             copied into buffers it made itself",
+            route.way.name()
+        )));
+    }
+    Ok(())
+}
+
 /// The dissector of a route. `plan` is for the Wayland protocols; the portal
 /// route takes what to ask the portal for, and how long to wait for a person.
 fn dissector_of(
@@ -474,6 +530,7 @@ fn dissector_of(
             ));
         }
     }
+    refuse_portal_only_flags(route, args)?;
     // A DMA-BUF client buffer is made on ext-image-copy-capture only. The
     // other protocol is left on shared memory, and a screen cast's buffers
     // are the producer's, so the option would be quietly ignored there.
@@ -600,6 +657,15 @@ struct ObserveSummary {
     /// `--read-markers`.
     #[serde(skip_serializing_if = "Option::is_none")]
     markers: Option<glass::ReadAccount>,
+    /// The portal route's negotiated format and its buffers' layout, as
+    /// flat fields. Absent on the other routes and when no format was
+    /// chosen and no buffer came.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    negotiation: Option<cast_timing::Negotiation>,
+    /// What the compositor spent for each captured frame, against the quiet
+    /// window taken first. Present with `--quiet-reference`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    compositor_cost: Option<machine_cost::FrameCost>,
 }
 
 #[derive(Debug, serde::Serialize)]
@@ -650,6 +716,20 @@ pub(crate) async fn run(
     bounds: &Bounds,
 ) -> Result<()> {
     let stream = args.soak.plan(sink, "capture observe")?;
+    if stream.is_some() && args.route.hold_buffers.is_some() {
+        return Err(Fault::failed(
+            "--hold-buffers does not go with --soak: A long run keeps nothing in memory, and held \
+             buffers are the producer's pool kept for a time",
+        )
+        .into());
+    }
+    if stream.is_some() && args.quiet_reference.is_some() {
+        return Err(Fault::failed(
+            "--quiet-reference does not go with --soak: A long run is written as a stream while \
+             it goes, and the quiet window is a reading taken before one capture",
+        )
+        .into());
+    }
     let route = route_for(&args.route).await?;
     if !sink.json {
         println!("=== Screen capture, recorded ===");
@@ -678,6 +758,8 @@ pub(crate) async fn run(
         read_markers: args.route.read_markers,
         memory_buffers: args.route.memory_buffers,
         modifiers: args.route.modifiers.clone(),
+        pixel_formats: args.route.pixel_formats.clone(),
+        hold: args.route.hold_plan(),
         dmabuf_map: !args.route.no_dmabuf_map,
         buffers: args.route.buffers,
     };
@@ -693,25 +775,32 @@ pub(crate) async fn run(
             .await?
             .finish(sink.json);
     }
-    let taken = dissector::capture_within(tool, dissector.as_mut(), &budget)
-        .await
-        .or_fault()?;
+    let taken = dissector::capture_within_after(
+        tool,
+        dissector.as_mut(),
+        &budget,
+        args.quiet_reference.map(Duration::from_secs),
+    )
+    .await
+    .or_fault()?;
     let capture = &taken.capture;
 
     let of_source = frame_timing::summarize(&capture.records, &EXT_IMAGE_COPY);
+    let cast = (route.way == Way::Portal).then(|| cast_timing::summarize(&capture.records));
     let summary = ObserveSummary {
         route: RouteTaken::of(&route),
         windows_listed: frame_timing::toplevels_listed(&capture.records),
         window: of_source.window,
         cursor: of_source.cursor,
         markers: markers_read(&route, &args.route, &capture.records),
+        negotiation: cast.as_ref().and_then(|timing| timing.negotiation.clone()),
+        compositor_cost: machine_cost::per_frame(&capture.records),
     };
     if sink.emit(&capture.with_summary(&summary))? {
         return taken.verdict();
     }
-    if route.way == Way::Portal {
+    if let Some(timing) = cast {
         print!("{}", portal_screencast::session_text(&capture.records));
-        let timing = cast_timing::summarize(&capture.records);
         if timing.buffers > 0 {
             println!();
             cast_timing::print(&timing);
@@ -720,6 +809,9 @@ pub(crate) async fn run(
         print_summary(&capture.records);
     }
     print_markers(summary.markers.as_ref());
+    if let Some(cost) = &summary.compositor_cost {
+        print!("\n{}", cost.to_text());
+    }
     if let Some(note) = taken.cut_short_note() {
         eprintln!("{note}");
     }
@@ -763,6 +855,8 @@ pub(crate) async fn run_probe(
         read_markers: args.route.read_markers,
         memory_buffers: args.route.memory_buffers,
         modifiers: args.route.modifiers.clone(),
+        pixel_formats: args.route.pixel_formats.clone(),
+        hold: args.route.hold_plan(),
         dmabuf_map: !args.route.no_dmabuf_map,
         buffers: args.route.buffers,
     };
@@ -1292,6 +1386,8 @@ mod tests {
             window: None,
             cursor: None,
             markers: None,
+            negotiation: None,
+            compositor_cost: None,
         })
         .unwrap();
         assert_eq!(json["route"]["protocol"], "wlr-screencopy");
@@ -1310,6 +1406,8 @@ mod tests {
             window: None,
             cursor: None,
             markers: None,
+            negotiation: None,
+            compositor_cost: None,
         })
         .unwrap();
         assert_eq!(json["route"]["protocol"], "ScreenCast portal and PipeWire");
@@ -1323,6 +1421,128 @@ mod tests {
             route: RouteArgs,
         }
         <Line as clap::Parser>::try_parse_from(line).unwrap().route
+    }
+
+    #[test]
+    fn pixel_formats_default_to_the_offer_made_before_the_option_and_are_the_portal_routes() {
+        use crate::dissect::capture::pixel_formats::PIXEL_FORMATS;
+
+        #[derive(clap::Parser, Debug)]
+        struct Line {
+            #[command(flatten)]
+            route: RouteArgs,
+        }
+        assert_eq!(route_args(&["x"]).pixel_formats.ids(), PIXEL_FORMATS);
+        assert_eq!(
+            route_args(&["x", "--pixel-formats", "RGBx,BGRx"])
+                .pixel_formats
+                .ids(),
+            [7, 8]
+        );
+        let bad = <Line as clap::Parser>::try_parse_from(["x", "--pixel-formats", "NV12"]);
+        assert!(bad.is_err());
+
+        let bounds = Bounds {
+            timeout_secs: 0,
+            person: Arc::default(),
+            window: Arc::default(),
+        };
+        let wlr = pick(&SWAY_1_9, PortalOffer::NotAsked, RouteChoice::Auto, false).unwrap();
+        let asked = route_args(&["x", "--pixel-formats", "RGBx"]);
+        let plan = CapturePlan {
+            duration: Duration::from_secs(1),
+            window: Arc::default(),
+            output: None,
+            every_output: false,
+            capture_window: None,
+            capture_cursor: false,
+            frame_limit: None,
+            read_markers: false,
+            memory_buffers: false,
+            modifiers: ModifierChoice::Auto,
+            pixel_formats: asked.pixel_formats.clone(),
+            hold: None,
+            dmabuf_map: true,
+            buffers: BufferKind::Shm,
+        };
+        let fault = dissector_of(&wlr, plan, &asked, &bounds, false)
+            .err()
+            .unwrap();
+        assert!(
+            fault.message.contains("--pixel-formats does not apply"),
+            "{}",
+            fault.message
+        );
+    }
+
+    #[test]
+    fn holding_buffers_is_a_count_or_all_for_a_time_and_is_the_portal_routes() {
+        #[derive(clap::Parser, Debug)]
+        struct Line {
+            #[command(flatten)]
+            route: RouteArgs,
+        }
+
+        assert_eq!(route_args(&["x"]).hold_plan(), None);
+        let counted = route_args(&["x", "--hold-buffers", "4", "--hold-for", "500ms"]);
+        assert_eq!(
+            counted.hold_plan(),
+            Some(HoldPlan {
+                count: Some(4),
+                for_: Duration::from_millis(500)
+            })
+        );
+        // `all` is every buffer, and the time is two seconds unless said.
+        let all = route_args(&["x", "--hold-buffers", "all"]);
+        assert_eq!(
+            all.hold_plan(),
+            Some(HoldPlan {
+                count: None,
+                for_: Duration::from_secs(2)
+            })
+        );
+        for bad in [
+            &["x", "--hold-buffers", "0"][..],
+            &["x", "--hold-buffers", "some"],
+            &["x", "--hold-for", "1s"],
+        ] {
+            assert!(
+                <Line as clap::Parser>::try_parse_from(bad).is_err(),
+                "{bad:?}"
+            );
+        }
+
+        let wlr = pick(&SWAY_1_9, PortalOffer::NotAsked, RouteChoice::Auto, false).unwrap();
+        let fault = refuse_portal_only_flags(&wlr, &all).unwrap_err();
+        assert!(
+            fault.message.contains("--hold-buffers does not apply"),
+            "{}",
+            fault.message
+        );
+        let portal = Route {
+            way: Way::Portal,
+            why: "it was asked for with --route".to_owned(),
+        };
+        assert!(refuse_portal_only_flags(&portal, &all).is_ok());
+    }
+
+    #[test]
+    fn a_quiet_reference_is_a_number_of_seconds_and_is_asked_for_only_by_observe() {
+        #[derive(clap::Parser)]
+        struct Line {
+            #[command(flatten)]
+            observe: CaptureObserveArgs,
+        }
+        let parse = |line: &[&str]| <Line as clap::Parser>::try_parse_from(line);
+        assert_eq!(parse(&["x"]).unwrap().observe.quiet_reference, None);
+        assert_eq!(
+            parse(&["x", "--quiet-reference", "10"])
+                .unwrap()
+                .observe
+                .quiet_reference,
+            Some(10)
+        );
+        assert!(parse(&["x", "--quiet-reference", "soon"]).is_err());
     }
 
     #[test]
@@ -1347,6 +1567,8 @@ mod tests {
             read_markers: false,
             memory_buffers: false,
             modifiers: ModifierChoice::Auto,
+            pixel_formats: PixelFormats::default(),
+            hold: None,
             dmabuf_map: true,
             buffers: BufferKind::Shm,
         };
@@ -1390,6 +1612,8 @@ mod tests {
             window: None,
             cursor: None,
             markers: markers_read(&route, &default, &[]),
+            negotiation: None,
+            compositor_cost: None,
         })
         .unwrap();
         assert!(json.get("markers").is_none());
@@ -1400,6 +1624,8 @@ mod tests {
             window: None,
             cursor: None,
             markers: markers_read(&route, &reading, &[]),
+            negotiation: None,
+            compositor_cost: None,
         })
         .unwrap();
         assert_eq!(json["markers"]["buffers"], 0);
@@ -1433,6 +1659,8 @@ mod tests {
             read_markers: false,
             memory_buffers: false,
             modifiers: ModifierChoice::All,
+            pixel_formats: PixelFormats::default(),
+            hold: None,
             dmabuf_map: true,
             buffers: BufferKind::Shm,
         };
@@ -1477,6 +1705,8 @@ mod tests {
             read_markers: true,
             memory_buffers: true,
             modifiers: ModifierChoice::Auto,
+            pixel_formats: PixelFormats::default(),
+            hold: None,
             dmabuf_map: true,
             buffers: BufferKind::Shm,
         };
@@ -1612,6 +1842,8 @@ mod tests {
             read_markers: false,
             memory_buffers: false,
             modifiers: ModifierChoice::Auto,
+            pixel_formats: PixelFormats::default(),
+            hold: None,
             dmabuf_map: true,
             buffers: BufferKind::Shm,
         };

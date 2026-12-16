@@ -20,7 +20,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::capture::{
     CAPTURE_SCHEMA_VERSION, Capture, DissectorOutcome, Environment, InstrumentCost,
-    READABLE_SCHEMA_VERSIONS, ReadFault,
+    READABLE_SCHEMA_VERSIONS, ReadFault, create_private,
 };
 use crate::record::Record;
 use crate::timing::{ClockIdentity, MeasuredDuration, Stamp};
@@ -160,7 +160,7 @@ fn write_fault(path: &Path, error: &std::io::Error) -> String {
 impl StreamWriter {
     /// Create the file and write its first line.
     pub(crate) fn create(path: &Path, opened: &Opened) -> Result<Self, String> {
-        let file = File::create(path).map_err(|e| write_fault(path, &e))?;
+        let file = create_private(path).map_err(|e| write_fault(path, &e))?;
         Self::over(Box::new(file), opened).map_err(|e| write_fault(path, &e))
     }
 
@@ -475,6 +475,8 @@ pub(crate) fn assemble(text: &str, source: &str) -> Result<Capture, ReadFault> {
 
 #[cfg(test)]
 mod tests {
+    use std::path::PathBuf;
+
     use super::*;
     use crate::record::{Kind, Native};
     use crate::timing::ClockSource;
@@ -649,5 +651,62 @@ mod tests {
             fault.to_string().contains("after its closing line"),
             "{fault}"
         );
+    }
+
+    /// The test runs twice. In the first run it starts itself again as a child
+    /// process whose umask was set by the shell that starts it, since the
+    /// umask belongs to the process and changing it here would change the
+    /// mode of every file another test creates meanwhile. In the child, which
+    /// is told so by `CHILD_UMASK`, it writes and checks the files. The child
+    /// leaves a marker file when it got to the end, so that a child that ran
+    /// no test at all, because a name did not match, cannot pass.
+    const CHILD_UMASK: &str = "LAMCO_CAPTURE_MODE_TEST_UMASK";
+
+    fn child_umask() -> Option<String> {
+        std::env::var(CHILD_UMASK).ok()
+    }
+
+    fn rerun_under_umask(test: &str, umask: &str, scratch: &Path) {
+        let marker = scratch.join(format!("finished-{umask}"));
+        let status = std::process::Command::new("sh")
+            .args(["-c", &format!("umask {umask}; exec \"$0\" \"$@\"")])
+            .arg(std::env::current_exe().unwrap())
+            .args(["--exact", test, "--nocapture", "--test-threads=1"])
+            .env(CHILD_UMASK, umask)
+            .env("LAMCO_CAPTURE_MODE_TEST_DIR", scratch)
+            .status()
+            .unwrap();
+        assert!(status.success(), "the child under umask {umask} failed");
+        assert!(marker.exists(), "the child under umask {umask} ran no test");
+    }
+
+    fn mode_of(path: &Path) -> u32 {
+        use std::os::unix::fs::PermissionsExt as _;
+        std::fs::metadata(path).unwrap().permissions().mode() & 0o777
+    }
+
+    #[test]
+    fn a_stream_file_is_private_whatever_the_umask() {
+        const NAME: &str = "capture_stream::tests::a_stream_file_is_private_whatever_the_umask";
+        let Some(umask) = child_umask() else {
+            let scratch = std::env::temp_dir().join(format!("stream-mode-{}", std::process::id()));
+            let _ = std::fs::remove_dir_all(&scratch);
+            std::fs::create_dir_all(&scratch).unwrap();
+            for umask in ["022", "002", "000"] {
+                rerun_under_umask(NAME, umask, &scratch);
+            }
+            std::fs::remove_dir_all(&scratch).unwrap();
+            return;
+        };
+        let scratch = PathBuf::from(std::env::var_os("LAMCO_CAPTURE_MODE_TEST_DIR").unwrap());
+
+        let path = scratch.join(format!("stream-{umask}.jsonl"));
+        let mut writer = StreamWriter::create(&path, &opened()).unwrap();
+        writer.append(&[fact(2_000)]).unwrap();
+        writer.close(&closing()).unwrap();
+        assert_eq!(mode_of(&path), 0o600);
+        assert_eq!(std::fs::read_to_string(&path).unwrap().lines().count(), 3);
+
+        std::fs::write(scratch.join(format!("finished-{umask}")), "").unwrap();
     }
 }

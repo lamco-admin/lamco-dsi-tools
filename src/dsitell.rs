@@ -324,11 +324,13 @@ static COMMANDS: &[CommandDoc] = &[
         side_effects: false,
         notes: "Reads a capture and reports eight functions in this order: session, compositor \
                 and protocols, portal, capture, input, clipboard, audio, outputs. Each gets one \
-                of six states. working: an observation shows it working. present: the pieces are \
+                of seven states. working: an observation shows it working. present: the pieces are \
                 there and nothing exercised them. absent: it was looked for and is not there. \
                 broken: an observation shows a failure. not examined: no dissector looked, with \
                 the reason (not available, skipped behind a gate, refused, failed, timed out, or \
-                not in the capture). absent is a claim about the desktop and needs evidence that \
+                not in the capture). tried and failed: the route was tried and the instrument could not \
+                carry the attempt through (a buffer it had to make was not made), with the \
+                reason; it is not a finding against the desktop. absent is a claim about the desktop and needs evidence that \
                 the thing is not there, so a service that is not running and that D-Bus can \
                 start on demand is not examined, with the reason: The portal whose name has no \
                 owner and is listed as activatable, and every route through it. Only a name \
@@ -497,13 +499,23 @@ static COMMANDS: &[CommandDoc] = &[
                 (`dsitell help glass`), each then followed by a line that says it rests on \
                 that check, with the clock id; otherwise they are listed under \"Not \
                 computed\" with the reason. \
+                For a capture of a screen cast the report ends with a \"Stream of\" part (the \
+                JSON report's streams): The pixel format, DRM code and modifier the stream \
+                settled on, the kind of its buffers and their data blocks, planes, chunk \
+                strides and offsets, each Format it was handed with how many times it was \
+                negotiated again, the states it entered, and the buffers a consumer held \
+                and gave back (dsisee capture observe --hold-buffers). \
                 Up to four rates are derived \
                 from medians and marked estimated, the cursor's \
                 portal_screencast.cursor.estimated_position_rate among them, which follows \
                 the pointer's own motion and is no rate of the display. A duration whose two stamps are on different \
                 clocks is not computed: it is listed under \"Not computed\" with the two clocks. \
                 The time from a frame's presentation to its ready event is such a pair and is \
-                always listed there when a capture has both. Given several captures, the \
+                always listed there when a capture has both. The age of a screen cast's frame, \
+                portal_screencast.pts_to_arrival, is computed when the capture records the \
+                compositor's presentation clock (wp_presentation's clock_id) and it is the \
+                instrument's own clock, a pts later than its buffer's arrival being left out and \
+                counted, and is listed there otherwise, with why. Given several captures, the \
                 command pools their lengths only when every capture names the same machine \
                 identifier and boot identifier; otherwise it prints why and exits 2. The exit \
                 code is 0 when the report was written and 2 for a file that is not a capture, \
@@ -1539,7 +1551,7 @@ fn junit_verdict(state: State, fail_on_absent: bool) -> JunitVerdict {
         State::Broken => JunitVerdict::Failed,
         State::Absent if fail_on_absent => JunitVerdict::Failed,
         State::Working | State::Present | State::Absent => JunitVerdict::Passed,
-        State::NotExamined | State::Assumed => JunitVerdict::Skipped,
+        State::NotExamined | State::TriedFailed | State::Assumed => JunitVerdict::Skipped,
     }
 }
 
@@ -2432,10 +2444,15 @@ fn run_replay(args: &ReplayArgs, json: bool) -> Result<Verdict, Stopped> {
             },
         })
         .map_err(|e| Stopped::output(&e.into()))?;
-        std::fs::write(path, format!("{text}\n")).map_err(|e| Stopped {
-            kind: "output",
-            message: format!("writing the capture to '{}': {e}", path.display()),
-        })?;
+        capture::create_private(path)
+            .and_then(|mut file| {
+                use std::io::Write as _;
+                writeln!(file, "{text}")
+            })
+            .map_err(|e| Stopped {
+                kind: "output",
+                message: format!("writing the capture to '{}': {e}", path.display()),
+            })?;
         if !json {
             eprintln!("capture with this build's reading: {}", path.display());
         }

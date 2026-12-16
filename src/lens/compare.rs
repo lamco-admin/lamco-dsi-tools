@@ -1126,6 +1126,7 @@ pub(crate) fn compare(
             rates: Vec::new(),
             refused: Vec::new(),
             machine: Vec::new(),
+            streams: Vec::new(),
         })
     };
     let (timing_a, timing_b) = (timing_of(baseline), timing_of(candidate));

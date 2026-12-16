@@ -295,7 +295,7 @@ _dsisee() {
             return 0
             ;;
         dsisee__subcmd__capture__subcmd__observe)
-            opts="-d -o -f -v -h --duration --output --frames --route --allow-dialogs --dialog-timeout --source-types --cursor-mode --session --persist --restore-token --window --cursor --read-markers --memory-buffers --modifiers --no-dmabuf-map --buffers --soak --soak-cap --soak-progress --until-file --verbose --json --timeout --junit --machine-every --out --help"
+            opts="-d -o -f -v -h --duration --output --frames --route --allow-dialogs --dialog-timeout --source-types --cursor-mode --session --persist --restore-token --window --cursor --read-markers --memory-buffers --modifiers --pixel-formats --hold-buffers --hold-for --no-dmabuf-map --buffers --soak --soak-cap --soak-progress --quiet-reference --until-file --verbose --json --timeout --junit --machine-every --out --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -361,6 +361,18 @@ _dsisee() {
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
+                --pixel-formats)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
+                --hold-buffers)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
+                --hold-for)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
                 --buffers)
                     COMPREPLY=($(compgen -W "shm dmabuf" -- "${cur}"))
                     return 0
@@ -374,6 +386,10 @@ _dsisee() {
                     return 0
                     ;;
                 --soak-progress)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
+                --quiet-reference)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
@@ -405,7 +421,7 @@ _dsisee() {
             return 0
             ;;
         dsisee__subcmd__capture__subcmd__probe)
-            opts="-d -o -v -h --duration --output --route --allow-dialogs --dialog-timeout --source-types --cursor-mode --session --persist --restore-token --window --cursor --read-markers --memory-buffers --modifiers --no-dmabuf-map --buffers --verbose --json --timeout --junit --machine-every --out --help"
+            opts="-d -o -v -h --duration --output --route --allow-dialogs --dialog-timeout --source-types --cursor-mode --session --persist --restore-token --window --cursor --read-markers --memory-buffers --modifiers --pixel-formats --hold-buffers --hold-for --no-dmabuf-map --buffers --verbose --json --timeout --junit --machine-every --out --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -460,6 +476,18 @@ _dsisee() {
                     return 0
                     ;;
                 --modifiers)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
+                --pixel-formats)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
+                --hold-buffers)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
+                --hold-for)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;

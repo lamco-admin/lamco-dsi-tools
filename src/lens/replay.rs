@@ -330,6 +330,7 @@ pub(crate) fn replay(
             rates: Vec::new(),
             refused: Vec::new(),
             machine: Vec::new(),
+            streams: Vec::new(),
         });
     Replay {
         source: source.clone(),

@@ -106,7 +106,7 @@ fn finding<'a>(summary: &'a HealthSummary, id: &str) -> &'a Finding {
     summary.findings.iter().find(|f| f.id == id).unwrap()
 }
 
-use State::{Absent, Assumed, Broken, NotExamined, Present, Working};
+use State::{Absent, Assumed, Broken, NotExamined, Present, TriedFailed, Working};
 
 // ── What a test changes in a fixture ────────────────────────────────────────
 
@@ -5666,7 +5666,7 @@ fn a_dmabuf_the_compositor_refused_is_its_own_finding_and_breaks_the_route() {
     assert!(!raised.contains(&"CAP-002"), "{raised:?}");
 
     // A buffer the instrument could not make on its own side breaks
-    // nothing and raises nothing: The route was not tried.
+    // nothing and raises nothing.
     let mut own_side = load(DMABUF_REFUSED);
     for record in &mut own_side.records {
         if let Native::Map(fields) = &mut record.payload {
@@ -5681,11 +5681,286 @@ fn a_dmabuf_the_compositor_refused_is_its_own_finding_and_breaks_the_route() {
     let ext = route(&summary, Function::Capture, "ext_image_copy_capture");
     assert_ne!(ext.state, Broken);
     assert!(!ids(&summary).contains(&"CAP-014"));
+    // It was tried, though: The label says that, and not that nothing
+    // looked, with the reason beside it.
+    assert_eq!(ext.state, TriedFailed);
+    assert_eq!(ext.state.label(), "tried and failed");
+    assert_eq!(function(&summary, Function::Capture).state, TriedFailed);
+    assert!(!summary.fails(true));
+    let text = to_text(&summary);
+    assert!(
+        text.lines().any(|line| line
+            .trim_start()
+            .starts_with("route: ext-image-copy-capture-v1")
+            && line.ends_with("tried and failed")),
+        "{text}"
+    );
     assert!(
         ext.statements
             .iter()
             .any(|statement| statement.text.contains("the step `render_node`")),
         "{:?}",
         ext.statements
+    );
+}
+
+/// A capture of one command that opened a portal session lists no `portal`
+/// dissector, and holds every call the session made to the portal. The portal
+/// is then read from those calls, and not given as not looked at.
+#[test]
+fn a_portal_session_the_capture_holds_is_read_as_the_portal_working() {
+    let capture = load(CAST_UNREAD);
+    assert!(capture.dissector("portal").is_none());
+    let summary = interpret(&capture);
+    let portal = function(&summary, Function::Portal);
+    assert_eq!(portal.state, Working);
+    let called = portal
+        .statements
+        .iter()
+        .find(|statement| statement.text.contains("answered 5 call(s)"))
+        .unwrap_or_else(|| panic!("{:?}", portal.statements));
+    assert!(called.text.contains("start "), "{}", called.text);
+    assert!(
+        called.text.contains("ScreenCast session"),
+        "{}",
+        called.text
+    );
+    for index in &called.records {
+        assert!(capture.records[*index].member.starts_with("portal_"));
+    }
+    let version = portal
+        .statements
+        .iter()
+        .find(|statement| statement.text == "ScreenCast is exported, version 5")
+        .unwrap();
+    assert_eq!(
+        capture.records[version.records[0]].member,
+        "screen_cast_version"
+    );
+    assert!(
+        !to_text(&summary).contains("Portal                     not examined"),
+        "{}",
+        to_text(&summary)
+    );
+}
+
+/// A session that ended in a fault shows the calls it made and the fault, and
+/// is not read as the portal working.
+#[test]
+fn a_portal_session_that_ended_in_a_fault_is_not_called_working() {
+    let mut capture = load(CAST_UNREAD);
+    let at = capture.records.len();
+    let mut fault = capture.records[at - 1].clone();
+    fault.member = "session_fault".to_owned();
+    fault.payload = Native::Map(vec![
+        ("kind".to_owned(), Native::Str("failed".to_owned())),
+        (
+            "message".to_owned(),
+            Native::Str("the portal refused the session".to_owned()),
+        ),
+    ]);
+    capture.records.push(fault);
+    let summary = interpret(&capture);
+    let portal = function(&summary, Function::Portal);
+    assert_eq!(portal.state, NotExamined);
+    let said: Vec<&str> = portal
+        .statements
+        .iter()
+        .map(|statement| statement.text.as_str())
+        .collect();
+    assert!(
+        said.iter()
+            .any(|text| text.contains("was called for 5 call(s)")),
+        "{said:?}"
+    );
+    assert!(
+        said.contains(
+            &"the ScreenCast session ended in a fault (failed): the portal refused the session"
+        ),
+        "{said:?}"
+    );
+}
+
+/// `--modifiers all` on a node that lists no modifier offers no DMA-BUF
+/// format, and the summary says so on the route, with the record it rests on.
+#[test]
+fn modifiers_all_on_a_node_that_lists_none_is_said_on_the_route() {
+    let mut capture = load(GNOME_CAST);
+    for record in &mut capture.records {
+        if record.member == "stream_connect" {
+            record.payload = Native::Map(vec![(
+                "modifiers".to_owned(),
+                Native::Map(vec![
+                    ("asked".to_owned(), Native::Str("all".to_owned())),
+                    ("offered".to_owned(), Native::List(Vec::new())),
+                    (
+                        "note".to_owned(),
+                        Native::Str("the node lists no modifier".to_owned()),
+                    ),
+                ]),
+            )]);
+        }
+        if record.member == "node_param"
+            && let Native::Map(fields) = &mut record.payload
+        {
+            fields.retain(|(key, _)| key != "modifiers");
+        }
+    }
+    let summary = interpret(&capture);
+    let cast = route(&summary, Function::Capture, "screen_cast_portal");
+    let said = cast
+        .statements
+        .iter()
+        .find(|statement| {
+            statement
+                .text
+                .starts_with("--modifiers all found no modifier")
+        })
+        .unwrap_or_else(|| panic!("{:?}", cast.statements));
+    assert!(
+        said.text.ends_with(": the node lists no modifier"),
+        "{}",
+        said.text
+    );
+    assert_ne!(said.records, Vec::<usize>::new());
+    for index in &said.records {
+        assert!(matches!(
+            capture.records[*index].member.as_str(),
+            "stream_connect" | "node_param"
+        ));
+    }
+
+    // A capture that did not ask for every modifier says nothing of it.
+    let plain = interpret(&load(GNOME_CAST));
+    let cast = route(&plain, Function::Capture, "screen_cast_portal");
+    assert!(
+        cast.statements
+            .iter()
+            .all(|statement| !statement.text.contains("--modifiers all"))
+    );
+}
+
+/// What the stream was negotiated to is in the portal route's statements: The
+/// format and the buffers, each `Format` the stream was handed and its
+/// states, each on the records it rests on.
+#[test]
+fn the_portal_route_says_what_the_stream_negotiated_and_the_states_it_entered() {
+    let capture = load(GNOME_CAST);
+    let summary = interpret(&capture);
+    let cast = route(&summary, Function::Capture, "screen_cast_portal");
+    let said = |start: &str| -> &Statement {
+        cast.statements
+            .iter()
+            .find(|statement| statement.text.starts_with(start))
+            .unwrap_or_else(|| panic!("{start}: {:?}", cast.statements))
+    };
+    let negotiated = said("Negotiated: BGRx (DRM XR24");
+    assert!(negotiated.text.contains("modifier 0x100000000000002"));
+    assert!(
+        negotiated
+            .records
+            .iter()
+            .any(|index| capture.records[*index].member == "buffer")
+    );
+    assert!(
+        negotiated
+            .records
+            .iter()
+            .any(|index| capture.records[*index].member == "param_changed")
+    );
+    assert!(
+        said("Buffer data: DmaBuf")
+            .text
+            .contains("1 plane(s) of a DMA-BUF")
+    );
+    let states = said("Stream states: connecting, paused, streaming");
+    assert!(
+        states
+            .records
+            .iter()
+            .all(|index| capture.records[*index].member == "state_changed")
+    );
+    assert!(
+        said("Formats the stream was handed: BGRx 2560x1440")
+            .text
+            .contains("renegotiated 0 time(s)")
+    );
+}
+
+/// A screen cast capture with the record a hold of buffers ends with, as the
+/// client writes it, after the last buffer.
+fn cast_that_held_buffers(why: &str) -> Capture {
+    let mut capture = load(GNOME_CAST);
+    let mut record = capture
+        .records
+        .iter()
+        .rfind(|r| r.member == "buffer")
+        .unwrap()
+        .clone();
+    record.member = "buffers_released".to_owned();
+    record.batch_ref = None;
+    let number = |name: &str, value: u64| (name.to_owned(), Native::U64(value));
+    record.payload = Native::Map(vec![
+        number("held", 6),
+        ("asked".to_owned(), Native::Str("all".to_owned())),
+        number("hold_for_ms", 2000),
+        number("held_for_ns", 2_003_000_000),
+        number("none_arrived_for_ns", 1_950_000_000),
+        number("returned_meanwhile", 0),
+        ("why".to_owned(), Native::Str(why.to_owned())),
+    ]);
+    capture.records.push(record);
+    capture
+}
+
+#[test]
+fn buffers_the_consumer_held_are_said_on_the_portal_route_with_how_long_nothing_came() {
+    let capture = cast_that_held_buffers("hold_time_over");
+    let summary = interpret(&capture);
+    let cast = route(&summary, Function::Capture, "screen_cast_portal");
+    let said = cast
+        .statements
+        .iter()
+        .find(|statement| {
+            statement
+                .text
+                .starts_with("Buffers held: 6 (asked for all)")
+        })
+        .unwrap_or_else(|| panic!("{:?}", cast.statements));
+    assert!(
+        said.text.contains("kept 2003.0 ms, of the 2000 ms asked"),
+        "{}",
+        said.text
+    );
+    assert!(
+        said.text.contains("given back when the time was up"),
+        "{}",
+        said.text
+    );
+    assert!(
+        said.text
+            .contains("none arrived to be held in the last 1950.0 ms"),
+        "{}",
+        said.text
+    );
+    let [index] = said.records[..] else {
+        panic!("{:?}", said.records);
+    };
+    assert_eq!(capture.records[index].member, "buffers_released");
+    // A read that ended before the time was up says that instead.
+    let ended = interpret(&cast_that_held_buffers("read_ended"));
+    let cast = route(&ended, Function::Capture, "screen_cast_portal");
+    assert!(
+        cast.statements
+            .iter()
+            .any(|s| s.text.contains("given back when the read ended"))
+    );
+    // A capture of a run that held nothing says nothing of it.
+    let plain = interpret(&load(GNOME_CAST));
+    let cast = route(&plain, Function::Capture, "screen_cast_portal");
+    assert!(
+        cast.statements
+            .iter()
+            .all(|s| !s.text.starts_with("Buffers held"))
     );
 }

@@ -23,6 +23,8 @@ use super::drm_modifier::{self, Layout, ModifiersOffered};
 use super::marker_read::{self, Geometry, Looked};
 use super::portal_screencast::{FINDING_PREFIX, MECHANISM_ID};
 use super::spa_pod;
+use std::time::Duration;
+
 use crate::record::{Initiative, Kind, Native, Phase, Record, Resource};
 use crate::timing::{ClockSource, Stamp};
 
@@ -214,6 +216,171 @@ pub(crate) enum StreamMember {
         how: &'static str,
         detail: Option<String>,
     },
+    /// The buffers a consumer that was asked to hold them gave back.
+    BuffersReleased(Released),
+}
+
+/// What a consumer that holds buffers was asked to hold, and for how long:
+/// How many of the buffers it is given it keeps (`None` is every one that
+/// comes while it holds), and how long it keeps them from the first.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct HoldPlan {
+    pub count: Option<u64>,
+    pub for_: Duration,
+}
+
+/// How many buffers `--hold-buffers` keeps: A number, or `all` of them.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum HoldCount {
+    Some(u64),
+    All,
+}
+
+impl std::str::FromStr for HoldCount {
+    type Err = String;
+
+    fn from_str(text: &str) -> Result<Self, Self::Err> {
+        if text.trim().eq_ignore_ascii_case("all") {
+            return Ok(Self::All);
+        }
+        match text.trim().parse::<u64>() {
+            Ok(0) | Err(_) => Err(format!(
+                "`{text}` is not a count of buffers to hold: Give a number from 1, or all"
+            )),
+            Ok(count) => Ok(Self::Some(count)),
+        }
+    }
+}
+
+impl HoldPlan {
+    /// What was asked, as the record says it.
+    fn asked(&self) -> String {
+        self.count
+            .map_or_else(|| "all".to_owned(), |count| count.to_string())
+    }
+}
+
+/// Why held buffers were given back.
+pub(crate) const RELEASED_WHEN_TIME_WAS_UP: &str = "hold_time_over";
+pub(crate) const RELEASED_WHEN_READ_ENDED: &str = "read_ended";
+
+/// The buffers a consumer held and gave back, and what the producer did
+/// meanwhile: This is the observation, since a producer that is short of
+/// buffers while its consumer holds them all may stop sending.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct Released {
+    /// How many buffers were held, and how many the command asked to hold
+    /// (a number or `all`) for how long.
+    pub held: u64,
+    pub asked: String,
+    pub hold_for_ms: u64,
+    /// From the arrival of the first held buffer to the release.
+    pub held_for_ns: u64,
+    /// From the arrival of the last held buffer to the release: How long
+    /// nothing was held back that arrived, which is how long the producer
+    /// had no buffer of its own to send in.
+    pub none_arrived_for_ns: u64,
+    /// Buffers that came while others were held and were given back at
+    /// once, since the count asked for was reached.
+    pub returned_meanwhile: u64,
+    pub why: &'static str,
+}
+
+/// The buffers held, of whatever type the client keeps them as, and the
+/// decisions about them. It holds no buffer itself in a test.
+#[derive(Debug)]
+pub(crate) struct Hold<B> {
+    plan: HoldPlan,
+    held: Vec<B>,
+    first_ns: Option<u64>,
+    last_ns: u64,
+    node_id: u32,
+    returned_meanwhile: u64,
+    done: bool,
+}
+
+impl<B> Hold<B> {
+    pub(crate) fn new(plan: HoldPlan) -> Self {
+        Self {
+            plan,
+            held: Vec::new(),
+            first_ns: None,
+            last_ns: 0,
+            node_id: 0,
+            returned_meanwhile: 0,
+            done: false,
+        }
+    }
+
+    /// Whether the next buffer is to be kept: Not once the hold was given
+    /// back, and not past the count asked for.
+    pub(crate) fn wants(&self) -> bool {
+        !self.done
+            && self
+                .plan
+                .count
+                .is_none_or(|count| (self.held.len() as u64) < count)
+    }
+
+    /// Keep a buffer that arrived at `arrival_ns` on the stream of `node_id`.
+    pub(crate) fn keep(&mut self, buffer: B, node_id: u32, arrival_ns: u64) {
+        if self.first_ns.is_none() {
+            self.first_ns = Some(arrival_ns);
+            self.node_id = node_id;
+        }
+        self.last_ns = arrival_ns;
+        self.held.push(buffer);
+    }
+
+    /// A buffer that came while others were held and was given back at once.
+    pub(crate) fn returned_at_once(&mut self) {
+        if self.first_ns.is_some() && !self.done {
+            self.returned_meanwhile += 1;
+        }
+    }
+
+    /// Whether buffers are held and not yet given back: A read is not over
+    /// while they are.
+    pub(crate) fn pending(&self) -> bool {
+        !self.done && !self.held.is_empty()
+    }
+
+    /// Whether the time asked for has gone by since the first buffer was held.
+    pub(crate) fn due(&self, now_ns: u64) -> bool {
+        self.pending()
+            && self.first_ns.is_some_and(|first| {
+                u128::from(now_ns.saturating_sub(first)) >= self.plan.for_.as_nanos()
+            })
+    }
+
+    /// Give the held buffers back, at `now_ns`: Them, to be dropped by the
+    /// caller where it is safe to, and the record of it, with the node of
+    /// the first buffer held. Nothing when none is held. A hold is given
+    /// back once, and the buffers after it are not held.
+    pub(crate) fn release(&mut self, now_ns: u64, why: &'static str) -> Option<(Vec<B>, Seen)> {
+        if !self.pending() {
+            return None;
+        }
+        self.done = true;
+        let first = self.first_ns.unwrap_or(now_ns);
+        let released = Released {
+            held: self.held.len() as u64,
+            asked: self.plan.asked(),
+            hold_for_ms: u64::try_from(self.plan.for_.as_millis()).unwrap_or(u64::MAX),
+            held_for_ns: now_ns.saturating_sub(first),
+            none_arrived_for_ns: now_ns.saturating_sub(self.last_ns),
+            returned_meanwhile: self.returned_meanwhile,
+            why,
+        };
+        Some((
+            std::mem::take(&mut self.held),
+            Seen {
+                node_id: self.node_id,
+                arrival_ns: now_ns,
+                member: StreamMember::BuffersReleased(released),
+            },
+        ))
+    }
 }
 
 fn region(found: Region) -> Native {
@@ -383,6 +550,25 @@ fn optional_text(fields: &mut Vec<(String, Native)>, key: &str, text: Option<&st
     }
 }
 
+/// The record of buffers given back after they were held.
+fn released_payload(released: &Released) -> Native {
+    Native::Map(vec![
+        ("held".to_owned(), Native::U64(released.held)),
+        ("asked".to_owned(), Native::Str(released.asked.clone())),
+        ("hold_for_ms".to_owned(), Native::U64(released.hold_for_ms)),
+        ("held_for_ns".to_owned(), Native::U64(released.held_for_ns)),
+        (
+            "none_arrived_for_ns".to_owned(),
+            Native::U64(released.none_arrived_for_ns),
+        ),
+        (
+            "returned_meanwhile".to_owned(),
+            Native::U64(released.returned_meanwhile),
+        ),
+        ("why".to_owned(), Native::Str(released.why.to_owned())),
+    ])
+}
+
 /// What a member is called, what kind of record it is, and its payload.
 fn described(member: &StreamMember, node_id: u32) -> (&'static str, Kind, Native) {
     match member {
@@ -483,6 +669,9 @@ fn described(member: &StreamMember, node_id: u32) -> (&'static str, Kind, Native
             let mut fields = vec![("how".to_owned(), Native::Str((*how).to_owned()))];
             optional_text(&mut fields, "detail", detail.as_deref());
             ("stream_closed", Kind::Event, Native::Map(fields))
+        }
+        StreamMember::BuffersReleased(released) => {
+            ("buffers_released", Kind::Event, released_payload(released))
         }
         // Written by `marker_read`, which every capture route shares, and
         // never reaches here.
@@ -2160,5 +2349,122 @@ mod tests {
             ),
             connect,
         );
+    }
+
+    const MS: u64 = 1_000_000;
+
+    fn plan(count: Option<u64>, ms: u64) -> HoldPlan {
+        HoldPlan {
+            count,
+            for_: Duration::from_millis(ms),
+        }
+    }
+
+    #[test]
+    fn a_hold_keeps_the_count_asked_for_and_lets_the_rest_go_back_at_once() {
+        let mut hold: Hold<u32> = Hold::new(plan(Some(2), 100));
+        assert!(hold.wants());
+        assert!(!hold.pending() && !hold.due(10_000 * MS));
+        // A buffer given back before any is held is not one that came meanwhile.
+        hold.returned_at_once();
+        hold.keep(1, 87, 10 * MS);
+        assert!(hold.pending() && hold.wants());
+        hold.keep(2, 87, 30 * MS);
+        assert!(!hold.wants());
+        hold.returned_at_once();
+        hold.returned_at_once();
+        // Not due until the time has gone by from the first held, not the last.
+        assert!(!hold.due(109 * MS));
+        assert!(hold.due(110 * MS));
+
+        let (buffers, seen) = hold.release(115 * MS, RELEASED_WHEN_TIME_WAS_UP).unwrap();
+        assert_eq!(buffers, [1, 2]);
+        assert_eq!((seen.node_id, seen.arrival_ns), (87, 115 * MS));
+        let StreamMember::BuffersReleased(released) = seen.member else {
+            panic!("a release is a member of its own");
+        };
+        assert_eq!(
+            released,
+            Released {
+                held: 2,
+                asked: "2".to_owned(),
+                hold_for_ms: 100,
+                held_for_ns: 105 * MS,
+                none_arrived_for_ns: 85 * MS,
+                returned_meanwhile: 2,
+                why: "hold_time_over",
+            }
+        );
+        // It is given back once, and what comes after it is not held.
+        assert!(!hold.pending() && !hold.wants() && !hold.due(1_000 * MS));
+        assert!(hold.release(120 * MS, RELEASED_WHEN_READ_ENDED).is_none());
+    }
+
+    #[test]
+    fn a_hold_of_all_keeps_every_buffer_until_it_is_given_back_and_a_read_that_ends_first_gives_them_back()
+     {
+        let mut hold: Hold<u32> = Hold::new(plan(None, 2_000));
+        for at in 0..50 {
+            assert!(hold.wants());
+            hold.keep(at, 3, at as u64 * MS);
+        }
+        assert!(!hold.due(1_000 * MS));
+        let (buffers, seen) = hold.release(60 * MS, RELEASED_WHEN_READ_ENDED).unwrap();
+        assert_eq!(buffers.len(), 50);
+        let StreamMember::BuffersReleased(released) = seen.member else {
+            panic!("a release is a member of its own");
+        };
+        assert_eq!((released.asked.as_str(), released.held), ("all", 50));
+        assert_eq!(released.why, "read_ended");
+        assert_eq!(released.none_arrived_for_ns, 11 * MS);
+        // A hold that kept nothing has nothing to give back and no record.
+        let mut empty: Hold<u32> = Hold::new(plan(None, 1));
+        assert!(empty.release(5, RELEASED_WHEN_READ_ENDED).is_none());
+    }
+
+    #[test]
+    fn a_release_is_a_record_of_its_own_and_no_buffer_of_the_stream() {
+        let mut held: Hold<u32> = Hold::new(plan(Some(1), 50));
+        held.keep(1, 64, 5 * MS);
+        let (_, seen) = held.release(60 * MS, RELEASED_WHEN_TIME_WAS_UP).unwrap();
+        let record = member_to_record(&seen.member, seen.node_id, 0, seen.arrival_ns);
+        assert_eq!(record.member, "buffers_released");
+        assert_eq!(record.batch_ref, None);
+        assert_eq!(record.resource.as_ref().map(|r| r.id), Some(64));
+        let number = |key: &str| record.field(key).and_then(Native::as_u64);
+        assert_eq!(number("held"), Some(1));
+        assert_eq!(number("held_for_ns"), Some(55 * MS));
+        assert_eq!(number("hold_for_ms"), Some(50));
+        assert_eq!(record.field("asked").and_then(Native::as_str), Some("1"));
+        assert_eq!(
+            record.field("why").and_then(Native::as_str),
+            Some("hold_time_over")
+        );
+        // It does not count as a buffer: The numbering of buffers goes on.
+        let mut numbering = Numbering::default();
+        let records = numbering.records_of(&[
+            Seen {
+                node_id: 64,
+                arrival_ns: 1,
+                member: StreamMember::Buffer(sample::buffer(MEM_FD, 1, 5, 1)),
+            },
+            seen,
+            Seen {
+                node_id: 64,
+                arrival_ns: 99,
+                member: StreamMember::Buffer(sample::buffer(MEM_FD, 2, 5, 1)),
+            },
+        ]);
+        let batches: Vec<Option<u64>> = records.iter().map(|r| r.batch_ref).collect();
+        assert_eq!(batches, [Some(0), None, Some(1)]);
+    }
+
+    #[test]
+    fn the_count_to_hold_is_a_number_from_one_or_all() {
+        assert_eq!("3".parse::<HoldCount>(), Ok(HoldCount::Some(3)));
+        assert_eq!(" ALL ".parse::<HoldCount>(), Ok(HoldCount::All));
+        for bad in ["0", "-1", "some", ""] {
+            assert!(bad.parse::<HoldCount>().is_err(), "{bad}");
+        }
     }
 }

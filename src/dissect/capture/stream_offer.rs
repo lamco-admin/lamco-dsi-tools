@@ -74,10 +74,8 @@ const CHOICE_FLAGS: u32 = 4;
 /// modifier, since it is the side that allocates.
 const MODIFIER_PROP_FLAGS: u32 = (1 << 3) | (1 << 4);
 
-/// The pixel formats offered, in order of preference, as `enum
-/// spa_video_format`: `BGRx`, `BGRA`, `RGBx`, `RGBA`. They are the four
-/// 8-bit formats GNOME and KDE screen casts are produced in.
-pub(crate) const PIXEL_FORMATS: [u32; 4] = [8, 12, 7, 11];
+#[cfg(test)]
+use super::pixel_formats::PIXEL_FORMATS;
 
 /// The modifiers offered with each DMA-BUF format unless a command says
 /// otherwise: `DRM_FORMAT_MOD_INVALID` (the modifier is implicit) and
@@ -172,15 +170,15 @@ pub(crate) fn video_format(pixel_format: u32, modifiers: &[u64]) -> Vec<u8> {
 /// two default modifiers, then every pixel format as memory.
 #[cfg(test)]
 pub(crate) fn accepted_formats() -> Vec<Vec<u8>> {
-    offer(&ModifierChoice::Auto, false, None).formats
+    offer(&PIXEL_FORMATS, &ModifierChoice::Auto, false, None).formats
 }
 
 /// The formats of a consumer that takes memory only: Every pixel format with
 /// no modifier property.
-pub(crate) fn memory_formats() -> Vec<Vec<u8>> {
-    PIXEL_FORMATS
-        .into_iter()
-        .map(|pixel_format| video_format(pixel_format, &[]))
+pub(crate) fn memory_formats(pixel_formats: &[u32]) -> Vec<Vec<u8>> {
+    pixel_formats
+        .iter()
+        .map(|pixel_format| video_format(*pixel_format, &[]))
         .collect()
 }
 
@@ -220,8 +218,46 @@ pub(crate) fn listed_by_node(params: &[Vec<u8>]) -> Vec<(u32, Vec<u64>)> {
     by_format
 }
 
-const NODE_NOT_READ: &str = "the node's formats were not read before the stream was connected,                              so the two default modifiers were offered";
-const NODE_LISTS_NONE: &str = "the node lists no modifier for any of the four pixel formats the                                instrument offers, so no DMA-BUF format was offered";
+const NODE_NOT_READ: &str = "the node's formats were not read before the stream was connected, \
+     so the two default modifiers were offered";
+const NODE_LISTS_NONE: &str = "the node lists no modifier for any of the four pixel formats the \
+     instrument offers, so no DMA-BUF format was offered";
+
+/// Whether a node's `EnumFormat` parameters list a modifier for none of the
+/// pixel formats the instrument offers, which is what an offer of `all` is
+/// then made of: Memory formats alone. A node that has listed nothing yet is
+/// one of them.
+pub(crate) fn lists_no_dmabuf_format(params: &[Vec<u8>], pixel_formats: &[u32]) -> bool {
+    let listed = listed_by_node(params);
+    !pixel_formats.iter().any(|pixel_format| {
+        listed
+            .iter()
+            .any(|(known, modifiers)| known == pixel_format && !modifiers.is_empty())
+    })
+}
+
+impl Offer {
+    /// Say that the node's formats were read a second time, `after_ms`
+    /// milliseconds after the first answer listed no modifier, and what the
+    /// second showed. The record of the connection then holds both, so that
+    /// a run that asked for DMA-BUFs and got memory says which of the two
+    /// readings it rests on.
+    pub(crate) fn note_reread(&mut self, after_ms: u64) {
+        let note = if self.modifiers.by_format.is_empty() {
+            format!(
+                "the node listed no modifier for any of the four pixel formats the instrument \
+                 offers, and listed none when its formats were read again {after_ms} ms later, so \
+                 no DMA-BUF format was offered"
+            )
+        } else {
+            format!(
+                "the node listed no modifier when its formats were first read, and listed them \
+                 when they were read again {after_ms} ms later; the later reading was offered"
+            )
+        };
+        self.modifiers.note = Some(note);
+    }
+}
 
 /// The offer of a connection. `asked` is what the command said of
 /// modifiers; `memory_only` is a consumer that takes no DMA-BUF, which
@@ -234,13 +270,14 @@ const NODE_LISTS_NONE: &str = "the node lists no modifier for any of the four pi
 /// formats falls back to the default and says so, and so does `all` on a
 /// node that lists no modifier, which then offers memory alone.
 pub(crate) fn offer(
+    pixel_formats: &[u32],
     asked: &ModifierChoice,
     memory_only: bool,
     node_formats: Option<&[Vec<u8>]>,
 ) -> Offer {
     if memory_only {
         return Offer {
-            formats: memory_formats(),
+            formats: memory_formats(pixel_formats),
             modifiers: ModifiersOffered {
                 asked: asked.clone(),
                 by_format: Vec::new(),
@@ -249,9 +286,9 @@ pub(crate) fn offer(
         };
     }
     let same_for_each = |modifiers: &[u64]| -> Vec<(u32, Vec<u64>)> {
-        PIXEL_FORMATS
-            .into_iter()
-            .map(|pixel_format| (pixel_format, modifiers.to_vec()))
+        pixel_formats
+            .iter()
+            .map(|pixel_format| (*pixel_format, modifiers.to_vec()))
             .collect()
     };
     let (by_format, note) = match (asked, node_formats) {
@@ -261,12 +298,12 @@ pub(crate) fn offer(
         (ModifierChoice::All, None) => (same_for_each(&MODIFIERS), Some(NODE_NOT_READ)),
         (ModifierChoice::All, Some(params)) => {
             let listed = listed_by_node(params);
-            let offered: Vec<(u32, Vec<u64>)> = PIXEL_FORMATS
-                .into_iter()
+            let offered: Vec<(u32, Vec<u64>)> = pixel_formats
+                .iter()
                 .filter_map(|pixel_format| {
                     listed
                         .iter()
-                        .find(|(known, modifiers)| *known == pixel_format && !modifiers.is_empty())
+                        .find(|(known, modifiers)| known == pixel_format && !modifiers.is_empty())
                         .cloned()
                 })
                 .collect();
@@ -277,7 +314,7 @@ pub(crate) fn offer(
     let formats = by_format
         .iter()
         .map(|(pixel_format, modifiers)| video_format(*pixel_format, modifiers))
-        .chain(memory_formats())
+        .chain(memory_formats(pixel_formats))
         .collect();
     Offer {
         formats,
@@ -417,7 +454,10 @@ mod tests {
 
     #[test]
     fn a_consumer_of_memory_only_offers_no_modifier_and_takes_no_dma_buf() {
-        let offered: Vec<Native> = memory_formats().iter().map(|pod| parse(pod)).collect();
+        let offered: Vec<Native> = memory_formats(&PIXEL_FORMATS)
+            .iter()
+            .map(|pod| parse(pod))
+            .collect();
         assert_eq!(offered.len(), 4);
         assert!(
             offered
@@ -425,7 +465,7 @@ mod tests {
                 .all(|format| property(format, "modifier").is_none())
         );
         // The four are the second half of the full offer, byte for byte.
-        assert_eq!(memory_formats(), accepted_formats()[4..]);
+        assert_eq!(memory_formats(&PIXEL_FORMATS), accepted_formats()[4..]);
 
         let all = buffer_requirements();
         let memory = memory_requirements();
@@ -486,7 +526,7 @@ mod tests {
 
     #[test]
     fn the_default_offer_is_the_one_made_before_there_was_a_choice() {
-        let default = offer(&ModifierChoice::Auto, false, None);
+        let default = offer(&PIXEL_FORMATS, &ModifierChoice::Auto, false, None);
         assert_eq!(default.formats, accepted_formats());
         assert_eq!(default.formats.len(), 8);
         // The first DMA-BUF format, byte for byte: BGRx with the Enum
@@ -509,20 +549,28 @@ mod tests {
         );
         // The node's formats change nothing unless they were asked for.
         let node = [video_format(8, &[0x0100_0000_0000_0009])];
-        assert_eq!(offer(&ModifierChoice::Auto, false, Some(&node)), default);
+        assert_eq!(
+            offer(&PIXEL_FORMATS, &ModifierChoice::Auto, false, Some(&node)),
+            default
+        );
     }
 
     #[test]
     fn linear_and_a_list_offer_exactly_those_for_every_pixel_format() {
-        let linear = offer(&ModifierChoice::Linear, false, None);
+        let linear = offer(&PIXEL_FORMATS, &ModifierChoice::Linear, false, None);
         assert_eq!(linear.formats.len(), 8);
         for pod in &linear.formats[..4] {
             assert_eq!(alternatives(pod), [0]);
         }
-        assert_eq!(linear.formats[4..], memory_formats());
+        assert_eq!(linear.formats[4..], memory_formats(&PIXEL_FORMATS));
 
         let tiled = 0x0100_0000_0000_0009;
-        let listed = offer(&ModifierChoice::Listed(vec![tiled, 0]), false, None);
+        let listed = offer(
+            &PIXEL_FORMATS,
+            &ModifierChoice::Listed(vec![tiled, 0]),
+            false,
+            None,
+        );
         for pod in &listed.formats[..4] {
             assert_eq!(alternatives(pod), [tiled, 0]);
             // The first of a list is the default of the choice.
@@ -556,7 +604,7 @@ mod tests {
                 (39, vec![tiled])
             ]
         );
-        let all = offer(&ModifierChoice::All, false, Some(&node));
+        let all = offer(&PIXEL_FORMATS, &ModifierChoice::All, false, Some(&node));
         assert_eq!(
             all.modifiers.by_format,
             [
@@ -572,25 +620,132 @@ mod tests {
             [tiled, compressed, drm_modifier::INVALID]
         );
         assert_eq!(alternatives(&all.formats[1]), [tiled]);
-        assert_eq!(all.formats[2..], memory_formats());
+        assert_eq!(all.formats[2..], memory_formats(&PIXEL_FORMATS));
     }
 
     #[test]
     fn all_says_when_the_node_was_not_read_or_lists_no_modifier() {
-        let unread = offer(&ModifierChoice::All, false, None);
+        let unread = offer(&PIXEL_FORMATS, &ModifierChoice::All, false, None);
         assert_eq!(unread.formats, accepted_formats());
         assert!(unread.modifiers.note.unwrap().contains("were not read"));
 
         let memory_node = [video_format(8, &[])];
-        let none = offer(&ModifierChoice::All, false, Some(&memory_node));
-        assert_eq!(none.formats, memory_formats());
+        let none = offer(
+            &PIXEL_FORMATS,
+            &ModifierChoice::All,
+            false,
+            Some(&memory_node),
+        );
+        assert_eq!(none.formats, memory_formats(&PIXEL_FORMATS));
         assert_eq!(none.modifiers.by_format, Vec::new());
         assert!(none.modifiers.note.unwrap().contains("lists no modifier"));
 
         // A consumer of memory only offers no modifier whatever was asked.
-        let memory_only = offer(&ModifierChoice::All, true, Some(&memory_node));
-        assert_eq!(memory_only.formats, memory_formats());
+        let memory_only = offer(
+            &PIXEL_FORMATS,
+            &ModifierChoice::All,
+            true,
+            Some(&memory_node),
+        );
+        assert_eq!(memory_only.formats, memory_formats(&PIXEL_FORMATS));
         assert_eq!(memory_only.modifiers.note, None);
+    }
+
+    #[test]
+    fn a_node_with_no_modifier_for_the_four_formats_is_told_from_one_that_has_one() {
+        let none = |params: &[Vec<u8>]| lists_no_dmabuf_format(params, &PIXEL_FORMATS);
+        assert!(none(&[]));
+        assert!(none(&[video_format(8, &[])]));
+        // A format the instrument does not offer, with a modifier, is no
+        // DMA-BUF format of the instrument's.
+        assert!(none(&[video_format(39, &[0])]));
+        assert!(!none(&[
+            video_format(8, &[]),
+            video_format(11, &[0x0100_0000_0000_0009])
+        ]));
+        // What is offered is what the command named: A node that lists a
+        // modifier for BGRx alone has none for a consumer of RGBx.
+        let bgrx_only = [video_format(8, &[0])];
+        assert!(!lists_no_dmabuf_format(&bgrx_only, &[8]));
+        assert!(lists_no_dmabuf_format(&bgrx_only, &[7]));
+    }
+
+    #[test]
+    fn the_formats_a_consumer_names_are_offered_in_its_order_as_dma_buf_and_then_as_memory() {
+        let consumer = [7, 8];
+        let offered = offer(&consumer, &ModifierChoice::Auto, false, None);
+        assert_eq!(offered.formats.len(), 4);
+        let pixel_names: Vec<String> = offered
+            .formats
+            .iter()
+            .map(|pod| {
+                name_at(&parse(pod), "format", &["value", "name"])
+                    .unwrap()
+                    .to_owned()
+            })
+            .collect();
+        assert_eq!(pixel_names, ["RGBx", "BGRx", "RGBx", "BGRx"]);
+        let with_modifier: Vec<bool> = offered
+            .formats
+            .iter()
+            .map(|pod| property(&parse(pod), "modifier").is_some())
+            .collect();
+        assert_eq!(with_modifier, [true, true, false, false]);
+        assert_eq!(
+            offered
+                .modifiers
+                .by_format
+                .iter()
+                .map(|(id, _)| *id)
+                .collect::<Vec<_>>(),
+            [7, 8]
+        );
+        assert_eq!(offered.formats[2..], memory_formats(&consumer));
+
+        // A consumer of memory only offers its formats and no modifier, and
+        // `all` offers back only what the node lists for the formats named.
+        let memory = offer(&consumer, &ModifierChoice::Auto, true, None);
+        assert_eq!(memory.formats, memory_formats(&consumer));
+        let node = [
+            video_format(8, &[0x0100_0000_0000_0009]),
+            video_format(11, &[0]),
+        ];
+        let all = offer(&consumer, &ModifierChoice::All, false, Some(&node));
+        assert_eq!(all.modifiers.by_format, [(8, vec![0x0100_0000_0000_0009])]);
+        let no_match = offer(&[7], &ModifierChoice::All, false, Some(&node));
+        assert_eq!(no_match.modifiers.by_format, Vec::new());
+        assert!(no_match.modifiers.note.is_some());
+
+        // The default is the offer made before there was a choice.
+        assert_eq!(
+            offer(&PIXEL_FORMATS, &ModifierChoice::Auto, false, None).formats,
+            accepted_formats()
+        );
+    }
+
+    #[test]
+    fn a_second_reading_of_the_node_is_said_in_the_note_with_what_it_showed() {
+        let memory_node = [video_format(8, &[])];
+        let mut still_none = offer(
+            &PIXEL_FORMATS,
+            &ModifierChoice::All,
+            false,
+            Some(&memory_node),
+        );
+        still_none.note_reread(100);
+        let note = still_none.modifiers.note.unwrap();
+        assert!(note.contains("listed none when its formats were read again 100 ms later"));
+        assert!(note.contains("no DMA-BUF format was offered"));
+
+        let late = [
+            video_format(8, &[]),
+            video_format(8, &[0x0100_0000_0000_0009]),
+        ];
+        let mut found = offer(&PIXEL_FORMATS, &ModifierChoice::All, false, Some(&late));
+        found.note_reread(100);
+        let note = found.modifiers.note.unwrap();
+        assert!(note.contains("listed them when they were read again 100 ms later"));
+        assert_eq!(found.modifiers.by_format.len(), 1);
     }
 
     #[test]

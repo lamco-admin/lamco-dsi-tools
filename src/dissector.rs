@@ -22,6 +22,7 @@ use crate::record::Record;
 use crate::soak::{Compositor, MachineBetween};
 use crate::soak::{StreamPlan, StreamReport};
 use crate::timing::{self, ClockIdentity, MeasuredDuration, Stamp};
+use std::time::Duration;
 
 /// What the instrument can do with a mechanism, and how it is addressed.
 ///
@@ -547,10 +548,32 @@ pub(crate) async fn capture_within(
     dissector: &mut dyn Dissector,
     budget: &WorkingTime<'_>,
 ) -> Taken {
+    capture_within_after(tool, dissector, budget, None).await
+}
+
+/// As [`capture_within`], with a quiet window first when `quiet` is given:
+/// The command holds still for that long with nothing capturing, and the
+/// machine's state is read at both ends of it (`reference_start` and
+/// `reference_end`), so that what the compositor spent on the capture can be
+/// told from what it spends unasked over the same time. The wait is the
+/// command's window and not its working time, and it is part of the
+/// capture's own window. A window made for a test reads no state, and then
+/// waits for nothing.
+pub(crate) async fn capture_within_after(
+    tool: &'static str,
+    dissector: &mut dyn Dissector,
+    budget: &WorkingTime<'_>,
+    quiet: Option<Duration>,
+) -> Taken {
     let mut observation = Observation::begin(tool);
     // A program's command line asks for the machine's state at both ends of
     // every such capture; a window made for a test asks for none.
     let machine_read = budget.window().machine_is_read();
+    if let Some(quiet) = quiet.filter(|_| machine_read) {
+        observation.note_machine_state(machine_cost::REFERENCE_START);
+        budget.window().elapse(quiet).await;
+        observation.note_machine_state(machine_cost::REFERENCE_END);
+    }
     if machine_read {
         observation.note_machine_state("start");
     }
@@ -987,6 +1010,69 @@ mod tests {
         let spent = machine_cost::over_window(&taken.capture.records).unwrap();
         assert_eq!((spent.from.record, spent.to.record), (0, 3));
         assert!(spent.elapsed_ns >= 40_000_000);
+    }
+
+    /// A quiet window asked for comes first: The machine's state is read at
+    /// both ends of a wait in which nothing records, then at both ends of the
+    /// run, and the figures of the run leave the quiet window's two readings
+    /// out. A window made for a test reads no state and waits for nothing.
+    #[tokio::test]
+    async fn a_quiet_window_is_read_at_both_ends_before_the_run_and_belongs_to_no_run() {
+        let asked = bounds(0);
+        asked.window.read_machine(None);
+        let budget = asked.working_time();
+        let quiet = std::time::Duration::from_millis(60);
+        let taken =
+            capture_within_after("dsisee", &mut windowed(&asked, 40), &budget, Some(quiet)).await;
+        let when: Vec<Option<&str>> = taken
+            .capture
+            .records
+            .iter()
+            .filter(|r| r.member == crate::soak::MEMBER)
+            .map(|r| r.field("when").and_then(crate::record::Native::as_str))
+            .collect();
+        assert_eq!(
+            when,
+            [
+                Some("reference_start"),
+                Some("reference_end"),
+                Some("start"),
+                Some("end")
+            ]
+        );
+        let records = &taken.capture.records;
+        // The dissector's own records come after the quiet window.
+        assert_eq!(records[0].member, crate::soak::MEMBER);
+        assert_eq!(records[1].member, crate::soak::MEMBER);
+        assert!(records[1].instrument_arrival_ns - records[0].instrument_arrival_ns >= 60_000_000);
+        let spent = machine_cost::over_window(records).unwrap();
+        assert_eq!(
+            (spent.from.when.as_str(), spent.to.when.as_str()),
+            ("start", "end")
+        );
+        assert_eq!(spent.readings, 2);
+        assert!(machine_cost::per_frame(records).is_some());
+
+        // Without a window that reads the machine's state nothing is read
+        // and nothing waited for.
+        let no_reading = bounds(0);
+        let budget = no_reading.working_time();
+        let before = std::time::Instant::now();
+        let taken = capture_within_after(
+            "dsisee",
+            &mut windowed(&no_reading, 0),
+            &budget,
+            Some(std::time::Duration::from_secs(5)),
+        )
+        .await;
+        assert!(before.elapsed() < std::time::Duration::from_secs(4));
+        assert!(
+            taken
+                .capture
+                .records
+                .iter()
+                .all(|r| r.member != crate::soak::MEMBER)
+        );
     }
 
     /// With an interval, readings are taken between the two ends while the

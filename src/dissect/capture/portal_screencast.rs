@@ -348,6 +348,40 @@ fn remote_record(received: &Stamp) -> Record {
 }
 
 /// A stream whose buffers were not read, with why, in the place of them.
+/// The member that holds the clock the compositor names for its presentation
+/// times, which a buffer's `pts` is set against the arrival with only where it
+/// is the clock the instrument stamps with.
+pub(crate) const PRESENTATION_CLOCK_MEMBER: &str = "presentation_clock";
+
+/// What the compositor of the session's display says its presentation clock
+/// is, as a record: Its POSIX id, or why it was not read (no display, no
+/// `wp_presentation`, no answer). The portal does not say which compositor
+/// produced the stream, so this is the display the instrument runs under.
+fn presentation_clock_payload(read: Result<u32, Fault>) -> Native {
+    let clock_id = match read {
+        Ok(id) => Native::U32(id),
+        Err(fault) => Native::not_read(fault.message),
+    };
+    Native::Map(vec![("clock_id".to_owned(), clock_id)])
+}
+
+async fn presentation_clock_record() -> Record {
+    let read = tokio::task::spawn_blocking(crate::transport::presentation_clock::read)
+        .await
+        .unwrap_or_else(|unfinished| {
+            Err(Fault::failed(format!(
+                "the thread that asked for the presentation clock did not finish: {unfinished}"
+            )))
+        });
+    Record::observed_at(
+        MECHANISM,
+        PRESENTATION_CLOCK_MEMBER,
+        Kind::Snapshot,
+        presentation_clock_payload(read),
+        crate::timing::monotonic_now_ns(),
+    )
+}
+
 fn stream_unread_record(node_id: u32, why: &str, arrival_ns: u64) -> Record {
     let mut record = Record::observed_at(
         MECHANISM,
@@ -618,6 +652,8 @@ async fn read_streams(
         },
         memory_buffers: plan.memory_buffers,
         modifiers: plan.modifiers.clone(),
+        pixel_formats: plan.pixel_formats.ids().to_vec(),
+        hold: plan.hold,
     };
     // The subscription is awaited here, once, before the read begins.
     let mut session_closed = match closed_signal_of(session).await {
@@ -795,6 +831,7 @@ async fn observe_session(
         return Err(FellShort::after(records, no_stream_fault()));
     };
     records.push(remote_record(&remote.received));
+    records.push(presentation_clock_record().await);
     // Said whether or not this build reads the stream: It is what the
     // command was asked for, and the streams' own records say what was read.
     if plan.read_markers {

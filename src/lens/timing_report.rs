@@ -124,6 +124,49 @@ pub(crate) struct TimingReport {
     /// line above and are never pooled across captures.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub machine: Vec<MachineOver>,
+    /// What each capture of a screen cast recorded of its stream's
+    /// negotiation: The format and the buffers' layout, each `Format` it was
+    /// handed, and the states it entered. Figures of time are above; these
+    /// are what the figures are of.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub streams: Vec<StreamSeen>,
+}
+
+/// How one capture's screen cast stream was negotiated, as the capture's
+/// records say it.
+#[derive(Debug, Clone, Serialize)]
+pub(crate) struct StreamSeen {
+    pub source: String,
+    pub node_id: Option<u64>,
+    pub states: Vec<String>,
+    pub negotiation: Option<cast_timing::Negotiation>,
+    pub format_history: Vec<cast_timing::FormatStep>,
+    pub renegotiations: usize,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub held: Vec<cast_timing::BuffersHeld>,
+}
+
+/// The streams of a set of captures that recorded any of a screen cast's
+/// negotiation.
+fn streams_of(captures: &[(String, Capture)]) -> Vec<StreamSeen> {
+    captures
+        .iter()
+        .filter_map(|(source, capture)| {
+            let cast = cast_timing::summarize(&capture.records);
+            if cast.states.is_empty() && cast.format_history.is_empty() && cast.buffers == 0 {
+                return None;
+            }
+            Some(StreamSeen {
+                source: source.clone(),
+                node_id: cast.node_id,
+                states: cast.states,
+                negotiation: cast.negotiation,
+                format_history: cast.format_history,
+                renegotiations: cast.renegotiations,
+                held: cast.held,
+            })
+        })
+        .collect()
 }
 
 /// What one capture's readings of the machine's state say was spent.
@@ -133,6 +176,11 @@ pub(crate) struct MachineOver {
     pub source: String,
     #[serde(flatten)]
     pub spent: machine_cost::Spent,
+    /// What the compositor spent for each captured frame, against a quiet
+    /// window taken before the run. Present for a capture that was asked for
+    /// one (`dsisee capture observe --quiet-reference`).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub per_frame: Option<machine_cost::FrameCost>,
 }
 
 /// Why two captures are not pooled.
@@ -423,7 +471,8 @@ const ABOUT_BUFFER_INTERVAL: &str = "between successive buffers of the screen ca
                                      arrived";
 const ABOUT_PTS_INTERVAL: &str = "between the pts values the producer stamped successive buffers \
                                   of the screen cast with";
-const ABOUT_PTS_TO_ARRIVAL: &str = "from a buffer's pts to its arrival";
+const ABOUT_PTS_TO_ARRIVAL: &str = "a frame's age when the instrument had it: From a buffer's pts, \
+     read as a time on the clock the compositor named for its presentation times, to its arrival";
 
 const ABOUT_INJECT_PHASE: &str = "one step of opening the libei connection dsido injected \
                                   through";
@@ -572,13 +621,50 @@ fn gather_cast(capture: &Capture, gathered: &mut Gathered) {
         ABOUT_PTS_INTERVAL,
         &intervals::successive(&cast.pts),
     );
-    // How long after the producer's time for a frame the buffer arrived is the
-    // figure a reader wants next. Its two stamps are on two clocks, so it is
-    // asked for and refused here, where the reader can see that it was.
-    if let (Some(pts), Some(arrived)) = (cast.pts.first(), cast.arrival.first()) {
-        let across = MeasuredDuration::between((*pts).clone(), (*arrived).clone());
-        gathered.add(cast_timing::PTS_TO_ARRIVAL, ABOUT_PTS_TO_ARRIVAL, &across);
+    gather_frame_age(capture, gathered);
+}
+
+/// How long after the producer's time for a frame the buffer arrived, which
+/// is the frame's age when the instrument had it. The `pts` names no clock
+/// and the arrival is on the instrument's, so the two are set against each
+/// other only where the capture holds the clock the compositor named for its
+/// presentation times and that is the clock the instrument stamps with, on
+/// one machine and boot (`OneClock`), and a `pts` later than its buffer's
+/// arrival, which a time on that clock cannot be, is left out and counted.
+/// Otherwise the figure is asked for and refused here, with why, where the
+/// reader can see that it was.
+fn gather_frame_age(capture: &Capture, gathered: &mut Gathered) {
+    let pairs = cast_timing::pts_and_arrival(&capture.records);
+    let named = cast_timing::presentation_clock_named(&capture.records);
+    let check = OneClock::check(named, &capture.clock, None);
+    let Ok(check) = check else {
+        if let Some((pts, arrived)) = pairs.first() {
+            let across = MeasuredDuration::between((*pts).clone(), (*arrived).clone());
+            gathered.add_or_refuse(
+                cast_timing::PTS_TO_ARRIVAL,
+                ABOUT_PTS_TO_ARRIVAL,
+                &across,
+                check.err().as_deref(),
+            );
+        }
+        return;
+    };
+    let mut left_out = 0;
+    for (pts, arrived) in pairs {
+        if !OneClock::could_be_monotonic(pts.value_ns, arrived.value_ns) {
+            left_out += 1;
+            continue;
+        }
+        // The producer's time is on the clock the compositor named, which
+        // is the one the arrival was read from: Said by the stamp's name.
+        let pts = Stamp {
+            clock: ClockSource::KernelMonotonic,
+            ..pts.clone()
+        };
+        let span = MeasuredDuration::on_one_clock(pts, arrived.clone(), check);
+        gathered.add(cast_timing::PTS_TO_ARRIVAL, ABOUT_PTS_TO_ARRIVAL, &span);
     }
+    gathered.leave_out(cast_timing::PTS_TO_ARRIVAL, left_out);
 }
 
 /// How long the bus took to start the portal, when the instrument asked it
@@ -1057,12 +1143,14 @@ pub(crate) fn report(captures: &[(String, Capture)]) -> Result<TimingReport, Clo
         durations,
         rates,
         refused,
+        streams: streams_of(captures),
         machine: captures
             .iter()
             .filter_map(|(source, capture)| {
                 Some(MachineOver {
                     source: source.clone(),
                     spent: machine_cost::over_window(&capture.records)?,
+                    per_frame: machine_cost::per_frame(&capture.records),
                 })
             })
             .collect(),
@@ -1150,6 +1238,46 @@ fn left_out_text(line: &DurationLine, width: usize) -> String {
     line.left_out.as_ref().map_or_else(String::new, |left| {
         format!("{:<width$}   left out: {}\n", "", left.reason)
     })
+}
+
+/// One stream's negotiation as text: Its format and buffers, each `Format` it
+/// was handed, and its states.
+fn stream_text(stream: &StreamSeen) -> String {
+    let mut out = format!(
+        "Stream of {}{}:\n",
+        stream.source,
+        stream
+            .node_id
+            .map_or_else(String::new, |node| format!(" (PipeWire node {node})"))
+    );
+    let negotiation = stream
+        .negotiation
+        .iter()
+        .flat_map(cast_timing::negotiation_text);
+    let history = cast_timing::history_text_of(
+        &stream.format_history,
+        stream.renegotiations,
+        &stream.states,
+    );
+    let held = cast_timing::held_text(&stream.held);
+    for line in negotiation.chain(history).chain(held) {
+        let _ = writeln!(out, "  {line}");
+    }
+    out
+}
+
+/// What each capture recorded of its stream's negotiation and of what the
+/// machine and the compositor spent, which follow the figures.
+fn write_streams_and_machine(out: &mut String, report: &TimingReport) {
+    for stream in &report.streams {
+        let _ = write!(out, "\n{}", stream_text(stream));
+    }
+    for over in &report.machine {
+        let _ = write!(out, "\n{}: {}", over.source, over.spent.to_text());
+        if let Some(per_frame) = &over.per_frame {
+            let _ = write!(out, "{}", per_frame.to_text());
+        }
+    }
 }
 
 /// The report as text for a person.
@@ -1245,9 +1373,7 @@ pub(crate) fn to_text(report: &TimingReport) -> String {
             let _ = writeln!(out, "  {}: {}", refusal.name, refusal.reason);
         }
     }
-    for over in &report.machine {
-        let _ = write!(out, "\n{}: {}", over.source, over.spent.to_text());
-    }
+    write_streams_and_machine(&mut out, report);
     out.push_str(
         "\nJitter is the standard deviation. Percentiles use the nearest rank. A line with a \
          count of 1 is one measured length.\n",
@@ -1938,6 +2064,194 @@ mod tests {
                 .iter()
                 .any(|l| l.name == "portal_screencast.pts_to_arrival")
         );
+    }
+
+    /// A screen cast capture whose compositor named `named` as the clock of
+    /// its presentation times, taken with an instrument that stamps with
+    /// `CLOCK_MONOTONIC`.
+    fn cast_naming_the_clock(named: Option<Native>) -> Capture {
+        let mut capture = fixture(GNOME_CAST);
+        capture.clock.instrument_clock_id = Some(1);
+        if let Some(clock_id) = named {
+            let mut record = capture
+                .records
+                .iter()
+                .find(|r| r.mechanism_id == cast_timing::MECHANISM_ID && r.member == "stream")
+                .unwrap()
+                .clone();
+            record.member = cast_timing::PRESENTATION_CLOCK_MEMBER.to_owned();
+            record.payload = Native::Map(vec![("clock_id".to_owned(), clock_id)]);
+            capture.records.push(record);
+        }
+        capture
+    }
+
+    #[test]
+    fn a_frames_age_is_computed_when_the_compositors_clock_is_the_instruments() {
+        let report = report(&named(vec![cast_naming_the_clock(Some(Native::U32(1)))])).unwrap();
+        let age = line(&report, "portal_screencast.pts_to_arrival");
+        // The fixture's six buffers came 382 ms after their pts.
+        assert_eq!(age.count, 6);
+        assert!(
+            (age.median_ns as f64 - 382.2e6).abs() < 0.1e6,
+            "{}",
+            age.median_ns
+        );
+        assert_eq!(age.clock, ClockSource::KernelMonotonic);
+        assert_eq!(age.one_clock, Some(OneClock { clock_id: 1 }));
+        assert!(age.rests_on.as_deref().unwrap().contains("clock id 1"));
+        assert!(age.left_out.is_none());
+        assert!(
+            !report
+                .refused
+                .iter()
+                .any(|r| r.name == "portal_screencast.pts_to_arrival")
+        );
+    }
+
+    #[test]
+    fn a_pts_later_than_its_buffers_arrival_is_left_out_and_counted() {
+        let mut capture = cast_naming_the_clock(Some(Native::U32(1)));
+        let mut changed = false;
+        for record in &mut capture.records {
+            if record.member != "buffer" || changed {
+                continue;
+            }
+            let arrival = record.instrument_arrival_ns;
+            for stamp in &mut record.stamps {
+                if stamp.role == "pts" {
+                    stamp.value_ns = arrival + 5;
+                    changed = true;
+                }
+            }
+        }
+        assert!(changed);
+        let report = report(&named(vec![capture])).unwrap();
+        let age = line(&report, "portal_screencast.pts_to_arrival");
+        assert_eq!(age.count, 5);
+        assert!(
+            age.left_out
+                .as_ref()
+                .unwrap()
+                .reason
+                .starts_with("1 time(s) left out")
+        );
+    }
+
+    #[test]
+    fn a_frames_age_is_refused_when_the_clock_is_another_or_was_not_named() {
+        for (named_clock, why) in [
+            (Some(Native::U32(4)), "named clock id 4"),
+            (
+                Some(Native::not_read("no wp_presentation")),
+                "is not recorded",
+            ),
+            (None, "is not recorded"),
+        ] {
+            let report = report(&named(vec![cast_naming_the_clock(named_clock)])).unwrap();
+            let refused = report
+                .refused
+                .iter()
+                .find(|r| r.name == "portal_screencast.pts_to_arrival")
+                .unwrap();
+            assert!(refused.reason.contains(why), "{}", refused.reason);
+            assert!(
+                !report
+                    .durations
+                    .iter()
+                    .any(|l| l.name == "portal_screencast.pts_to_arrival")
+            );
+        }
+    }
+
+    #[test]
+    fn buffers_the_consumer_held_are_in_the_streams_part_of_the_report() {
+        let mut capture = fixture(GNOME_CAST);
+        let mut record = capture
+            .records
+            .iter()
+            .rfind(|r| r.member == "buffer")
+            .unwrap()
+            .clone();
+        record.member = "buffers_released".to_owned();
+        record.batch_ref = None;
+        let number = |name: &str, value: u64| (name.to_owned(), Native::U64(value));
+        record.payload = Native::Map(vec![
+            number("held", 3),
+            ("asked".to_owned(), Native::Str("3".to_owned())),
+            number("hold_for_ms", 500),
+            number("held_for_ns", 501_000_000),
+            number("none_arrived_for_ns", 480_000_000),
+            number("returned_meanwhile", 2),
+            ("why".to_owned(), Native::Str("hold_time_over".to_owned())),
+        ]);
+        capture.records.push(record);
+        let report = report(&named(vec![capture])).unwrap();
+        let [stream] = &report.streams[..] else {
+            panic!("{:?}", report.streams);
+        };
+        assert_eq!(stream.held.len(), 1);
+        assert_eq!(stream.held[0].held, 3);
+        assert_eq!(stream.held[0].returned_meanwhile, 2);
+        let text = to_text(&report);
+        assert!(
+            text.contains(
+                "  Buffers held: 3 (asked for 3) were kept 501.0 ms, of the 500 ms asked"
+            ),
+            "{text}"
+        );
+        assert!(
+            text.contains("and 2 more arrived meanwhile and went back at once"),
+            "{text}"
+        );
+        let json = serde_json::to_value(&report).unwrap();
+        assert_eq!(
+            json["streams"][0]["held"][0]["none_arrived_for_ns"],
+            480_000_000
+        );
+    }
+
+    #[test]
+    fn a_screen_casts_negotiation_is_in_the_report_beside_its_figures() {
+        let report = report(&named(vec![fixture(GNOME_CAST)])).unwrap();
+        let [stream] = &report.streams[..] else {
+            panic!("one stream: {:?}", report.streams);
+        };
+        assert_eq!(stream.node_id, Some(87));
+        assert_eq!(stream.states, ["connecting", "paused", "streaming"]);
+        assert_eq!(stream.renegotiations, 0);
+        let negotiation = stream.negotiation.as_ref().unwrap();
+        assert_eq!(negotiation.spa_format.as_deref(), Some("BGRx"));
+        assert_eq!(negotiation.buffer_kind.as_deref(), Some("DmaBuf"));
+        let text = to_text(&report);
+        assert!(
+            text.contains("Stream of capture-0.json (PipeWire node 87):"),
+            "{text}"
+        );
+        assert!(
+            text.contains(
+                "  Negotiated: BGRx (DRM XR24, DRM_FORMAT_XRGB8888), modifier 0x100000000000002"
+            ),
+            "{text}"
+        );
+        assert!(
+            text.contains("  Stream states: connecting, paused, streaming"),
+            "{text}"
+        );
+        assert!(text.contains("renegotiated 0 time(s)"), "{text}");
+
+        // A capture with no screen cast has no stream section.
+        let none = report_of_a_capture_with_no_cast();
+        assert!(none.streams.is_empty());
+        assert!(!to_text(&none).contains("Stream of"));
+    }
+
+    fn report_of_a_capture_with_no_cast() -> TimingReport {
+        let mut capture = fixture(GNOME_CAST);
+        capture
+            .records
+            .retain(|record| record.mechanism_id != cast_timing::MECHANISM_ID);
+        report(&named(vec![capture])).unwrap()
     }
 
     #[test]

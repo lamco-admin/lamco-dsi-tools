@@ -1614,6 +1614,7 @@ async fn dispatch(cli: &Cli, bounds: &Bounds) -> Result<()> {
     let sink = &CaptureSink {
         json: cli.flags.json,
         out: cli.out.clone(),
+        shareable: false,
     };
     match &cli.command {
         #[cfg(feature = "eis")]

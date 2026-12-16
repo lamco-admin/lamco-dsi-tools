@@ -149,6 +149,52 @@ fn a_replay_writes_the_capture_with_this_builds_reading_beside_the_records() {
     assert_eq!(dsitell(&["health", text(&out)]).status.code(), Some(0));
 }
 
+/// `dsitell`, run by a shell whose umask is 022, which is what most accounts
+/// have. The umask belongs to the process, so it is set in the child and no
+/// test changes its own.
+fn dsitell_under_umask_022(args: &[&str]) -> Output {
+    Command::new("sh")
+        .args(["-c", "umask 022; exec \"$0\" \"$@\""])
+        .arg(env!("CARGO_BIN_EXE_dsitell"))
+        .args(args)
+        .output()
+        .unwrap()
+}
+
+fn mode_of(path: &Path) -> u32 {
+    use std::os::unix::fs::PermissionsExt as _;
+    std::fs::metadata(path).unwrap().permissions().mode() & 0o777
+}
+
+#[test]
+fn a_capture_is_written_for_its_owner_alone_and_a_redacted_copy_is_not() {
+    let directory = scratch("file-modes");
+    let capture = fixture("wlroots-sway.json");
+
+    let replayed = directory.join("reread.json");
+    let output = dsitell_under_umask_022(&["replay", text(&capture), "--out", text(&replayed)]);
+    assert_eq!(output.status.code(), Some(0));
+    assert_eq!(mode_of(&replayed), 0o600);
+
+    // A copy made to be attached to a report keeps the ordinary mode.
+    let bundle = directory.join("bundle.json");
+    let output = dsitell_under_umask_022(&["bundle", text(&capture), "--out", text(&bundle)]);
+    assert_eq!(output.status.code(), Some(0));
+    assert_eq!(mode_of(&bundle), 0o644);
+
+    let source = scratch("file-modes-in");
+    std::fs::copy(&capture, source.join("wlroots-sway.json")).unwrap();
+    let set = directory.join("set");
+    let output = dsitell_under_umask_022(&["scrub", text(&source), "--out", text(&set)]);
+    assert_eq!(output.status.code(), Some(0));
+    let mut files = 0;
+    for entry in std::fs::read_dir(&set).unwrap() {
+        assert_eq!(mode_of(&entry.unwrap().path()), 0o644);
+        files += 1;
+    }
+    assert!(files >= 2, "a capture and the manifest, not {files}");
+}
+
 #[test]
 fn a_directory_of_captures_becomes_a_redacted_set_with_a_manifest() {
     let source = scratch("scrub-in");

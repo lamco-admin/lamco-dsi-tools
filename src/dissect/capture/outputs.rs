@@ -13,6 +13,8 @@ use wayland_client::protocol::wl_output::WlOutput;
 
 use super::buffer_kind::BufferKind;
 use super::drm_modifier::ModifierChoice;
+use super::pipewire_stream::HoldPlan;
+use super::pixel_formats::PixelFormats;
 use crate::cli::RequestedWindow;
 use crate::record::{Kind, Native, Phase, Record, Resource};
 use crate::timing::{ClockSource, Stamp};
@@ -72,6 +74,28 @@ pub(crate) struct CapturePlan {
         )
     )]
     pub modifiers: ModifierChoice,
+    /// The portal route only: The pixel formats the stream offers, the one
+    /// preferred first, which `--pixel-formats` names.
+    #[cfg_attr(
+        not(any(test, feature = "pipewire")),
+        expect(
+            dead_code,
+            reason = "read by the client of a screen cast's stream, which is in a build only \
+                      with the pipewire feature"
+        )
+    )]
+    pub pixel_formats: PixelFormats,
+    /// The portal route only: Keep buffers the stream gives for a while
+    /// before giving them back, which `--hold-buffers` asks for.
+    #[cfg_attr(
+        not(any(test, feature = "pipewire")),
+        expect(
+            dead_code,
+            reason = "read by the client of a screen cast's stream, which is in a build only \
+                      with the pipewire feature"
+        )
+    )]
+    pub hold: Option<HoldPlan>,
     /// Read a linear DMA-BUF through the helper crate's own mapping: On the
     /// portal route one the client library left unmapped, and on
     /// ext-image-copy-capture one the instrument allocated. On unless a
@@ -98,6 +122,8 @@ impl CapturePlan {
             read_markers: false,
             memory_buffers: false,
             modifiers: ModifierChoice::Auto,
+            pixel_formats: PixelFormats::default(),
+            hold: None,
             dmabuf_map: true,
             buffers: BufferKind::Shm,
         }
@@ -311,6 +337,8 @@ mod tests {
         // Observing unattended reads no buffer's contents.
         assert!(!plan.read_markers && !plan.memory_buffers);
         assert_eq!(plan.modifiers, ModifierChoice::Auto);
+        assert_eq!(plan.pixel_formats, PixelFormats::default());
+        assert_eq!(plan.hold, None);
     }
 
     fn plan(output: Option<&str>, every_output: bool) -> CapturePlan {

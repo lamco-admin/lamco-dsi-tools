@@ -73,7 +73,7 @@
 use std::cell::RefCell;
 use std::os::fd::OwnedFd;
 use std::rc::Rc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use pipewire::buffer::Buffer;
 use pipewire::context::ContextRc;
@@ -97,8 +97,8 @@ use super::Fault;
 use crate::dissect::capture::drm_modifier::{Layout, ModifierChoice};
 use crate::dissect::capture::marker_read::{self, Geometry, Looked};
 use crate::dissect::capture::pipewire_stream::{
-    self, BufferSeen, CursorBitmap, CursorImage, CursorMeta, DataBlock, HeaderMeta, ReadBy, Region,
-    Seen, StreamMember,
+    self, BufferSeen, CursorBitmap, CursorImage, CursorMeta, DataBlock, HeaderMeta, Hold, HoldPlan,
+    RELEASED_WHEN_READ_ENDED, RELEASED_WHEN_TIME_WAS_UP, ReadBy, Region, Seen, StreamMember,
 };
 use crate::dissect::capture::stream_offer;
 use crate::screen_marker::Place;
@@ -116,6 +116,13 @@ const PARAM_FORMAT: u32 = 4;
 /// `SPA_PARAM_EnumFormat`: The parameter a node lists its formats as.
 const PARAM_ENUM_FORMAT: u32 = 3;
 
+/// How long after a node listed no modifier its formats are read again, and
+/// how often the loop looks whether a second reading is due. A producer may
+/// publish its DMA-BUF formats a few milliseconds after it creates the node,
+/// and one reading of the node's formats then finds none.
+const REREAD_AFTER: Duration = Duration::from_millis(100);
+const REREAD_TICK: Duration = Duration::from_millis(20);
+
 /// How long to read, and how many buffers of each stream to record.
 #[derive(Debug, Clone)]
 pub(crate) struct ReadWindow {
@@ -128,6 +135,10 @@ pub(crate) struct ReadWindow {
     pub memory_buffers: bool,
     /// Which modifiers to offer with the DMA-BUF formats.
     pub modifiers: ModifierChoice,
+    /// The pixel formats to offer, the one preferred first.
+    pub pixel_formats: Vec<u32>,
+    /// Keep buffers for a while before giving them back.
+    pub hold: Option<HoldPlan>,
 }
 
 /// What a read looks at of a buffer beyond its description. With none of
@@ -216,6 +227,19 @@ impl Progress {
 /// read whose caller writes a stream is so held to the members of one event.
 pub(crate) type HandOver = Box<dyn FnMut(&mut Vec<Seen>) + Send>;
 
+/// A node whose formats listed no modifier for any pixel format the
+/// instrument offers, and that is read once more before its stream is
+/// connected.
+struct Reread {
+    node_id: u32,
+    /// When the first answer arrived, and when the second reading is due.
+    first: Instant,
+    due: Instant,
+    /// How long after the first answer the second reading was asked for,
+    /// once it was.
+    waited_ms: Option<u64>,
+}
+
 /// What the callbacks of one read share. They all run on the loop's thread,
 /// one at a time, and none holds this across a call into `PipeWire`.
 struct Watch {
@@ -231,11 +255,17 @@ struct Watch {
     looks_at: LooksAt,
     memory_buffers: bool,
     modifiers: ModifierChoice,
+    pixel_formats: Vec<u32>,
+    /// The buffers held, when the read was asked to hold some. They are
+    /// `'static` because the stream they borrow is leaked: See `connect_stream`.
+    hold: Option<Hold<Buffer<'static>>>,
     /// Nodes whose stream waits for the node's formats, each with the
     /// sequence number of the round trip that ends the wait.
     awaited: Vec<(u32, i32)>,
     /// Nodes whose stream has been connected, or whose connection was tried.
     connected: Vec<u32>,
+    /// Nodes whose formats are read a second time.
+    rereads: Vec<Reread>,
     /// What went wrong connecting a stream from inside a callback, which
     /// ends the read.
     failed: Option<Fault>,
@@ -282,6 +312,46 @@ impl Watch {
             .collect()
     }
 
+    /// Whether a node that has just answered with its formats is to be asked
+    /// again: Every modifier was asked for, the answer lists none for any
+    /// pixel format the instrument offers, and the node was not asked again
+    /// before.
+    fn wants_reread(&self, node_id: u32) -> bool {
+        self.waits_for_formats()
+            && !self.rereads.iter().any(|reread| reread.node_id == node_id)
+            && stream_offer::lists_no_dmabuf_format(&self.formats_of(node_id), &self.pixel_formats)
+    }
+
+    fn plan_reread(&mut self, node_id: u32, now: Instant) {
+        self.rereads.push(Reread {
+            node_id,
+            first: now,
+            due: now + REREAD_AFTER,
+            waited_ms: None,
+        });
+    }
+
+    /// The nodes whose second reading is due, each marked as asked.
+    fn rereads_due(&mut self, now: Instant) -> Vec<u32> {
+        let mut due = Vec::new();
+        for reread in &mut self.rereads {
+            if reread.waited_ms.is_none() && reread.due <= now {
+                let waited = now.saturating_duration_since(reread.first);
+                reread.waited_ms = Some(u64::try_from(waited.as_millis()).unwrap_or(u64::MAX));
+                due.push(reread.node_id);
+            }
+        }
+        due
+    }
+
+    /// How long after its first answer a node was asked again, when it was.
+    fn reread_after_ms(&self, node_id: u32) -> Option<u64> {
+        self.rereads
+            .iter()
+            .find(|reread| reread.node_id == node_id)
+            .and_then(|reread| reread.waited_ms)
+    }
+
     /// The node whose wait the round trip `seq` ends, taken off the list.
     fn awaited_by(&mut self, seq: i32) -> Option<u32> {
         let at = self.awaited.iter().position(|(_, known)| *known == seq)?;
@@ -297,6 +367,7 @@ impl Watch {
             .filter(|node_id| {
                 !self.connected.contains(node_id)
                     && !self.awaited.iter().any(|(known, _)| known == node_id)
+                    && !self.rereads.iter().any(|reread| reread.node_id == *node_id)
             })
             .collect()
     }
@@ -306,9 +377,36 @@ impl Watch {
         if let Some(stream) = self.streams.iter_mut().find(|s| s.node_id == node_id) {
             stream.done = true;
         }
-        if self.streams.iter().all(|stream| stream.done) {
+        self.quit_when_every_stream_is_done();
+    }
+
+    /// The loop ends with the last stream, unless buffers are still held:
+    /// The read is not over until they are given back.
+    fn quit_when_every_stream_is_done(&self) {
+        if self.streams.iter().all(|stream| stream.done) && !self.hold_pending() {
             self.quit();
         }
+    }
+
+    /// Whether buffers are held and not yet given back.
+    fn hold_pending(&self) -> bool {
+        self.hold.as_ref().is_some_and(Hold::pending)
+    }
+
+    /// Give back the buffers held, at `now_ns`, and note that: The buffers,
+    /// for the caller to drop once it holds no borrow of the watch, since
+    /// returning a buffer is a call into `PipeWire`.
+    fn release_held(&mut self, now_ns: u64, why: &'static str) -> Vec<Buffer<'static>> {
+        let Some((buffers, seen)) = self
+            .hold
+            .as_mut()
+            .and_then(|hold| hold.release(now_ns, why))
+        else {
+            return Vec::new();
+        };
+        self.seen.push(seen);
+        self.event_ended();
+        buffers
     }
 
     /// A buffer, and what was read of its pixels when they were looked at.
@@ -737,7 +835,7 @@ type Shared = Rc<RefCell<Watch>>;
 type Streams = Rc<RefCell<Vec<(StreamListener<u32>, StreamRc)>>>;
 
 /// The nodes a read bound to ask for their formats, with their listeners.
-type Nodes = Rc<RefCell<Vec<(NodeListener, Node)>>>;
+type Nodes = Rc<RefCell<Vec<(u32, NodeListener, Node)>>>;
 
 /// What connects the streams of a read, shared by the callbacks that do it.
 #[derive(Clone)]
@@ -774,8 +872,12 @@ impl Connecting {
     fn round_trip_done(&self, seq: i32) {
         let answered = self.watch.borrow_mut().awaited_by(seq);
         if let Some(node_id) = answered {
-            let formats = self.watch.borrow().formats_of(node_id);
-            self.later(node_id, Some(&formats));
+            if self.watch.borrow().wants_reread(node_id) {
+                self.watch.borrow_mut().plan_reread(node_id, Instant::now());
+            } else {
+                let formats = self.watch.borrow().formats_of(node_id);
+                self.later(node_id, Some(&formats));
+            }
         }
         if self.announced.get() == Some(seq) {
             let missing = self.watch.borrow().never_announced();
@@ -783,6 +885,42 @@ impl Connecting {
                 self.later(node_id, None);
             }
         }
+    }
+
+    /// The nodes whose second reading is due are asked for their formats
+    /// again, and a round trip behind the question ends the wait, as for the
+    /// first. A node that cannot be asked is connected with what it listed.
+    fn reread_due(&self, nodes: &Nodes) {
+        let due = self.watch.borrow_mut().rereads_due(Instant::now());
+        for node_id in due {
+            let asked = nodes
+                .borrow()
+                .iter()
+                .find(|(known, _, _)| *known == node_id)
+                .map(|(_, _, node)| node.enum_params(0, Some(ParamType::EnumFormat), 0, u32::MAX))
+                .and_then(|()| self.core.sync(0).ok());
+            if let Some(seq) = asked {
+                self.watch.borrow_mut().awaited.push((node_id, seq.seq()));
+            } else {
+                let formats = self.watch.borrow().formats_of(node_id);
+                self.later(node_id, Some(&formats));
+            }
+        }
+    }
+
+    /// Held buffers whose time is up are given back, and the read ends if
+    /// that was all it waited for.
+    fn release_due(&self) {
+        let now_ns = monotonic_now_ns();
+        let released = {
+            let mut watch = self.watch.borrow_mut();
+            if !watch.hold.as_ref().is_some_and(|hold| hold.due(now_ns)) {
+                return;
+            }
+            watch.release_held(now_ns, RELEASED_WHEN_TIME_WAS_UP)
+        };
+        drop(released);
+        self.watch.borrow().quit_when_every_stream_is_done();
     }
 
     /// The core's listener: An error of the connection or of a proxy, and
@@ -845,7 +983,9 @@ impl Connecting {
                             None => connecting.later(global.id, None),
                         }
                     }
-                    nodes.borrow_mut().extend(bound);
+                    nodes
+                        .borrow_mut()
+                        .extend(bound.map(|(listener, node)| (global.id, listener, node)));
                 }
             })
             .register()
@@ -871,30 +1011,69 @@ impl Connecting {
     }
 }
 
+/// What was seen of one dequeued buffer, and what was read of its pixels
+/// when that was asked for. The pixels are looked at after the arrival was
+/// stamped.
+fn examined(
+    buffer: &mut Buffer<'_>,
+    node_id: u32,
+    watch: &Shared,
+) -> (BufferSeen, Option<(Looked, String)>) {
+    let looks_at = watch.borrow().looks_at;
+    let seen = buffer_seen(buffer, looks_at.cursor_image);
+    let read = looks_at.markers.then(|| {
+        let (geometry, mut last) = watch.borrow().reading_of(node_id);
+        let layout = watch.borrow().layout_of(node_id);
+        let read = look_for_marker(
+            buffer,
+            (geometry.as_ref(), &layout),
+            looks_at.dmabuf_map,
+            &mut last,
+        );
+        watch.borrow_mut().marker_seen_at(node_id, last);
+        read
+    });
+    (seen, read)
+}
+
 /// The stream's `process` event: Every buffer that is ready is dequeued,
 /// stamped, described, read when that was asked for, and given back, and
 /// what was seen of it is noted, one buffer at a time.
 fn dequeue_buffers(stream: &Stream, node_id: u32, watch: &Shared) {
     while let Some(mut buffer) = stream.dequeue_buffer() {
         let arrival_ns = monotonic_now_ns();
-        // The pixels are looked at only when that was asked for, and after
-        // the arrival was stamped.
-        let looks_at = watch.borrow().looks_at;
-        let seen = buffer_seen(&mut buffer, looks_at.cursor_image);
-        let read = looks_at.markers.then(|| {
-            let (geometry, mut last) = watch.borrow().reading_of(node_id);
-            let layout = watch.borrow().layout_of(node_id);
-            let read = look_for_marker(
-                &mut buffer,
-                (geometry.as_ref(), &layout),
-                looks_at.dmabuf_map,
-                &mut last,
-            );
-            watch.borrow_mut().marker_seen_at(node_id, last);
-            read
-        });
+        let (seen, read) = examined(&mut buffer, node_id, watch);
         // Back to the producer before anything else is done.
         drop(buffer);
+        watch.borrow_mut().buffer(node_id, arrival_ns, seen, read);
+    }
+}
+
+/// The same for a read that holds buffers: Each is described as above, and
+/// then kept, while the hold wants more, in place of being given back. The
+/// stream is `'static`, since it was leaked so that a buffer it lent could be
+/// kept past this event: See `connect_stream`.
+fn dequeue_buffers_holding(stream: &'static Stream, node_id: u32, watch: &Shared) {
+    while let Some(mut buffer) = stream.dequeue_buffer() {
+        let arrival_ns = monotonic_now_ns();
+        let (seen, read) = examined(&mut buffer, node_id, watch);
+        let kept = {
+            let mut watch = watch.borrow_mut();
+            match watch.hold.as_mut() {
+                Some(hold) if hold.wants() => {
+                    hold.keep(buffer, node_id, arrival_ns);
+                    None
+                }
+                Some(hold) => {
+                    hold.returned_at_once();
+                    Some(buffer)
+                }
+                None => Some(buffer),
+            }
+        };
+        // A buffer that is not held goes back to the producer here, with
+        // no borrow of the watch held across the call.
+        drop(kept);
         watch.borrow_mut().buffer(node_id, arrival_ns, seen, read);
     }
 }
@@ -916,6 +1095,16 @@ fn connect_stream(
     properties.insert(*pipewire::keys::MEDIA_ROLE, "Screen");
     let stream = StreamRc::new(core.clone(), STREAM_NAME, properties)
         .map_err(failed("creating the PipeWire stream"))?;
+    // A buffer the library lends borrows the stream and is given back when
+    // it is dropped, so keeping one past the event that dequeued it needs a
+    // stream that outlives every borrow, and this crate forbids the unsafe
+    // code that would say so. A stream that is leaked on purpose does: One
+    // small object per run, and only in a read that was asked to hold
+    // buffers. It is disconnected when the read ends.
+    let held_stream: Option<&'static Stream> = watch.borrow().hold.is_some().then(|| {
+        let leaked: &'static StreamRc = Box::leak(Box::new(stream.clone()));
+        &**leaked
+    });
 
     let listener = stream
         .add_local_listener_with_user_data(node_id)
@@ -956,17 +1145,28 @@ fn connect_stream(
         })
         .process({
             let watch = Rc::clone(watch);
-            move |stream, node_id| dequeue_buffers(stream, *node_id, &watch)
+            move |stream, node_id| match held_stream {
+                Some(held) => dequeue_buffers_holding(held, *node_id, &watch),
+                None => dequeue_buffers(stream, *node_id, &watch),
+            }
         })
         .register()
         .map_err(failed("listening to the PipeWire stream"))?;
 
     let (read_markers, offer) = {
         let watch = watch.borrow();
-        (
-            watch.looks_at.markers,
-            stream_offer::offer(&watch.modifiers, watch.memory_buffers, node_formats),
-        )
+        let mut offer = stream_offer::offer(
+            &watch.pixel_formats,
+            &watch.modifiers,
+            watch.memory_buffers,
+            node_formats,
+        );
+        if node_formats.is_some()
+            && let Some(after_ms) = watch.reread_after_ms(node_id)
+        {
+            offer.note_reread(after_ms);
+        }
+        (watch.looks_at.markers, offer)
     };
     let mut pods = as_pods(&offer.formats)?;
     {
@@ -1065,8 +1265,11 @@ pub(crate) fn read(
         looks_at: window.looks_at,
         memory_buffers: window.memory_buffers,
         modifiers: window.modifiers.clone(),
+        pixel_formats: window.pixel_formats.clone(),
+        hold: window.hold.map(Hold::new),
         awaited: Vec::new(),
         connected: Vec::new(),
+        rereads: Vec::new(),
         failed: None,
         main_loop: main_loop.downgrade(),
     }));
@@ -1092,6 +1295,22 @@ pub(crate) fn read(
             }
         }
     });
+    // A node that listed no modifier is asked again after a short wait, and
+    // the loop is what looks whether that time has come.
+    let reread_timer = main_loop.loop_().add_timer({
+        let connecting = connecting.clone();
+        let nodes = Rc::clone(&nodes);
+        move |_expirations| {
+            connecting.reread_due(&nodes);
+            connecting.release_due();
+        }
+    });
+    if watch.borrow().waits_for_formats() || watch.borrow().hold.is_some() {
+        reread_timer
+            .update_timer(Some(REREAD_TICK), Some(REREAD_TICK))
+            .into_result()
+            .map_err(|error| Fault::failed(format!("setting the formats' timer: {error}")))?;
+    }
     // A timer set to zero is a timer switched off, and the loop would not end.
     timer
         .update_timer(Some(window.duration.max(Duration::from_millis(1))), None)
@@ -1118,6 +1337,19 @@ pub(crate) fn read(
 
     main_loop.run();
 
+    // Buffers still held go back to their producer while their stream is
+    // there, and a stream that was leaked to hold them is disconnected, since
+    // it will not be dropped.
+    let kept = {
+        let mut watch = watch.borrow_mut();
+        watch.release_held(monotonic_now_ns(), RELEASED_WHEN_READ_ENDED)
+    };
+    drop(kept);
+    if window.hold.is_some() {
+        for (_, stream) in connecting.streams.borrow().iter() {
+            let _ = stream.disconnect();
+        }
+    }
     // The listeners go before the streams and the nodes they listen to, and
     // those before the registry and the core.
     connecting.streams.borrow_mut().clear();
@@ -1148,8 +1380,11 @@ mod tests {
             looks_at: LooksAt::default(),
             memory_buffers: false,
             modifiers: ModifierChoice::Auto,
+            pixel_formats: crate::dissect::capture::pixel_formats::PIXEL_FORMATS.to_vec(),
+            hold: None,
             awaited: Vec::new(),
             connected: Vec::new(),
+            rereads: Vec::new(),
             failed: None,
             // A loop that is gone by the time anything asks it to quit, so
             // that quitting is nothing.
@@ -1215,6 +1450,55 @@ mod tests {
         watch.connected.push(87);
         watch.connected.push(91);
         assert_eq!(watch.never_announced(), Vec::<u32>::new());
+    }
+
+    #[test]
+    fn a_node_that_listed_no_modifier_is_read_again_once_and_its_stream_waits_for_it() {
+        let mut watch = watch_of(&[87], None);
+        watch.modifiers = ModifierChoice::All;
+        // Nothing listed yet, or memory formats only: Ask again.
+        assert!(watch.wants_reread(87));
+        watch.note(
+            87,
+            1,
+            StreamMember::NodeParam {
+                id: PARAM_ENUM_FORMAT,
+                index: 0,
+                param: stream_offer::video_format(8, &[]),
+            },
+        );
+        assert!(watch.wants_reread(87));
+
+        let now = Instant::now();
+        watch.plan_reread(87, now);
+        // Once only, and the stream is not taken for one nobody announced
+        // while it waits.
+        assert!(!watch.wants_reread(87));
+        assert_eq!(watch.never_announced(), Vec::<u32>::new());
+        assert_eq!(watch.rereads_due(now), Vec::<u32>::new());
+        assert_eq!(watch.reread_after_ms(87), None);
+        let later = now + REREAD_AFTER + Duration::from_millis(5);
+        assert_eq!(watch.rereads_due(later), [87]);
+        assert_eq!(watch.rereads_due(later), Vec::<u32>::new());
+        assert_eq!(watch.reread_after_ms(87), Some(105));
+
+        // A node that does list a modifier is connected at once, and so is
+        // one for which nothing but the default was asked.
+        let mut listed = watch_of(&[91], None);
+        listed.modifiers = ModifierChoice::All;
+        listed.note(
+            91,
+            1,
+            StreamMember::NodeParam {
+                id: PARAM_ENUM_FORMAT,
+                index: 0,
+                param: stream_offer::video_format(8, &[0x0100_0000_0000_0009]),
+            },
+        );
+        assert!(!listed.wants_reread(91));
+        let mut linear = watch_of(&[91], None);
+        linear.modifiers = ModifierChoice::Linear;
+        assert!(!linear.wants_reread(91));
     }
 
     #[test]
@@ -1730,7 +2014,8 @@ mod tests {
             assert_eq!(format.properties[2].key, sys::SPA_FORMAT_VIDEO_format);
         }
 
-        let pixel_formats: Vec<u32> = stream_offer::PIXEL_FORMATS.to_vec();
+        let pixel_formats: Vec<u32> =
+            crate::dissect::capture::pixel_formats::PIXEL_FORMATS.to_vec();
         assert_eq!(
             pixel_formats,
             [
@@ -1831,5 +2116,258 @@ mod tests {
         let mut cut = stream_offer::accepted_formats().remove(0);
         cut.truncate(cut.len() - 8);
         assert!(as_pods(&[cut]).is_err());
+    }
+
+    // A producer of video that is made here, on the PipeWire daemon of the
+    // user, for the test that follows: What a sender is, as far as holding
+    // buffers can tell, is a node that hands out a pool of buffers and
+    // takes each back.
+
+    /// The daemon's socket, when there is one to connect to.
+    fn daemon_socket() -> Option<std::path::PathBuf> {
+        let runtime = std::env::var_os("XDG_RUNTIME_DIR")?;
+        let socket = std::path::Path::new(&runtime).join("pipewire-0");
+        std::os::unix::net::UnixStream::connect(&socket)
+            .ok()
+            .map(|_| socket)
+    }
+
+    /// The parameters the fake producer connects with: One raw format of
+    /// 64 by 48 pixels at 30 frames a second, and a pool of memory buffers
+    /// of the producer's own making.
+    fn producer_params(buffers: i32) -> Vec<Vec<u8>> {
+        use crate::dissect::capture::spa_pod::bytes::{
+            choice, fraction, id, int, object, rectangle, words,
+        };
+        const OBJECT_FORMAT: u32 = 0x40003;
+        const OBJECT_PARAM_BUFFERS: u32 = 0x40004;
+        const TYPE_INT: u32 = 4;
+        const CHOICE_RANGE: u32 = 1;
+        const CHOICE_FLAGS: u32 = 4;
+        let format = object(
+            OBJECT_FORMAT,
+            PARAM_ENUM_FORMAT,
+            &[
+                (1, 0, id(2)),
+                (2, 0, id(1)),
+                (0x20001, 0, id(8)),
+                (0x20003, 0, rectangle(64, 48)),
+                (0x20004, 0, fraction(0, 1)),
+            ],
+        );
+        let range = |default: i32, least: i32, most: i32| {
+            choice(
+                CHOICE_RANGE,
+                TYPE_INT,
+                4,
+                &words(&[
+                    default.cast_unsigned(),
+                    least.cast_unsigned(),
+                    most.cast_unsigned(),
+                ]),
+            )
+        };
+        let pool = object(
+            OBJECT_PARAM_BUFFERS,
+            5,
+            &[
+                (1, 0, range(buffers, buffers, buffers)),
+                (2, 0, int(1)),
+                (3, 0, int(64 * 48 * 4)),
+                (4, 0, int(64 * 4)),
+                (5, 0, int(16)),
+                (
+                    6,
+                    0,
+                    choice(CHOICE_FLAGS, TYPE_INT, 4, &(1i32 << 2).to_ne_bytes()),
+                ),
+            ],
+        );
+        vec![format, pool]
+    }
+
+    /// Run the fake producer on this thread until `stop` is set, sending
+    /// the number of its node when it has one.
+    fn run_producer(
+        node: &std::sync::mpsc::Sender<u32>,
+        stop: std::sync::Arc<std::sync::atomic::AtomicBool>,
+        buffers: i32,
+    ) -> Result<(), String> {
+        pipewire::init();
+        let fail = |what: &'static str| move |error: pipewire::Error| format!("{what}: {error}");
+        let main_loop = MainLoopRc::new(None).map_err(fail("loop"))?;
+        let context = ContextRc::new(&main_loop, None).map_err(fail("context"))?;
+        let core = context.connect_rc(None).map_err(fail("core"))?;
+        let mut properties = PropertiesBox::new();
+        properties.insert(*pipewire::keys::MEDIA_TYPE, "Video");
+        properties.insert(*pipewire::keys::MEDIA_CATEGORY, "Capture");
+        properties.insert(*pipewire::keys::MEDIA_ROLE, "Screen");
+        properties.insert(*pipewire::keys::NODE_NAME, "dsisee-test-producer");
+        let stream =
+            StreamRc::new(core, "dsisee-test-producer", properties).map_err(fail("stream"))?;
+        let _listener = stream
+            .add_local_listener_with_user_data(node.clone())
+            .state_changed(|stream, node, _old, new| {
+                if matches!(new, StreamState::Paused | StreamState::Streaming) {
+                    let _ = node.send(stream.node_id());
+                }
+            })
+            .process(|stream, _| {
+                // Each buffer is filled by being taken and given back.
+                while let Some(buffer) = stream.dequeue_buffer() {
+                    drop(buffer);
+                }
+            })
+            .register()
+            .map_err(fail("listener"))?;
+        let params = producer_params(buffers);
+        let mut pods = as_pods(&params).map_err(|fault| fault.to_string())?;
+        stream
+            .connect(
+                Direction::Output,
+                None,
+                StreamFlags::DRIVER | StreamFlags::ALLOC_BUFFERS | StreamFlags::MAP_BUFFERS,
+                &mut pods,
+            )
+            .map_err(fail("connect"))?;
+        let tick = main_loop.loop_().add_timer({
+            let main_loop = main_loop.downgrade();
+            let stream = stream.clone();
+            move |_| {
+                let Some(main_loop) = main_loop.upgrade() else {
+                    return;
+                };
+                if stop.load(std::sync::atomic::Ordering::Relaxed) {
+                    main_loop.quit();
+                } else {
+                    let _ = stream.trigger_process();
+                }
+            }
+        });
+        tick.update_timer(
+            Some(Duration::from_millis(33)),
+            Some(Duration::from_millis(33)),
+        )
+        .into_result()
+        .map_err(|error| format!("timer: {error}"))?;
+        main_loop.run();
+        let _ = stream.disconnect();
+        Ok(())
+    }
+
+    /// Read a fake producer's stream for `window`, and what the read gave.
+    fn read_the_fake_producer(window: &ReadWindow, buffers: i32) -> Option<Vec<Seen>> {
+        // One producer at a time: They share a name on the daemon.
+        static ONE_AT_A_TIME: std::sync::Mutex<()> = std::sync::Mutex::new(());
+        let _alone = ONE_AT_A_TIME
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let Some(socket) = daemon_socket() else {
+            eprintln!("SKIPPED: no PipeWire daemon answers at $XDG_RUNTIME_DIR/pipewire-0");
+            return None;
+        };
+        let stopped = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let (node, nodes) = std::sync::mpsc::channel();
+        let producer = std::thread::spawn({
+            let stopped = std::sync::Arc::clone(&stopped);
+            move || run_producer(&node, stopped, buffers)
+        });
+        let Ok(node_id) = nodes.recv_timeout(Duration::from_secs(5)) else {
+            stopped.store(true, std::sync::atomic::Ordering::Relaxed);
+            let why = producer
+                .join()
+                .unwrap_or_else(|_| Err("it panicked".to_owned()));
+            eprintln!("SKIPPED: the fake producer got no node on the daemon ({why:?})");
+            return None;
+        };
+        let remote: OwnedFd = std::os::unix::net::UnixStream::connect(socket)
+            .unwrap()
+            .into();
+        let (_stopper, stop) = stop_channel();
+        let read = read(remote, &[node_id], window, stop, Box::new(|_| {}));
+        stopped.store(true, std::sync::atomic::Ordering::Relaxed);
+        let _ = producer.join();
+        Some(read.unwrap())
+    }
+
+    fn released(seen: &[Seen]) -> Vec<&pipewire_stream::Released> {
+        seen.iter()
+            .filter_map(|one| match &one.member {
+                StreamMember::BuffersReleased(released) => Some(released),
+                _ => None,
+            })
+            .collect()
+    }
+
+    /// The case the option is for, against a producer of this machine's
+    /// daemon: A consumer that holds every buffer of the producer's pool
+    /// leaves the producer none to send, and the release says how long
+    /// nothing came before the buffers were given back. A consumer that
+    /// holds none sees buffers go on coming. Skipped, and says why, where
+    /// there is no daemon or no node to be had.
+    ///
+    /// The reads are in one test, the one that holds last: A stream leaked to
+    /// hold buffers stays in the process, and a read made after it on the
+    /// daemon is given no buffer. It is one read to a run in the programs.
+    #[test]
+    fn a_consumer_that_holds_the_whole_pool_sees_the_producer_have_nothing_to_send() {
+        let window = |hold: Option<HoldPlan>| ReadWindow {
+            duration: Duration::from_secs(3),
+            buffer_limit: None,
+            looks_at: LooksAt::default(),
+            memory_buffers: true,
+            modifiers: ModifierChoice::Auto,
+            pixel_formats: crate::dissect::capture::pixel_formats::PIXEL_FORMATS.to_vec(),
+            hold,
+        };
+        let Some(control) = read_the_fake_producer(&window(None), 4) else {
+            return;
+        };
+        let flowing = control
+            .iter()
+            .filter(|one| matches!(one.member, StreamMember::Buffer(_)))
+            .count();
+        assert!(
+            flowing > 10,
+            "{flowing} buffers came to a consumer that held none"
+        );
+        assert_eq!(released(&control), Vec::<&pipewire_stream::Released>::new());
+
+        let holding = window(Some(HoldPlan {
+            count: None,
+            for_: Duration::from_millis(900),
+        }));
+        let seen = read_the_fake_producer(&holding, 4).unwrap();
+        let [released] = released(&seen)[..] else {
+            panic!("one release");
+        };
+        // The pool is four buffers, and each that came was held.
+        assert_eq!(
+            (released.asked.as_str(), released.why),
+            ("all", "hold_time_over")
+        );
+        assert!((1..=4).contains(&released.held), "{released:?}");
+        assert!(
+            released.held_for_ns >= 900_000_000 && released.held_for_ns < 2_000_000_000,
+            "{released:?}"
+        );
+        // Nothing came for most of the time they were held.
+        assert!(released.none_arrived_for_ns > 500_000_000, "{released:?}");
+        // Every buffer that came before the release was held, and once they
+        // were given back the producer's buffers came on again.
+        let release_at = seen
+            .iter()
+            .position(|one| matches!(one.member, StreamMember::BuffersReleased(_)))
+            .unwrap();
+        let before = seen[..release_at]
+            .iter()
+            .filter(|one| matches!(one.member, StreamMember::Buffer(_)))
+            .count();
+        assert_eq!(before as u64, released.held);
+        let after = seen[release_at..]
+            .iter()
+            .filter(|one| matches!(one.member, StreamMember::Buffer(_)))
+            .count();
+        assert!(after > 10, "{after} buffers after the release");
     }
 }

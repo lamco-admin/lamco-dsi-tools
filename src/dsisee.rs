@@ -1042,7 +1042,7 @@ static COMMANDS: &[CommandDoc] = &[
         aliases: &[],
         category: Category::Capture,
         summary: "Capture frames and summarize their timing, with gaps",
-        syntax: "capture probe [--duration <seconds>] [--output <name>] [--route <route>] [--allow-dialogs] [--source-types <types>] [--session <kind>] [--persist <mode>] [--restore-token <file>] [--read-markers] [--memory-buffers] [--no-dmabuf-map] [--modifiers <auto|linear|all|LIST>] [--window [<name>]] [--cursor]",
+        syntax: "capture probe [--duration <seconds>] [--output <name>] [--route <route>] [--allow-dialogs] [--source-types <types>] [--session <kind>] [--persist <mode>] [--restore-token <file>] [--read-markers] [--memory-buffers] [--no-dmabuf-map] [--modifiers <auto|linear|all|LIST>] [--pixel-formats <LIST>] [--hold-buffers <N|all>] [--hold-for <duration>] [--window [<name>]] [--cursor]",
         args: &[
             (
                 "-d, --duration <seconds>",
@@ -1123,6 +1123,18 @@ static COMMANDS: &[CommandDoc] = &[
                  helper maps none, and a DMA-BUF is then read only where the PipeWire client \
                  library mapped it, as every capture before the helper was; with --buffers \
                  dmabuf on ext-image-copy-capture, libgbm's mapping reads none.",
+            ),
+            (
+                "--hold-buffers <N|all>",
+                "Portal route: Keep the first N buffers the stream gives, or all of them, and give none back until --hold-for has gone by from the first. A consumer that holds every buffer of its sender's pool and then lets them go is what shows a sender that stops sending when none comes back. Each held buffer is recorded as any other, and the release as buffers_released, with how long nothing came meanwhile. THIS LEAKS ONE PIPEWIRE STREAM OBJECT PER RUN, in this mode only: The crate forbids unsafe code, and the library's buffer guard gives its buffer back when it is dropped, so a buffer can be kept past the event that dequeued it only by keeping the stream it borrows for good. The stream is disconnected when the read ends, and the process ends with the command. Not with --soak.",
+            ),
+            (
+                "--hold-for <duration>",
+                "With --hold-buffers: How long the held buffers are kept, counted from the first, as 500ms, 2s or 1m (default: 2s). The read lasts until they are given back, so give --duration room beyond it, and --frames more than --hold-buffers.",
+            ),
+            (
+                "--pixel-formats <LIST>",
+                "Portal route: The pixel formats the stream accepts, by SPA's names and the one preferred first, as RGBx,BGRx, from the eight 8-bit RGB formats RGBx, BGRx, xRGB, xBGR, RGBA, BGRA, ARGB and ABGR. Each is offered as a DMA-BUF format and again as a memory format, in this order, and a sender that gives a consumer its preferred format when both are on offer then gives the first of these. The default is BGRx,BGRA,RGBx,RGBA, the offer made before the option. Not on a Wayland capture protocol.",
             ),
             (
                 "--modifiers <auto|linear|all|LIST>",
@@ -1299,7 +1311,7 @@ static COMMANDS: &[CommandDoc] = &[
         aliases: &[],
         category: Category::Capture,
         summary: "Record every capture session and frame event",
-        syntax: "capture observe [--duration <seconds>] [--frames <count>] [--output <name>] [--route <route>] [--allow-dialogs] [--source-types <types>] [--session <kind>] [--persist <mode>] [--restore-token <file>] [--read-markers] [--memory-buffers] [--no-dmabuf-map] [--modifiers <auto|linear|all|LIST>] [--soak <duration>] [--soak-cap <size>] [--soak-progress <duration>] [--window [<name>]] [--cursor] [--until-file <path>]",
+        syntax: "capture observe [--duration <seconds>] [--frames <count>] [--output <name>] [--route <route>] [--allow-dialogs] [--source-types <types>] [--session <kind>] [--persist <mode>] [--restore-token <file>] [--read-markers] [--memory-buffers] [--no-dmabuf-map] [--modifiers <auto|linear|all|LIST>] [--pixel-formats <LIST>] [--hold-buffers <N|all>] [--hold-for <duration>] [--soak <duration>] [--soak-cap <size>] [--soak-progress <duration>] [--window [<name>]] [--cursor] [--until-file <path>] [--quiet-reference <seconds>]",
         args: &[
             (
                 "-d, --duration <seconds>",
@@ -1386,6 +1398,18 @@ static COMMANDS: &[CommandDoc] = &[
                  dmabuf on ext-image-copy-capture, libgbm's mapping reads none.",
             ),
             (
+                "--hold-buffers <N|all>",
+                "Portal route: Keep the first N buffers the stream gives, or all of them, and give none back until --hold-for has gone by from the first. A consumer that holds every buffer of its sender's pool and then lets them go is what shows a sender that stops sending when none comes back. Each held buffer is recorded as any other, and the release as buffers_released, with how long nothing came meanwhile. THIS LEAKS ONE PIPEWIRE STREAM OBJECT PER RUN, in this mode only: The crate forbids unsafe code, and the library's buffer guard gives its buffer back when it is dropped, so a buffer can be kept past the event that dequeued it only by keeping the stream it borrows for good. The stream is disconnected when the read ends, and the process ends with the command. Not with --soak.",
+            ),
+            (
+                "--hold-for <duration>",
+                "With --hold-buffers: How long the held buffers are kept, counted from the first, as 500ms, 2s or 1m (default: 2s). The read lasts until they are given back, so give --duration room beyond it, and --frames more than --hold-buffers.",
+            ),
+            (
+                "--pixel-formats <LIST>",
+                "Portal route: The pixel formats the stream accepts, by SPA's names and the one preferred first, as RGBx,BGRx, from the eight 8-bit RGB formats RGBx, BGRx, xRGB, xBGR, RGBA, BGRA, ARGB and ABGR. Each is offered as a DMA-BUF format and again as a memory format, in this order, and a sender that gives a consumer its preferred format when both are on offer then gives the first of these. The default is BGRx,BGRA,RGBx,RGBA, the offer made before the option. Not on a Wayland capture protocol.",
+            ),
+            (
                 "--modifiers <auto|linear|all|LIST>",
                 "Portal route: The DRM format modifiers offered with the DMA-BUF formats. \
                  auto (default) offers the implicit modifier and the linear one, as every \
@@ -1427,9 +1451,14 @@ static COMMANDS: &[CommandDoc] = &[
                 "--until-file <path>",
                 "End the capture when something appears at this path. It is how a capture is ended together with what it runs beside: `dsido screen animate --soak 10m --out a.jsonl; touch <path>` in one shell, and this flag in the other. A path that is there already is refused.",
             ),
+            (
+                "--quiet-reference <seconds>",
+                "Before the capture, hold still for this many seconds with nothing capturing, and read the compositor's processor time at both ends of the wait (machine_state with `when` reference_start and reference_end). The report then gives the compositor's milliseconds for each captured frame: The run's ticks less the quiet window's rate over the run's time, over the frames delivered, and the run's ticks alone beside it. A tick is a whole count, so a short run or window is coarse. Not with --soak.",
+            ),
         ],
         examples: &[
             "dsisee capture observe",
+            "dsisee capture observe --frames 300 --duration 10 --quiet-reference 10",
             "dsisee --json capture observe --frames 20 --duration 5",
             "dsisee capture observe --route portal --cursor-mode metadata",
             "dsisee capture observe --allow-dialogs --out cast.json",
@@ -2363,6 +2392,7 @@ async fn dispatch(cli: &Cli, bounds: &Bounds) -> Result<()> {
     let sink = &CaptureSink {
         json: cli.flags.json,
         out: cli.out.clone(),
+        shareable: false,
     };
     match &cli.command {
         Command::Portal { action } => match action {

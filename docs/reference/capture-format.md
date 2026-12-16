@@ -14,6 +14,11 @@ the version found, the program and version the document says wrote it, and the v
 A capture holds what the machine said, verbatim. Nothing in it is an interpretation: No state, no verdict, no
 classification. Those are what `dsitell` adds when it reads one.
 
+A capture file the toolkit writes (`--out`, the file of a stream, `dsitell replay --out`) is created with mode
+0600, readable by its owner only, since it holds what the machine said. The copies `dsitell bundle` and
+`dsitell scrub` write are redacted to be passed on, and have the ordinary mode. The mode is part of how
+the file is written and not of its content, so a copy of a capture has whatever mode the copying gave it.
+
 ## The envelope
 
 ```json
@@ -238,7 +243,7 @@ from the two `dsido load` commands.
 
 | `member` | Kind | Payload fields | Stamps |
 |---|---|---|---|
-| `machine_state` | snapshot | `inhibitors_running`, described under the table; `when` (`start` or `end`); `processors`, the `processor` lines of `/proc/cpuinfo`; `processors_available`, the processors this process may run on; `load_average` with `one_minute`, `five_minutes`, `fifteen_minutes`, and `runnable` and `entities`, the two numbers of the fourth field of `/proc/loadavg`; `memory` with `total_kb`, `available_kb`, `free_kb` and `swap_free_kb` from `/proc/meminfo`; and `loads_running`, a list with the note of each `dsido load` whose process was running (`kind`, `workers` or `megabytes`, `pid`, `started_ns`, `duration_ms`); and the processor times, `clock_ticks_per_second`, `cpu_ticks`, `compositor_process`, `socket_creator` and `connection_peer`, described under the table | `observed` |
+| `machine_state` | snapshot | `inhibitors_running`, described under the table; `when` (`start` or `end`, and `interval` with `--machine-every`; `reference_start` and `reference_end` for the two readings of the quiet window `dsisee capture observe --quiet-reference` holds before the run, which belong to no run); `processors`, the `processor` lines of `/proc/cpuinfo`; `processors_available`, the processors this process may run on; `load_average` with `one_minute`, `five_minutes`, `fifteen_minutes`, and `runnable` and `entities`, the two numbers of the fourth field of `/proc/loadavg`; `memory` with `total_kb`, `available_kb`, `free_kb` and `swap_free_kb` from `/proc/meminfo`; and `loads_running`, a list with the note of each `dsido load` whose process was running (`kind`, `workers` or `megabytes`, `pid`, `started_ns`, `duration_ms`); and the processor times, `clock_ticks_per_second`, `cpu_ticks`, `compositor_process`, `socket_creator` and `connection_peer`, described under the table | `observed` |
 
 Each value is as it was read, or not read with the reason: A file that could not be read, a line that is not
 there. `loads_running` is not read where `XDG_RUNTIME_DIR` is not set, since the notes are files under
@@ -851,6 +856,7 @@ The portal session, which every build with the feature records:
 | `restore_token_issued` | snapshot | Written when the session asked anything about persistence, after `portal_start`: `issued` (whether `Start` answered with a token), `restore_token` (`length`, `sha256`), `same_as_sent` when one was sent, and `stored`: True when the token was written to the file named with `--restore-token`, or not read with the reason when it was not | `observed`, when `Start` answered |
 | `stream` | snapshot | `node_id`, the PipeWire node, then each property the portal sent, under the portal's name: `id`, `position` (`x`, `y`), `size` (`width`, `height`), `source_type` (a bitmask), `mapping_id`, `pipewire_serial`. A property the portal left out is absent | `observed`, when `Start` answered |
 | `pipewire_remote` | snapshot | `fd`, an `opaque_res` of kind `live_handle`: The connection `OpenPipeWireRemote` answered with was received | `observed` |
+| `presentation_clock` | snapshot | `clock_id`: The POSIX clock id the compositor of the session's display names for its presentation times (`wp_presentation`'s `clock_id` event), or not read with the reason (no display, no `wp_presentation`, no answer). Written once, after `pipewire_remote`, from a connection to the display of the instrument's own environment that is made, read and closed; the portal does not say which compositor produced the stream. A capture of an earlier build has none | `observed` |
 | `start_listed_no_stream` | snapshot | Written when `Start` answered as a success with no stream, which is what a dialog accepted with nothing selected gets on KDE Plasma 6.8.2: `streams` (0) and `pipewire_remote`, not read with the reason, since `OpenPipeWireRemote` is not called for a session with nothing to read. The dissector then ends as `failed`, with these records | `observed` |
 | `pipewire_stream` | snapshot | `node_id`, and `buffers`, not read with the reason. Written for each stream whose buffers were not read | `observed` |
 | `closed_signal_watch` | snapshot | `watching`, not read with the reason. Written only by a build that reads the stream, when the portal session's `Closed` signal could not be subscribed to; the stream is read without it | `observed` |
@@ -889,6 +895,7 @@ The PipeWire stream:
 | `stream_update_params` | op | `params`: The parameters the instrument answered a chosen format with, each parsed, and `error` when PipeWire did not take them | `requested` |
 | `buffer` | event | `datas` and `metas`, below | `observed`, and `pts` on `compositor_monotonic` |
 | `stream_closed` | event | `how`, and `detail` when there is one. The stream ending by something other than the window running out | `observed` |
+| `buffers_released` | event | Written when a read that was asked to hold buffers (`--hold-buffers`) gives them back, once: `held` (how many), `asked` (the count asked for, or `all`), `hold_for_ms`, `held_for_ns` (from the arrival of the first held buffer to the release), `none_arrived_for_ns` (from the arrival of the last held buffer to the release: How long the producer sent nothing that the consumer could take), `returned_meanwhile` (buffers that came while others were held and went back at once, since the count was reached), and `why` (`hold_time_over` or `read_ended`). The resource is the stream of the first buffer held. Every buffer held has its own `buffer` record as any other, stamped when it was dequeued and described before it was kept. A capture of a build before `--hold-buffers` has none, and no reader of one needs it |
 | `core_error` | event | The `error` event of the PipeWire core: `id` (the proxy the error is about; 0 is the core, which is the connection), `seq`, `res` (a negative errno) and `message`. It has no `stream` resource | `observed` |
 
 What the instrument sends is in the capture as sent. Unless it was asked to read markers it imports no
@@ -897,7 +904,11 @@ observation. The order of `accepted_formats` is the order of preference, as Pipe
 
 - Four pixel formats, `BGRx`, `BGRA`, `RGBx` and `RGBA`, each first with a `modifier` property, which is
   how a consumer says it takes DMA-BUFs, and then all four again without one, which is how it says it
-  takes memory. Eight parameters in all.
+  takes memory. Eight parameters in all. `--pixel-formats` names other formats and another order (`RGBx,BGRx`
+  offers those two, each as a DMA-BUF format and again as a memory format, the first named first), from the
+  eight 8-bit RGB formats `RGBx`, `BGRx`, `xRGB`, `xBGR`, `RGBA`, `BGRA`, `ARGB` and `ABGR`; a producer
+  that picks the consumer's first of the formats both sides name then picks that one. The `accepted` list of
+  `stream_connect` holds what was offered, in order. Left alone, it is the four above, byte for byte.
 - The `modifier` property is a choice between `DRM_FORMAT_MOD_INVALID` (`0x00ffffffffffffff`, the implicit
   modifier) and `DRM_FORMAT_MOD_LINEAR` (0), flagged `MANDATORY` and `DONT_FIXATE`. The instrument has no
   graphics stack to ask which modifiers it could import, and these two need no such knowledge. A
@@ -911,7 +922,10 @@ observation. The order of `accepted_formats` is the order of preference, as Pipe
   lists with modifiers is offered as a DMA-BUF with exactly those modifiers, in the node's order. A
   format the node lists with none is offered as memory only. The four memory formats follow in every
   case. When the node's formats could not be read first, the default offer is sent and `note` says so;
-  when the node lists no modifier, memory formats alone are sent and `note` says that.
+  when the node lists no modifier, the node's formats are read once more 100 ms later, before the stream
+  is connected, and what that showed is in `note` (it listed none either time, so memory formats alone
+  are sent, or it listed them the second time and they are offered). `dsisee capture observe` then says
+  that `--modifiers all` found no modifier on the node, and `dsitell health` says it on the portal route.
 - Any `size` from 1x1 to 16384x16384, a `framerate` of 0/1 (variable), and a `maxFramerate` from 1/1 to
   1000/1.
 - `stream_update_params` holds six parameters: `Buffers` with a `dataType` of `MemPtr`, `MemFd` and

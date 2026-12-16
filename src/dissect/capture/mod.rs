@@ -71,6 +71,8 @@ pub(crate) mod pipewire_profiler;
 )]
 pub(crate) mod pipewire_stream;
 #[cfg(feature = "capture")]
+pub(crate) mod pixel_formats;
+#[cfg(feature = "capture")]
 pub(crate) mod portal_screencast;
 #[cfg(feature = "capture")]
 pub(crate) mod route;

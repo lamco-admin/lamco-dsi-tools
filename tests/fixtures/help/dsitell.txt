@@ -181,91 +181,94 @@ EXAMPLES:
 NOTES:
   Reads a capture and reports eight functions in this order: session,
   compositor and protocols, portal, capture, input, clipboard, audio, outputs.
-  Each gets one of six states. working: an observation shows it working.
+  Each gets one of seven states. working: an observation shows it working.
   present: the pieces are there and nothing exercised them. absent: it was
   looked for and is not there. broken: an observation shows a failure. not
   examined: no dissector looked, with the reason (not available, skipped
-  behind a gate, refused, failed, timed out, or not in the capture). absent is
-  a claim about the desktop and needs evidence that the thing is not there, so
-  a service that is not running and that D-Bus can start on demand is not
-  examined, with the reason: The portal whose name has no owner and is listed
-  as activatable, and every route through it. Only a name that is neither
-  owned nor activatable, or one still unowned after dsisee asked for a start,
-  makes the portal and its routes absent. assumed: the only basis is the
-  built-in table, which is said, with the table's stated basis. Every
-  statement names the indexes of the records it rests on, counted from zero in
-  the capture's records list, or the dissector whose outcome it reports.
-  Capture has three routes: ext-image-copy-capture-v1, the ScreenCast portal
-  with PipeWire, and wlr-screencopy. Input has four: libei through the
-  RemoteDesktop portal, the wlroots virtual keyboard and pointer protocols,
-  the kernel's uinput, and the InputCapture portal, which is input toward a
-  program. Clipboard has three: ext-data-control-v1, wlr-data-control, and the
-  portal's Clipboard interface on a RemoteDesktop session. Audio has two,
-  PipeWire sinks and PipeWire sources, both read from the records of the
-  PipeWire graph; the playback route is also decided by the records of a
-  stream on a sink's monitor and of the stream that plays the marker, where a
-  capture holds them. Outputs has six: wl_output with xdg-output, KWin's
-  kde_output_device_v2, wlr-output-management, Mutter's DisplayConfig, the
-  KScreen backend, and KWin's kde_output_management_v2, which only changes
-  outputs: It is listed from the registry, and what `dsido output set` did
-  through it decides its state in a capture that command wrote. The same goes
-  for the drivers of wlr-output-management and of Mutter's DisplayConfig, each
-  read under the route of its interface. On a KWin session where the KScreen
-  service is not there, that is said as how KWin is built and is no finding. A
-  function with routes is broken when a route was exercised and failed;
-  otherwise its best route decides, so a route a desktop does not have is no
-  fault while another is there, and it is absent only when every route was
-  looked at and none is there. For input the libei and wlroots routes decide,
-  and the kernel route or the InputCapture route only when one of them was
-  exercised: The uinput node is on nearly every machine and needs rights a
-  session's user lacks, so its being there says nothing about whether a
-  program can drive the desktop. A route is working only where the capture
-  holds an observation of it, and the statements under the route say which.
-  The overall line is the worst state among the functions that were examined;
-  what was not examined and what is assumed are counted beside it and never
-  folded in. One line follows the functions, under "Also looked for": Whether
-  the capture shows the draft remote desktop server interface
-  org.freedesktop.RemoteDesktop1 exported, as present, absent or not examined.
-  It is neither a function nor a route: It decides no state, enters no overall
-  state, raises no finding and is no JUnit case. Findings follow, each with a
-  stable identifier, a severity, the records it rests on and what to do;
-  `dsitell findings` lists them all. The exit code is 0 when no examined
-  function is broken, 1 when one is (or is absent, with --fail-on-absent), and
-  2 when a file is not a capture or has a schema version this build does not
-  know. In the JUnit report working and present pass, broken fails, absent
-  passes unless --fail-on-absent is given, and not examined and assumed are
-  skipped, never passed. With --json the output is one document with a summary
-  per capture. With --animation the two findings of the run that count
-  lengths, SOAK-001 and SOAK-002, count only the lengths that began and ended
-  inside the time the animation of that capture was presenting, which is from
-  the first of its commits to the last, each as the instrument stamped it. A
-  capture that outlasts the animation beside it records the still screen, a
-  frame a second or none, and those lengths are stalls of nothing. A length
-  that reaches across either end is left out too, so the capture interval that
-  ends just after the last commit is not counted. The summary says that it
-  counted so, each such finding says how many lengths were left out on each
-  side, and the JSON document has the span as run_counted_within. Nothing else
-  in the summary reads the animation's capture. An animation capture of
-  another machine or boot exits 2, and so does one that holds no commit of an
-  animation. A capture that holds a watch of the display session
-  (session-state records, which every command that records for a window
-  writes) has what the watch says in the summary: Which session was followed
-  and how it was found (the display session, by the compositor's process, the
-  user's Display session or a graphical session on a seat; or the session of
-  the instrument's own process, which a capture of a build from before
-  2026-11-28 holds and which is the display session only when the command was
-  started inside it), the instrument's own session where it was another, each
-  span in which it was locked, idle, not active or had an output switched off,
-  with offsets from the start of the capture, the idle inhibitors the
-  capture's command held and those other commands were holding. Such a span
-  raises SOAK-005, and a span that began while an inhibitor was held raises
-  SOAK-006. SOAK-001 then says how many of its stalls reached into a span,
-  SOAK-002 whether the session was so in the part of the run the rate fell in,
-  CAP-007 how many of its steps over missing counters lie in one, and the
-  statement of the marker reading how many buffers with no marker were read in
-  one. None of it decides a function's state. A capture with no watch says
-  nothing of the session, and is not read as one that stayed unlocked. The
-  JSON document has it as session_during_run.
+  behind a gate, refused, failed, timed out, or not in the capture). tried and
+  failed: the route was tried and the instrument could not carry the attempt
+  through (a buffer it had to make was not made), with the reason; it is not a
+  finding against the desktop. absent is a claim about the desktop and needs
+  evidence that the thing is not there, so a service that is not running and
+  that D-Bus can start on demand is not examined, with the reason: The portal
+  whose name has no owner and is listed as activatable, and every route
+  through it. Only a name that is neither owned nor activatable, or one still
+  unowned after dsisee asked for a start, makes the portal and its routes
+  absent. assumed: the only basis is the built-in table, which is said, with
+  the table's stated basis. Every statement names the indexes of the records
+  it rests on, counted from zero in the capture's records list, or the
+  dissector whose outcome it reports. Capture has three routes:
+  ext-image-copy-capture-v1, the ScreenCast portal with PipeWire, and
+  wlr-screencopy. Input has four: libei through the RemoteDesktop portal, the
+  wlroots virtual keyboard and pointer protocols, the kernel's uinput, and the
+  InputCapture portal, which is input toward a program. Clipboard has three:
+  ext-data-control-v1, wlr-data-control, and the portal's Clipboard interface
+  on a RemoteDesktop session. Audio has two, PipeWire sinks and PipeWire
+  sources, both read from the records of the PipeWire graph; the playback
+  route is also decided by the records of a stream on a sink's monitor and of
+  the stream that plays the marker, where a capture holds them. Outputs has
+  six: wl_output with xdg-output, KWin's kde_output_device_v2,
+  wlr-output-management, Mutter's DisplayConfig, the KScreen backend, and
+  KWin's kde_output_management_v2, which only changes outputs: It is listed
+  from the registry, and what `dsido output set` did through it decides its
+  state in a capture that command wrote. The same goes for the drivers of
+  wlr-output-management and of Mutter's DisplayConfig, each read under the
+  route of its interface. On a KWin session where the KScreen service is not
+  there, that is said as how KWin is built and is no finding. A function with
+  routes is broken when a route was exercised and failed; otherwise its best
+  route decides, so a route a desktop does not have is no fault while another
+  is there, and it is absent only when every route was looked at and none is
+  there. For input the libei and wlroots routes decide, and the kernel route
+  or the InputCapture route only when one of them was exercised: The uinput
+  node is on nearly every machine and needs rights a session's user lacks, so
+  its being there says nothing about whether a program can drive the desktop.
+  A route is working only where the capture holds an observation of it, and
+  the statements under the route say which. The overall line is the worst
+  state among the functions that were examined; what was not examined and what
+  is assumed are counted beside it and never folded in. One line follows the
+  functions, under "Also looked for": Whether the capture shows the draft
+  remote desktop server interface org.freedesktop.RemoteDesktop1 exported, as
+  present, absent or not examined. It is neither a function nor a route: It
+  decides no state, enters no overall state, raises no finding and is no JUnit
+  case. Findings follow, each with a stable identifier, a severity, the
+  records it rests on and what to do; `dsitell findings` lists them all. The
+  exit code is 0 when no examined function is broken, 1 when one is (or is
+  absent, with --fail-on-absent), and 2 when a file is not a capture or has a
+  schema version this build does not know. In the JUnit report working and
+  present pass, broken fails, absent passes unless --fail-on-absent is given,
+  and not examined and assumed are skipped, never passed. With --json the
+  output is one document with a summary per capture. With --animation the two
+  findings of the run that count lengths, SOAK-001 and SOAK-002, count only
+  the lengths that began and ended inside the time the animation of that
+  capture was presenting, which is from the first of its commits to the last,
+  each as the instrument stamped it. A capture that outlasts the animation
+  beside it records the still screen, a frame a second or none, and those
+  lengths are stalls of nothing. A length that reaches across either end is
+  left out too, so the capture interval that ends just after the last commit
+  is not counted. The summary says that it counted so, each such finding says
+  how many lengths were left out on each side, and the JSON document has the
+  span as run_counted_within. Nothing else in the summary reads the
+  animation's capture. An animation capture of another machine or boot exits
+  2, and so does one that holds no commit of an animation. A capture that
+  holds a watch of the display session (session-state records, which every
+  command that records for a window writes) has what the watch says in the
+  summary: Which session was followed and how it was found (the display
+  session, by the compositor's process, the user's Display session or a
+  graphical session on a seat; or the session of the instrument's own process,
+  which a capture of a build from before 2026-11-28 holds and which is the
+  display session only when the command was started inside it), the
+  instrument's own session where it was another, each span in which it was
+  locked, idle, not active or had an output switched off, with offsets from
+  the start of the capture, the idle inhibitors the capture's command held and
+  those other commands were holding. Such a span raises SOAK-005, and a span
+  that began while an inhibitor was held raises SOAK-006. SOAK-001 then says
+  how many of its stalls reached into a span, SOAK-002 whether the session was
+  so in the part of the run the rate fell in, CAP-007 how many of its steps
+  over missing counters lie in one, and the statement of the marker reading
+  how many buffers with no marker were read in one. None of it decides a
+  function's state. A capture with no watch says nothing of the session, and
+  is not read as one that stayed unlocked. The JSON document has it as
+  session_during_run.
 
 NEEDS:
   A capture file. No session, no bus and no compositor: it reads the file and
@@ -413,22 +416,32 @@ NOTES:
   computed only when the compositor named the clock id the capture headers
   record for the instrument (`dsitell help glass`), each then followed by a
   line that says it rests on that check, with the clock id; otherwise they are
-  listed under "Not computed" with the reason. Up to four rates are derived
-  from medians and marked estimated, the cursor's
+  listed under "Not computed" with the reason. For a capture of a screen cast
+  the report ends with a "Stream of" part (the JSON report's streams): The
+  pixel format, DRM code and modifier the stream settled on, the kind of its
+  buffers and their data blocks, planes, chunk strides and offsets, each
+  Format it was handed with how many times it was negotiated again, the states
+  it entered, and the buffers a consumer held and gave back (dsisee capture
+  observe --hold-buffers). Up to four rates are derived from medians and
+  marked estimated, the cursor's
   portal_screencast.cursor.estimated_position_rate among them, which follows
   the pointer's own motion and is no rate of the display. A duration whose two
   stamps are on different clocks is not computed: it is listed under "Not
   computed" with the two clocks. The time from a frame's presentation to its
   ready event is such a pair and is always listed there when a capture has
-  both. Given several captures, the command pools their lengths only when
-  every capture names the same machine identifier and boot identifier;
-  otherwise it prints why and exits 2. The exit code is 0 when the report was
-  written and 2 for a file that is not a capture, an unknown schema version,
-  or captures that cannot be combined. With --series one figure of one capture
-  is followed over time. The report has the figure's distribution over the
-  whole capture (count, minimum, median, 95th percentile, maximum and jitter,
-  with the 99th percentile only from 100 lengths and the 99.9th only from
-  1000, since below that a nearest-rank percentile says no more than the
+  both. The age of a screen cast's frame, portal_screencast.pts_to_arrival, is
+  computed when the capture records the compositor's presentation clock
+  (wp_presentation's clock_id) and it is the instrument's own clock, a pts
+  later than its buffer's arrival being left out and counted, and is listed
+  there otherwise, with why. Given several captures, the command pools their
+  lengths only when every capture names the same machine identifier and boot
+  identifier; otherwise it prints why and exits 2. The exit code is 0 when the
+  report was written and 2 for a file that is not a capture, an unknown schema
+  version, or captures that cannot be combined. With --series one figure of
+  one capture is followed over time. The report has the figure's distribution
+  over the whole capture (count, minimum, median, 95th percentile, maximum and
+  jitter, with the 99th percentile only from 100 lengths and the 99.9th only
+  from 1000, since below that a nearest-rank percentile says no more than the
   maximum); the count of lengths longer than each --over threshold, or than
   ten times the median when none is given; the five longest lengths, each with
   when it ended, counted from the start of the capture, and the record that

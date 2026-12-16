@@ -129,6 +129,22 @@ and every program that runs as that user, the input devices of the machine.
 The toolkit installs nothing, adds no such rule, changes no permission of `/dev/uinput` and loads no
 kernel module.
 
+## Who can read a capture file
+
+A capture as it was taken holds what the machine said: Login names, identifiers, paths, the state of the
+session and what was asked for. `dsisee` and `dsido` create the file `--out` names, the stream file of a
+run with `--soak` and the file `dsitell replay --out` names with mode 0600, readable and writable by
+their owner only, whatever the umask is. The mode is given when the file is created, so the file is never
+readable by anyone else, not even for the moment between its creation and a later change of mode, and the
+umask can only take bits from it. A file that exists already keeps the mode it has, because the mode applies
+on creation only: Writing over a file somebody made on purpose changes who can read it no more than it did
+before. A capture file an earlier build wrote has the mode that build gave it, and `chmod 600` changes it.
+
+The two commands that write a copy to be passed on, `dsitell bundle` and `dsitell scrub`, create their files
+with the ordinary mode on purpose. A redacted copy is meant to be attached to a report, and what it holds
+is described below. A file a command wrote to a directory that other users can reach is a matter for the
+directory's own mode. The restore token file (`--restore-token`) is mode 0600, as it was.
+
 ## Redaction: `dsitell bundle` and `dsitell scrub`
 
 A capture holds what the machine said, so it holds private details: Login names, user and session

@@ -863,6 +863,7 @@ mod tests {
         CaptureSink {
             json,
             out: out.map(PathBuf::from),
+            shareable: false,
         }
     }
 

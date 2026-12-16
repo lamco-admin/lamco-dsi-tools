@@ -106,6 +106,121 @@ pub(crate) struct DataTypeCount {
     pub buffers: usize,
 }
 
+/// One data block of a buffer, as the producer laid it out: Its type and the
+/// chunk's offset and stride. The chunk's size is left out, since it moves
+/// with what the frame holds and not with how the buffer is laid out.
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+pub(crate) struct BlockLayout {
+    /// SPA's name for the data type, absent when the tables hold none.
+    pub data_type: Option<String>,
+    pub data_type_raw: Option<u64>,
+    pub chunk_offset: Option<u64>,
+    pub chunk_stride: Option<i64>,
+}
+
+/// One way the data blocks of a buffer were laid out, and how many of the
+/// stream's buffers had it. A DMA-BUF of several planes has a data block for
+/// each plane, so the blocks are the planes where every one is a DMA-BUF.
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+pub(crate) struct BufferLayout {
+    pub buffers: usize,
+    pub data_blocks: usize,
+    pub blocks: Vec<BlockLayout>,
+}
+
+/// One `Format` the stream was handed, in the order they came: The first
+/// is usually the producer's offer with the modifier still a choice, and a
+/// later one the same format fixed, or a different format or size when the
+/// stream was negotiated again.
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+pub(crate) struct FormatStep {
+    /// SPA's name for the pixel format, absent when the tables hold none.
+    pub format: Option<String>,
+    pub width: Option<u64>,
+    pub height: Option<u64>,
+    /// The modifier the format is fixed on, in hexadecimal.
+    pub modifier: Option<String>,
+    /// The format carries a modifier that is still a choice among several.
+    pub modifier_open: bool,
+}
+
+impl FormatStep {
+    fn words(&self) -> String {
+        let number = |value: Option<u64>| value.map_or_else(|| "?".to_owned(), |v| v.to_string());
+        let modifier = match (&self.modifier, self.modifier_open) {
+            (Some(hex), _) => format!(", modifier {hex}"),
+            (None, true) => ", modifier still a choice".to_owned(),
+            (None, false) => String::new(),
+        };
+        format!(
+            "{} {}x{}{modifier}",
+            self.format.as_deref().unwrap_or("(no name)"),
+            number(self.width),
+            number(self.height)
+        )
+    }
+
+    /// Whether this step changes the pixel format or the size of the one
+    /// before it. A value one of them does not hold (an offer whose size is
+    /// still a range) is no change: Fixing a format the stream was offered
+    /// is not a negotiation again.
+    fn changes(&self, before: &Self) -> bool {
+        fn differs<T: PartialEq>(now: Option<&T>, then: Option<&T>) -> bool {
+            matches!((now, then), (Some(a), Some(b)) if a != b)
+        }
+        differs(self.format.as_ref(), before.format.as_ref())
+            || differs(self.width.as_ref(), before.width.as_ref())
+            || differs(self.height.as_ref(), before.height.as_ref())
+    }
+}
+
+/// Buffers the consumer held and gave back, as the record of their release
+/// says it: What the command asked, what was held and for how long, and what
+/// the producer did meanwhile. A producer short of buffers while its consumer
+/// holds them may send none, which `none_arrived_for_ns` is the length of.
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+pub(crate) struct BuffersHeld {
+    pub held: u64,
+    /// The count asked for: A number, or `all`.
+    pub asked: String,
+    pub hold_for_ms: u64,
+    pub held_for_ns: u64,
+    pub none_arrived_for_ns: u64,
+    pub returned_meanwhile: u64,
+    /// `hold_time_over` or `read_ended`.
+    pub why: String,
+}
+
+/// What a run negotiated and was given, as fields a script can read without
+/// walking the typed trees the records hold. Each is read from a record and
+/// none is a verdict. The DRM code of the pixel format is the one SPA's
+/// format has in DRM's table, said as derived, and is absent for a format the
+/// table below does not hold.
+#[derive(Debug, Clone, Default, Serialize, PartialEq, Eq)]
+pub(crate) struct Negotiation {
+    /// SPA's name for the pixel format the last `Format` settled on.
+    pub spa_format: Option<String>,
+    /// The DRM fourcc of that format (`XR24`) and its name in DRM's table.
+    pub drm_fourcc: Option<String>,
+    pub drm_format: Option<String>,
+    /// The DRM format modifier the format is fixed on, in hexadecimal, and
+    /// the name DRM's table gives it when it has one. Absent for a format
+    /// with no modifier.
+    pub modifier: Option<String>,
+    pub modifier_name: Option<String>,
+    /// The data type of every buffer's first data block, when they are all
+    /// one, and `mixed` when they are not.
+    pub buffer_kind: Option<String>,
+    /// Every data type seen in any data block of any buffer.
+    pub data_types: Vec<String>,
+    /// How many data blocks the buffers had, each count once, ascending.
+    pub data_blocks_per_buffer: Vec<usize>,
+    /// The planes of a buffer: Its data blocks, when every block of every
+    /// buffer is a DMA-BUF and all the buffers have as many.
+    pub planes: Option<usize>,
+    pub layouts: Vec<BufferLayout>,
+}
+
 #[derive(Debug, Clone, Serialize)]
 pub(crate) struct CastTiming {
     /// How many streams the portal answered `Start` with.
@@ -118,6 +233,20 @@ pub(crate) struct CastTiming {
     /// How many formats the node enumerated.
     pub formats_offered: usize,
     pub chosen_format: Option<ChosenFormat>,
+    /// The format and the buffers of the run as flat fields. Absent when no
+    /// format was chosen and no buffer arrived.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub negotiation: Option<Negotiation>,
+    /// Each `Format` the stream was handed, in order.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub format_history: Vec<FormatStep>,
+    /// How many times a `Format` changed the pixel format or the size from
+    /// the one before it.
+    pub renegotiations: usize,
+    /// Buffers the consumer held and gave back, when it was asked to hold
+    /// some.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub held: Vec<BuffersHeld>,
     /// The DRM format modifiers offered, listed and chosen.
     pub modifiers: Modifiers,
     /// Each state the stream entered, in order.
@@ -269,6 +398,66 @@ fn chosen_format(records: &[Record], node: Option<u64>) -> Option<ChosenFormat> 
     })
 }
 
+/// Every `Format` parameter the stream was handed, in order: What each says
+/// of the format, the size and the modifier. A parameter of no object (the
+/// stream clearing its format) is left out.
+fn format_history(records: &[Record], node: Option<u64>) -> Vec<FormatStep> {
+    own(records)
+        .filter(|r| r.member == "param_changed")
+        .filter(|r| node.is_none() || stream_of(r) == node)
+        .filter(|r| r.payload.at(&["id", "name"]).and_then(Native::as_str) == Some("Format"))
+        .filter_map(|r| r.field("param"))
+        .filter(|param| param.get("properties").is_some())
+        .map(|format| {
+            let part = |key: &str, field: &str| {
+                format_property(format, key)
+                    .and_then(|value| value.get(field))
+                    .and_then(Native::as_u64)
+            };
+            let carries_modifier = format
+                .get("properties")
+                .and_then(Native::as_list)
+                .unwrap_or_default()
+                .iter()
+                .any(|p| p.at(&["key", "name"]).and_then(Native::as_str) == Some("modifier"));
+            let modifier = match format_property(format, "modifier") {
+                Some(Native::I64(modifier)) => Some(format!("{:#x}", modifier.cast_unsigned())),
+                _ => None,
+            };
+            FormatStep {
+                format: format_property(format, "format")
+                    .and_then(|v| v.get("name"))
+                    .and_then(Native::as_str)
+                    .map(str::to_owned),
+                width: part("size", "width"),
+                height: part("size", "height"),
+                modifier_open: carries_modifier && modifier.is_none(),
+                modifier,
+            }
+        })
+        .collect()
+}
+
+/// The buffers held and given back, as each release record says it.
+fn buffers_held(records: &[Record], node: Option<u64>) -> Vec<BuffersHeld> {
+    own(records)
+        .filter(|r| r.member == "buffers_released")
+        .filter(|r| node.is_none() || stream_of(r) == node)
+        .filter_map(|r| {
+            let number = |key: &str| r.field(key).and_then(Native::as_u64);
+            Some(BuffersHeld {
+                held: number("held")?,
+                asked: r.field("asked")?.as_str()?.to_owned(),
+                hold_for_ms: number("hold_for_ms")?,
+                held_for_ns: number("held_for_ns")?,
+                none_arrived_for_ns: number("none_arrived_for_ns")?,
+                returned_meanwhile: number("returned_meanwhile")?,
+                why: r.field("why")?.as_str()?.to_owned(),
+            })
+        })
+        .collect()
+}
+
 /// The `hex` of each described modifier in a list, each once.
 fn hex_of(listed: Option<&Native>, into: &mut Vec<String>) {
     for modifier in listed.and_then(Native::as_list).unwrap_or_default() {
@@ -348,11 +537,21 @@ pub(crate) fn modifiers_text(found: &Modifiers) -> Vec<String> {
                 .map_or_else(String::new, |note| format!(". Note: {note}"))
         ));
     }
-    if !found.listed_by_node.is_empty() {
+    // `all` is every modifier the node lists, so a node that lists none is a
+    // result and is said, where for another choice it would be noise.
+    let asked_all = found.asked.as_deref() == Some("all");
+    if !found.listed_by_node.is_empty() || asked_all {
         lines.push(format!(
             "Modifiers the node lists: {}",
             listed(&found.listed_by_node)
         ));
+    }
+    if asked_all && found.offered.is_empty() {
+        lines.push(
+            "--modifiers all found no modifier on the node, so no DMA-BUF format was offered and \
+             the stream could be of memory only"
+                .to_owned(),
+        );
     }
     match (found.second_format_when_fixated, &found.chosen) {
         (Some(true), Some(chosen)) => lines.push(format!(
@@ -391,6 +590,143 @@ fn data_types(buffers: &[&Record]) -> Vec<DataTypeCount> {
             .buffers += 1;
     }
     counts.into_values().collect()
+}
+
+/// An integer of either sign, whatever width it was recorded at.
+fn as_i64(value: &Native) -> Option<i64> {
+    match value {
+        Native::I32(v) => Some(i64::from(*v)),
+        Native::I64(v) => Some(*v),
+        Native::U32(v) => Some(i64::from(*v)),
+        Native::U64(v) => i64::try_from(*v).ok(),
+        _ => None,
+    }
+}
+
+/// The DRM fourcc and the name of its code in DRM's table, for the eight
+/// 8-bit RGB pixel formats of SPA's (`enum spa_video_format`, 7 to 14). SPA
+/// names the bytes in memory order and DRM the little-endian word, so `BGRx`
+/// is `XRGB8888`. A format not here has no DRM code in this report.
+fn drm_of(spa_format: u64) -> Option<(&'static str, &'static str)> {
+    Some(match spa_format {
+        7 => ("XB24", "DRM_FORMAT_XBGR8888"),
+        8 => ("XR24", "DRM_FORMAT_XRGB8888"),
+        9 => ("BX24", "DRM_FORMAT_BGRX8888"),
+        10 => ("RX24", "DRM_FORMAT_RGBX8888"),
+        11 => ("AB24", "DRM_FORMAT_ABGR8888"),
+        12 => ("AR24", "DRM_FORMAT_ARGB8888"),
+        13 => ("BA24", "DRM_FORMAT_BGRA8888"),
+        14 => ("RA24", "DRM_FORMAT_RGBA8888"),
+        _ => return None,
+    })
+}
+
+/// The block of a buffer's `datas` list as its layout.
+fn block_layout(data: &Native) -> BlockLayout {
+    BlockLayout {
+        data_type: data
+            .at(&["type", "name"])
+            .and_then(Native::as_str)
+            .map(str::to_owned),
+        data_type_raw: data.at(&["type", "raw"]).and_then(Native::as_u64),
+        chunk_offset: data.at(&["chunk", "offset"]).and_then(Native::as_u64),
+        chunk_stride: data.at(&["chunk", "stride"]).and_then(as_i64),
+    }
+}
+
+/// What the buffers of a stream say of how they were laid out, and what the
+/// last chosen format says of the pixel format and the modifier.
+fn negotiation(
+    buffers: &[&Record],
+    chosen: Option<&ChosenFormat>,
+    modifiers: &Modifiers,
+) -> Option<Negotiation> {
+    if chosen.is_none() && buffers.is_empty() {
+        return None;
+    }
+    let mut found = Negotiation::default();
+    if let Some(chosen) = chosen {
+        found.spa_format.clone_from(&chosen.format);
+        if let Some((fourcc, name)) = chosen.format_raw.and_then(drm_of) {
+            found.drm_fourcc = Some(fourcc.to_owned());
+            found.drm_format = Some(name.to_owned());
+        }
+        found.modifier = chosen
+            .modifier
+            .map(|modifier| format!("{:#x}", modifier.cast_unsigned()));
+        found.modifier_name = found
+            .modifier
+            .as_deref()
+            .and_then(|hex| u64::from_str_radix(hex.trim_start_matches("0x"), 16).ok())
+            .and_then(|value| match value {
+                0 => Some("DRM_FORMAT_MOD_LINEAR"),
+                0x00ff_ffff_ffff_ffff => Some("DRM_FORMAT_MOD_INVALID"),
+                _ => None,
+            })
+            .map(str::to_owned);
+    }
+    // A modifier the format fixes is what the run settled on; one the
+    // `Format` still left open is not.
+    if found.modifier.is_none() {
+        found.modifier.clone_from(&modifiers.chosen);
+    }
+
+    let mut first_kinds: Vec<Option<String>> = Vec::new();
+    let mut all_dmabuf = !buffers.is_empty();
+    for buffer in buffers {
+        let blocks: Vec<BlockLayout> = buffer
+            .field("datas")
+            .and_then(Native::as_list)
+            .unwrap_or_default()
+            .iter()
+            .map(block_layout)
+            .collect();
+        for block in &blocks {
+            let word = block
+                .data_type
+                .clone()
+                .or_else(|| block.data_type_raw.map(|raw| format!("type {raw}")));
+            if let Some(word) = word
+                && !found.data_types.contains(&word)
+            {
+                found.data_types.push(word);
+            }
+        }
+        all_dmabuf &= blocks
+            .iter()
+            .all(|block| block.data_type_raw == Some(DATA_DMA_BUF));
+        first_kinds.push(blocks.first().and_then(|block| block.data_type.clone()));
+        if !found.data_blocks_per_buffer.contains(&blocks.len()) {
+            found.data_blocks_per_buffer.push(blocks.len());
+        }
+        match found
+            .layouts
+            .iter_mut()
+            .find(|known| known.blocks == blocks)
+        {
+            Some(known) => known.buffers += 1,
+            None => found.layouts.push(BufferLayout {
+                buffers: 1,
+                data_blocks: blocks.len(),
+                blocks,
+            }),
+        }
+    }
+    found.data_blocks_per_buffer.sort_unstable();
+    if let Some(first) = first_kinds.first() {
+        found.buffer_kind = if first_kinds.iter().all(|kind| kind == first) {
+            first.clone()
+        } else {
+            Some("mixed".to_owned())
+        };
+    }
+    if let [only] = found.data_blocks_per_buffer[..]
+        && all_dmabuf
+        && only > 0
+    {
+        found.planes = Some(only);
+    }
+    Some(found)
 }
 
 fn region_area(region: &Native) -> u64 {
@@ -443,6 +779,32 @@ fn series_of<'a>(records: &'a [Record], buffers: &[&'a Record]) -> CastSeries<'a
     }
 }
 
+/// The member that names the clock the compositor says its presentation
+/// times are on, as `wp_presentation`'s `clock_id` event gives it.
+pub(crate) const PRESENTATION_CLOCK_MEMBER: &str = "presentation_clock";
+
+/// The POSIX clock id the compositor named for its presentation times, as
+/// the capture recorded it. Nothing when the capture holds none or holds one
+/// that could not be read.
+pub(crate) fn presentation_clock_named(records: &[Record]) -> Option<u64> {
+    own(records)
+        .find(|r| r.member == PRESENTATION_CLOCK_MEMBER)?
+        .field("clock_id")?
+        .as_u64()
+}
+
+/// Each buffer of the busiest node as the producer's `pts` and the
+/// instrument's arrival stamp of it: Only a buffer that has both is a pair,
+/// so that a producer that stamps some buffers and not others still pairs
+/// each time with its own buffer's arrival.
+pub(crate) fn pts_and_arrival(records: &[Record]) -> Vec<(&Stamp, &Stamp)> {
+    let (_, buffers) = busiest_buffers(records);
+    buffers
+        .iter()
+        .filter_map(|buffer| Some((buffer.stamp("pts")?, buffer.stamp("observed")?)))
+        .collect()
+}
+
 /// The series of the screen cast in a set of records.
 pub(crate) fn series(records: &[Record]) -> CastSeries<'_> {
     let (_, buffers) = busiest_buffers(records);
@@ -484,6 +846,14 @@ pub(crate) fn summarize(records: &[Record]) -> CastTiming {
         .map(region_area)
         .sum();
 
+    let chosen = chosen_format(records, node_id);
+    let found_modifiers = modifiers(records, node_id);
+    let history = format_history(records, node_id);
+    let renegotiations = history
+        .windows(2)
+        .filter(|pair| pair[1].changes(&pair[0]))
+        .count();
+
     CastTiming {
         streams_returned: own(records).filter(|r| r.member == "stream").count(),
         node_id,
@@ -497,8 +867,12 @@ pub(crate) fn summarize(records: &[Record]) -> CastTiming {
                 r.payload.at(&["id", "name"]).and_then(Native::as_str) == Some("EnumFormat")
             })
             .count(),
-        chosen_format: chosen_format(records, node_id),
-        modifiers: modifiers(records, node_id),
+        negotiation: negotiation(&buffers, chosen.as_ref(), &found_modifiers),
+        format_history: history,
+        renegotiations,
+        held: buffers_held(records, node_id),
+        chosen_format: chosen,
+        modifiers: found_modifiers,
         states: own(records)
             .filter(|r| r.member == "state_changed")
             .filter_map(|r| r.field("new")?.as_str())
@@ -529,6 +903,132 @@ pub(crate) fn summarize(records: &[Record]) -> CastTiming {
         sequence_skipped: sequence_skipped(&buffers),
         cursor: super::cast_cursor::read(records).map(Box::new),
     }
+}
+
+/// The most layouts of a buffer's data blocks a text report lists; the JSON
+/// report lists every one.
+const MOST_LAYOUTS_SHOWN: usize = 4;
+
+/// What the run negotiated and the buffers' layout, as lines for a person.
+pub(crate) fn negotiation_text(found: &Negotiation) -> Vec<String> {
+    let mut lines = Vec::new();
+    if let Some(format) = &found.spa_format {
+        let drm = match (&found.drm_fourcc, &found.drm_format) {
+            (Some(fourcc), Some(name)) => format!(" (DRM {fourcc}, {name})"),
+            _ => String::new(),
+        };
+        let modifier = match (&found.modifier, &found.modifier_name) {
+            (Some(hex), Some(name)) => format!(", modifier {hex} ({name})"),
+            (Some(hex), None) => format!(", modifier {hex}"),
+            _ => ", no modifier fixed".to_owned(),
+        };
+        lines.push(format!("Negotiated: {format}{drm}{modifier}"));
+    }
+    if let Some(kind) = &found.buffer_kind {
+        let blocks = found
+            .data_blocks_per_buffer
+            .iter()
+            .map(usize::to_string)
+            .collect::<Vec<_>>()
+            .join(" or ");
+        let planes = found.planes.map_or_else(String::new, |planes| {
+            format!(", so {planes} plane(s) of a DMA-BUF")
+        });
+        lines.push(format!(
+            "Buffer data: {kind} first in each buffer (every type seen: {}); {blocks} data \
+             block(s) per buffer{planes}",
+            found.data_types.join(", ")
+        ));
+    }
+    let block = |block: &BlockLayout| {
+        format!(
+            "{} offset {} stride {}",
+            block.data_type.clone().unwrap_or_else(|| "?".to_owned()),
+            block
+                .chunk_offset
+                .map_or_else(|| "?".to_owned(), |offset| offset.to_string()),
+            block
+                .chunk_stride
+                .map_or_else(|| "?".to_owned(), |stride| stride.to_string())
+        )
+    };
+    for layout in found.layouts.iter().take(MOST_LAYOUTS_SHOWN) {
+        lines.push(format!(
+            "Buffer layout, {} buffer(s): {}",
+            layout.buffers,
+            layout
+                .blocks
+                .iter()
+                .map(block)
+                .collect::<Vec<_>>()
+                .join("; ")
+        ));
+    }
+    if found.layouts.len() > MOST_LAYOUTS_SHOWN {
+        lines.push(format!(
+            "and {} more layouts, every one in the JSON report",
+            found.layouts.len() - MOST_LAYOUTS_SHOWN
+        ));
+    }
+    lines
+}
+
+/// The buffers held and given back, as lines for a person.
+pub(crate) fn held_text(held: &[BuffersHeld]) -> Vec<String> {
+    held.iter()
+        .map(|one| {
+            format!(
+                "Buffers held: {} (asked for {}) were kept {:.1} ms, of the {} ms asked, and \
+                 given back when {}; none arrived to be held in the last {:.1} ms before that, \
+                 and {} more arrived meanwhile and went back at once",
+                one.held,
+                one.asked,
+                one.held_for_ns as f64 / 1e6,
+                one.hold_for_ms,
+                if one.why == "read_ended" {
+                    "the read ended"
+                } else {
+                    "the time was up"
+                },
+                one.none_arrived_for_ns as f64 / 1e6,
+                one.returned_meanwhile
+            )
+        })
+        .collect()
+}
+
+/// How the stream was negotiated, as lines for a person: Each `Format` it was
+/// handed, how many times it was negotiated again, and the states it entered.
+pub(crate) fn history_text(timing: &CastTiming) -> Vec<String> {
+    history_text_of(
+        &timing.format_history,
+        timing.renegotiations,
+        &timing.states,
+    )
+}
+
+/// The same from the parts of a summary.
+pub(crate) fn history_text_of(
+    history: &[FormatStep],
+    renegotiations: usize,
+    states: &[String],
+) -> Vec<String> {
+    let mut lines = Vec::new();
+    if !history.is_empty() {
+        lines.push(format!(
+            "Formats the stream was handed: {}; renegotiated {renegotiations} time(s) (a \
+             change of pixel format or size)",
+            history
+                .iter()
+                .map(FormatStep::words)
+                .collect::<Vec<_>>()
+                .join(" -> ")
+        ));
+    }
+    if !states.is_empty() {
+        lines.push(format!("Stream states: {}", states.join(", ")));
+    }
+    lines
 }
 
 /// The summary as text for a person.
@@ -563,11 +1063,17 @@ pub(crate) fn print(timing: &CastTiming) {
             timing.formats_offered
         );
     }
+    for line in timing.negotiation.iter().flat_map(negotiation_text) {
+        println!("{line}");
+    }
     for line in modifiers_text(&timing.modifiers) {
         println!("{line}");
     }
-    if !timing.states.is_empty() {
-        println!("Stream states: {}", timing.states.join(", "));
+    for line in history_text(timing)
+        .into_iter()
+        .chain(held_text(&timing.held))
+    {
+        println!("{line}");
     }
 
     println!("Buffers: {}", timing.buffers);
@@ -900,7 +1406,12 @@ mod tests {
             stream_offer::video_format(8, &[tiled, 0]),
             stream_offer::video_format(8, &[]),
         ];
-        let offer = stream_offer::offer(&ModifierChoice::All, false, Some(&node_formats));
+        let offer = stream_offer::offer(
+            &crate::dissect::capture::pixel_formats::PIXEL_FORMATS,
+            &ModifierChoice::All,
+            false,
+            Some(&node_formats),
+        );
         let member = |member: StreamMember, at: u64| member_to_record(&member, NODE, 0, at);
         let format = |param: Vec<u8>, at: u64| {
             member(
@@ -975,6 +1486,242 @@ mod tests {
         let before = summarize(&negotiation_without_the_new_fields()).modifiers;
         assert_eq!(before, Modifiers::default());
         assert_eq!(modifiers_text(&before), Vec::<String>::new());
+    }
+
+    #[test]
+    fn a_node_that_lists_no_modifier_is_said_when_every_one_was_asked_for() {
+        use crate::dissect::capture::drm_modifier::ModifierChoice;
+        use crate::dissect::capture::stream_offer;
+
+        let member = |member: StreamMember, at: u64| member_to_record(&member, NODE, 0, at);
+        // `all` on a node that lists no modifier says so, with what it meant.
+        let memory_only = [stream_offer::video_format(8, &[])];
+        let offer = stream_offer::offer(
+            &crate::dissect::capture::pixel_formats::PIXEL_FORMATS,
+            &ModifierChoice::All,
+            false,
+            Some(&memory_only),
+        );
+        let none = vec![
+            member(
+                StreamMember::NodeParam {
+                    id: 3,
+                    index: 0,
+                    param: memory_only[0].clone(),
+                },
+                1,
+            ),
+            member(
+                StreamMember::Connect {
+                    accepted: offer.formats.clone(),
+                    modifiers: offer.modifiers.clone(),
+                },
+                2,
+            ),
+        ];
+        let found = summarize(&none).modifiers;
+        let said = modifiers_text(&found).join("\n");
+        assert!(said.contains("Modifiers the node lists: none"), "{said}");
+        assert!(
+            said.contains("--modifiers all found no modifier on the node"),
+            "{said}"
+        );
+        // Another choice on such a node is not a surprise and is not said.
+        let linear = stream_offer::offer(
+            &crate::dissect::capture::pixel_formats::PIXEL_FORMATS,
+            &ModifierChoice::Linear,
+            false,
+            Some(&memory_only),
+        );
+        let quiet = vec![member(
+            StreamMember::Connect {
+                accepted: linear.formats.clone(),
+                modifiers: linear.modifiers.clone(),
+            },
+            1,
+        )];
+        let said = modifiers_text(&summarize(&quiet).modifiers).join("\n");
+        assert!(!said.contains("the node lists"), "{said}");
+    }
+
+    fn fixture_records(text: &str) -> Vec<Record> {
+        crate::capture::parse(text, "fixture").unwrap().records
+    }
+
+    #[test]
+    fn a_dmabuf_run_is_summed_up_as_flat_fields_with_its_format_modifier_and_planes() {
+        let records = fixture_records(include_str!(
+            "../../tests/fixtures/captures/gnome-screencast.json"
+        ));
+        let found = summarize(&records).negotiation.unwrap();
+        assert_eq!(found.spa_format.as_deref(), Some("BGRx"));
+        assert_eq!(found.drm_fourcc.as_deref(), Some("XR24"));
+        assert_eq!(found.drm_format.as_deref(), Some("DRM_FORMAT_XRGB8888"));
+        assert_eq!(found.modifier.as_deref(), Some("0x100000000000002"));
+        assert_eq!(found.buffer_kind.as_deref(), Some("DmaBuf"));
+        assert_eq!(found.data_types, ["DmaBuf"]);
+        assert_eq!(found.data_blocks_per_buffer, [1]);
+        assert_eq!(found.planes, Some(1));
+        let [layout] = &found.layouts[..] else {
+            panic!("every buffer has the one layout: {:?}", found.layouts);
+        };
+        assert_eq!(layout.buffers, summarize(&records).buffers);
+        assert_eq!(layout.blocks[0].chunk_stride, Some(10240));
+        assert_eq!(layout.blocks[0].chunk_offset, Some(0));
+        let said = negotiation_text(&found).join("\n");
+        assert!(
+            said.contains(
+                "Negotiated: BGRx (DRM XR24, DRM_FORMAT_XRGB8888), modifier 0x100000000000002"
+            ),
+            "{said}"
+        );
+        assert!(
+            said.contains("1 data block(s) per buffer, so 1 plane(s) of a DMA-BUF"),
+            "{said}"
+        );
+        assert!(said.contains("DmaBuf offset 0 stride 10240"), "{said}");
+    }
+
+    #[test]
+    fn a_buffer_of_two_data_blocks_is_two_planes_and_says_each_blocks_stride_and_offset() {
+        let mut records = fixture_records(include_str!(
+            "../../tests/fixtures/captures/gnome-screencast.json"
+        ));
+        for record in &mut records {
+            let Native::Map(fields) = &mut record.payload else {
+                continue;
+            };
+            if record.member != "buffer" {
+                continue;
+            }
+            for (key, value) in fields.iter_mut() {
+                let Native::List(datas) = value else { continue };
+                if key != "datas" {
+                    continue;
+                }
+                let mut second = datas[0].clone();
+                if let Native::Map(block) = &mut second {
+                    for (name, value) in block.iter_mut() {
+                        if name == "chunk"
+                            && let Native::Map(chunk) = value
+                        {
+                            for (field, value) in chunk.iter_mut() {
+                                match field.as_str() {
+                                    "offset" => *value = Native::U32(4096),
+                                    "stride" => *value = Native::I32(5120),
+                                    _ => {}
+                                }
+                            }
+                        }
+                    }
+                }
+                datas.push(second);
+            }
+        }
+        let found = summarize(&records).negotiation.unwrap();
+        assert_eq!(found.data_blocks_per_buffer, [2]);
+        assert_eq!(found.planes, Some(2));
+        let [layout] = &found.layouts[..] else {
+            panic!("{:?}", found.layouts);
+        };
+        assert_eq!(layout.data_blocks, 2);
+        assert_eq!(
+            layout
+                .blocks
+                .iter()
+                .map(|block| (block.chunk_offset, block.chunk_stride))
+                .collect::<Vec<_>>(),
+            [(Some(0), Some(10240)), (Some(4096), Some(5120))]
+        );
+        let said = negotiation_text(&found).join("\n");
+        assert!(
+            said.contains("2 data block(s) per buffer, so 2 plane(s)"),
+            "{said}"
+        );
+        assert!(
+            said.contains("DmaBuf offset 0 stride 10240; DmaBuf offset 4096 stride 5120"),
+            "{said}"
+        );
+    }
+
+    #[test]
+    fn a_run_in_memory_has_a_kind_and_no_planes() {
+        let found = summarize(&fixture_records(include_str!(
+            "../../tests/fixtures/captures/kde-screencast.json"
+        )))
+        .negotiation
+        .unwrap();
+        assert_eq!(found.buffer_kind.as_deref(), Some("MemFd"));
+        assert_eq!(found.data_types, ["MemFd"]);
+        assert_eq!(found.planes, None);
+        let plain = summarize(&[]).negotiation;
+        assert_eq!(plain, None);
+    }
+
+    #[test]
+    fn the_spa_formats_of_eight_bit_rgb_are_mapped_to_their_drm_codes() {
+        // Each SPA format names the bytes in memory order, and DRM the
+        // little-endian word they make.
+        assert_eq!(drm_of(8), Some(("XR24", "DRM_FORMAT_XRGB8888")));
+        assert_eq!(drm_of(7), Some(("XB24", "DRM_FORMAT_XBGR8888")));
+        assert_eq!(drm_of(12), Some(("AR24", "DRM_FORMAT_ARGB8888")));
+        assert_eq!(drm_of(11), Some(("AB24", "DRM_FORMAT_ABGR8888")));
+        assert_eq!(drm_of(2), None);
+    }
+
+    #[test]
+    fn a_format_that_changes_pixel_format_or_size_is_a_renegotiation_and_fixing_the_modifier_is_not()
+     {
+        use crate::dissect::capture::spa_pod::bytes::negotiated_video_format;
+
+        let tiled = 0x0100_0000_0000_0009u64;
+        let member = |member: StreamMember, at: u64| member_to_record(&member, NODE, 0, at);
+        let format = |param: Vec<u8>, at: u64| {
+            member(
+                StreamMember::ParamChanged {
+                    id: 4,
+                    param: Some(param),
+                },
+                at,
+            )
+        };
+        let fixed = |pixel_format: u32, size: (u32, u32)| {
+            negotiated_video_format(
+                pixel_format,
+                Some(tiled.cast_signed()),
+                size,
+                (0, 1),
+                [(60, 1), (1, 1), (60, 1)],
+            )
+        };
+        let records = vec![
+            // The offer with the modifier still a choice, then the same
+            // format fixed, then another size, then another pixel format.
+            format(
+                crate::dissect::capture::stream_offer::video_format(8, &[tiled, 0]),
+                1,
+            ),
+            format(fixed(8, (2560, 1440)), 2),
+            format(fixed(8, (1920, 1080)), 3),
+            format(fixed(12, (1920, 1080)), 4),
+        ];
+        let found = summarize(&records);
+        assert_eq!(found.format_history.len(), 4);
+        assert!(found.format_history[0].modifier_open);
+        assert_eq!(
+            found.format_history[1].modifier.as_deref(),
+            Some("0x100000000000009")
+        );
+        assert_eq!(found.format_history[1].width, Some(2560));
+        assert_eq!(found.renegotiations, 2);
+        let said = history_text(&found).join("\n");
+        assert!(said.contains("BGRx 1920x1080"), "{said}");
+        assert!(said.contains("renegotiated 2 time(s)"), "{said}");
+        assert!(said.contains("modifier still a choice"), "{said}");
+
+        let steady = summarize(&records[..2]);
+        assert_eq!(steady.renegotiations, 0);
+        assert_eq!(summarize(&[]).format_history, Vec::new());
     }
 
     /// Stream records as a build wrote them before modifiers were described

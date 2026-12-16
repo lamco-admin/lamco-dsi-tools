@@ -188,7 +188,7 @@ The exit code follows the states of the functions, and only those that were exam
 | `working`, `present` | `0` | `0` |
 | `absent` | `0` | `1` |
 | `broken` | `1` | `1` |
-| `not_examined`, `assumed` | `0` | `0` |
+| `not_examined`, `tried_failed`, `assumed` | `0` | `0` |
 
 A function that was not examined, or whose only basis is the built-in table, never makes the command fail
 and is never counted as passing either: It is reported, and in a JUnit report it is a skipped case. Findings
@@ -334,7 +334,7 @@ named after its capture too.
 | `working`, `present` | Passed |
 | `absent` | Passed, or failed with `--fail-on-absent` |
 | `broken` | Failed |
-| `not_examined`, `assumed` | Skipped, with the reason as its message |
+| `not_examined`, `tried_failed`, `assumed` | Skipped, with the reason as its message |
 
 `dsisee --junit <file>` and `dsido --junit <file>` write one test case for the command, which fails when the
 command does.

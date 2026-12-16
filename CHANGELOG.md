@@ -8,6 +8,130 @@ crate changes, so the two need not stay equal.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-16
+
+A capture file is now created readable by its owner only, which changes a default on purpose. `--out` on
+`dsisee` and `dsido`, the stream file of a `--soak` run and `dsitell replay --out` made their files with the
+process's umask before, so on most accounts every user of the machine could read them. They are created with
+mode 0600 now. `dsitell bundle` and `dsitell scrub` write copies made to be passed on, and keep the ordinary
+mode. The screen cast's portal route gains ways to reproduce what a sender does with its consumer's
+buffers and formats (`--hold-buffers` with `--hold-for`, and `--pixel-formats`), and `capture observe` gains
+the compositor's cost for each captured frame (`--quiet-reference`). `dsitell timing` computes a frame's age
+where the compositor's clock is the instrument's, and `dsitell health` and `dsitell timing` say how a stream
+was negotiated. `dsitell health` also has a new state for a route the instrument tried and could not carry
+through. Where a feature has not been run against a compositor or a sender, its entry says so. The helper crate
+`lamco-dmabuf-read` is not changed and stays at 0.4.3.
+
+### Added
+
+- **A consumer that holds buffers and gives them back late: `--hold-buffers <N|all>` and `--hold-for
+  <duration>`** on `dsisee capture probe` and `capture observe`, portal route. A sender that takes each
+  buffer back as it returns can stop sending once its consumer has held all of them (PipeWire 1.6 did), and
+  `dsisee` could not be that consumer. With the flags it keeps the first N buffers its sender gives, or
+  every one, for the time given from the first (default 2s) and then gives them all back. Each held buffer
+  is recorded as any other, and the release is a `buffers_released` record: How many, for how long, how long
+  nothing arrived to be held before the release, how many came meanwhile and went back at once, and whether
+  the time was up or the read ended. `dsitell health` and `dsitell timing` say it (`held` in the streams
+  of the timing JSON). The read lasts until the buffers are given back. **Hold mode leaks one PipeWire
+  stream object per run, and no other mode does**: The crate forbids unsafe code, and the library's buffer
+  guard gives its buffer back when it is dropped, so a buffer can be kept past the event that dequeued it
+  only by keeping the stream it borrows for good. The stream is disconnected when the read ends, the process
+  ends with the command, and the helper crate is not changed. The flags are refused with `--soak` and on a
+  Wayland capture protocol. Tested against a fake producer on a running PipeWire daemon, which the test
+  skips, and says so, where there is none; not run against a compositor.
+- **The pixel formats the consumer accepts, and the one it prefers: `--pixel-formats <LIST>`** on `dsisee
+  capture probe` and `capture observe`, portal route. A sender that gives a consumer its preferred format
+  when both are on offer (PipeWire 1.6 does) behaves otherwise for a consumer that names BGRx first and
+  one that names RGBx first, and the instrument offered its four formats in one fixed order, so a sender's
+  format negotiation could not be tried. The list names formats from the eight 8-bit RGB ones by SPA's
+  names (`RGBx,BGRx`), each is offered as a DMA-BUF format and again as a memory format in that order, and
+  `--modifiers all` offers back what the node lists for those formats only. The default is the order
+  before the option, so a command line without it makes the offer it made, byte for byte. It is refused on
+  a Wayland capture protocol, which has no negotiation. Not run against a sender here.
+- **The compositor's cost per captured frame: `dsisee capture observe --quiet-reference <seconds>`.** The
+  compositor's processor time over a capture was shown as ticks between two readings, and the frame count,
+  the same time with nobody capturing and the figure for each frame were worked out by hand from `/proc`.
+  With the flag the command first holds still for that many seconds with nothing capturing and reads the
+  machine's state at both ends of the wait (`machine_state` with `when` `reference_start` and
+  `reference_end`), then runs the capture as before. The text report, the JSON `summary` (`compositor_cost`)
+  and `dsitell timing` (`per_frame` under the capture's processor time) give the frames delivered, the
+  process's ticks in the run and in the quiet window, and the milliseconds for each frame: Net of what the
+  compositor spends unasked over the run's time, and gross beside it. A figure whose two windows are of two
+  processes, or whose run delivered no frame, is not given, with why. The two reference readings are left
+  out of the run's own figures, and the flag is refused with `--soak`.
+- **A screen cast frame's age, on one machine.** `dsitell timing` listed `portal_screencast.pts_to_arrival`
+  as not computed, since the buffer's `pts` is on the compositor's clock and the arrival on the
+  instrument's. The portal route of `dsisee capture observe` and `capture probe` now asks the compositor of
+  the display it runs under which clock it names for its presentation times (`wp_presentation`'s
+  `clock_id`) and records it as a `presentation_clock` record of the portal-screencast dissector, or why it
+  could not (no display, no `wp_presentation`). Where that is the clock the instrument stamps with
+  (`CLOCK_MONOTONIC`), `timing` computes the age of each frame, on the same check `dsitell glass` uses for
+  the compositor's presentation times: A `pts` later than its buffer's arrival is left out and counted. The
+  `pts` itself names no clock, so it is read as on the compositor's presentation clock, which the report
+  says. A capture that names another clock, none, or was taken before this build has the figure under "Not
+  computed" with why, as before. Not run against a compositor here.
+- **The negotiated format and the buffers as flat fields on the portal route.** Which modifier a DMA-BUF
+  run got meant reading typed trees in the records, or the producer's own log. The `summary` of `dsisee
+  capture observe` and of `capture probe` on the portal route now has `negotiation`: `spa_format`, the
+  derived `drm_fourcc` and `drm_format`, the `modifier` in hexadecimal and its name where DRM's table has
+  one, `buffer_kind`, every type seen in `data_types`, `data_blocks_per_buffer` and `planes`. The text
+  report prints a `Negotiated:` line and a `Buffer data:` line. Read from the records of a capture, so a
+  stored one has them too.
+- **The layout of a stream's buffers on the portal route: data blocks, planes, chunk strides and
+  offsets.** A run of two-plane buffers showed only `DmaBuf 1000` for 500 frames, which a reader had to
+  divide to see two planes. `negotiation.layouts` in the JSON `summary` lists each way the data blocks of a
+  buffer were laid out and how many buffers had it, each block with its type, chunk offset and chunk
+  stride, and the text report prints a `Buffer layout` line for each of the first four.
+- **`dsitell health` and `dsitell timing` say how a screen cast's stream was negotiated.** Neither printed a
+  format, a buffer type or count, a state change or a renegotiation, though the capture records them, in a
+  nested encoding that took a script to read. The portal route of `health` now has statements for the
+  negotiated format and modifier, the kind of the buffers with their data blocks, planes, strides and
+  offsets, each `Format` the stream was handed with how many times it changed the pixel format or the size,
+  and the states it entered, each on the records it rests on. `timing` ends with a `Stream of` part with the
+  same, and its JSON has `streams`. `dsisee capture observe` prints the `Formats the stream was handed`
+  line. Read from stored records, so an old capture has them too.
+
+### Changed
+
+- **`--modifiers all` on a node that lists no modifier says so, and reads the node once more.** A producer
+  may publish its DMA-BUF formats a few milliseconds after it creates the node, and a run that asked for
+  every modifier the node lists then fell back to memory buffers with exit 0, looking like a run that
+  asked for memory. The node's formats are now read a second time, 100 ms after an answer that listed no
+  modifier, before the stream is connected, and the `stream_connect` record's `note` says which reading
+  the offer rests on. The text report prints `Modifiers the node lists: none` and that `--modifiers all`
+  found no modifier on the node, and `dsitell health` says the same on the portal route. The two note
+  texts no longer hold runs of spaces. Not run against a producer here: The second reading is tested by
+  its decisions, with no PipeWire node.
+- **`dsitell health` reads the portal from a portal session's own records.** A capture of `capture
+  observe --route portal` (or `eis probe`, `eis observe`, `dsido eis inject`, `input capture`) records
+  the whole session, each call to the portal with its time and the interface's version, and lists no
+  `portal` dissector, so the Portal section said the capture lists none and read as if the portal had
+  not been looked at. The section now lists what the session's records show: The calls the frontend
+  answered, with the time each took, and the version of the interface. It is `working` unless the
+  session ended in a fault, and says the exported interfaces were not read. A capture with a `portal`
+  dissector is read as before.
+- **`dsitell health` says a route was tried and failed.** A route of ext-image-copy-capture-v1 whose
+  buffer the instrument could not make on its own side (`--buffers dmabuf` on a machine with no render
+  node, or where libgbm allocates nothing) was labeled `not examined`, with the failure only in the
+  statement under it. It is now `tried and failed` (`tried_failed` in JSON), with the same statement.
+  It is not a claim about the desktop: No finding rests on it, the exit code is 0 and a JUnit case is
+  skipped, as for `not examined`. It counts in `overall.state` beside `absent`, and a function whose
+  routes are all in that state or not examined takes it. A summary of an earlier build gave
+  `not_examined` for such a route. A route whose buffer the compositor refused is still `broken`.
+
+### Security
+
+- **A capture file is created readable by its owner only.** `--out` on `dsisee` and `dsido`, the stream
+  file a run with `--soak` writes, and `dsitell replay --out` created their files with the process's
+  umask, which is 022 on most accounts, so a recording of what a machine said (names, identifiers, paths,
+  and what was asked for) could be read by every user of the machine. The file is now created with mode
+  0600. The mode is given when the file is created, so the umask can only take bits from it, and a file
+  that exists already keeps the mode it has, since that mode applies on creation only. `dsitell bundle`
+  and `dsitell scrub` write redacted copies made to be attached to a report, and keep the ordinary mode on
+  purpose. A capture file written by an earlier build keeps the mode it was created with, which
+  `chmod 600` changes. `CaptureSink` has a `shareable` field, false by default, for the one caller of
+  another toolkit that writes a redacted copy through it.
+
 ## [0.5.0] - 2026-12-10
 
 Capture into graphics buffers, what the compositor spends, and timing that refuses what it cannot vouch

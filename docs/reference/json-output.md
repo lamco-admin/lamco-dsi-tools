@@ -69,6 +69,23 @@ changes), `answered_without_change` (frames did: One that does not wait for a ch
 than two frames were hashed). It is a reading of the counts, and nothing about a compositor is assumed.
 Each of these members is absent when its flag was not given.
 
+On the portal route, the `summary` of `capture probe` and that of `capture observe` have `negotiation`, the
+negotiated format and the buffers as members a script can read without walking the records' typed trees.
+Each is read from a record, and none is a verdict. `spa_format` is SPA's name for the pixel format the last
+`Format` settled on (`BGRx`), `drm_fourcc` and `drm_format` the DRM code SPA's format has in DRM's table,
+which is derived (`XR24`, `DRM_FORMAT_XRGB8888`) and absent for a format the build's table of the eight
+8-bit RGB formats does not hold, and `modifier` the DRM format modifier the format is fixed on in
+hexadecimal, with `modifier_name` when DRM's table names it. `buffer_kind` is the data type of every
+buffer's first data block (`DmaBuf`, `MemFd`) or `mixed`, and `data_types` every type seen in any block of
+any buffer. `data_blocks_per_buffer` lists how many data blocks the buffers had, each count once, and
+`planes` is that count where every block of every buffer is a DMA-BUF and every buffer has as many, since
+PipeWire gives each plane of a DMA-BUF its own data block; it is absent otherwise. `layouts` lists each way
+the data blocks of a buffer were laid out and how many buffers had it (`buffers`, `data_blocks`), with for
+each block its `data_type` (and `data_type_raw`), `chunk_offset` and `chunk_stride`; the chunk's size is
+left out, since it moves with what the frame holds. The text report lists the first four. The member is absent
+when no format was chosen and no buffer arrived. `capture probe`'s summary has it beside the figures it
+had.
+
 On the portal route, the `summary` of `capture probe` has `cursor` when the session asked for the cursor as
 metadata (`--cursor-mode metadata`) or a buffer carried a cursor block: `asked_for` (the cursor mode, by the
 portal's name), `buffers`, `with_metadata` (buffers that carried a cursor metadata block), `with_a_cursor`
@@ -201,7 +218,7 @@ A capture that holds a watch of the display session (`session-state` records) ha
 for a capture with no watch, which says nothing of the session either way.
 
 `overall.state` is the worst state among the functions that were examined, in the order `working`,
-`present`, `absent`, `broken`. It is `null` when no function was examined. `not_examined` and `assumed` count
+`present`, `absent` and `tried_failed` (equal), `broken`. It is `null` when no function was examined. `not_examined` and `assumed` count
 the functions in those two states; they never enter `overall.state`.
 
 `functions` always has eight entries in this order: `session`, `compositor_and_protocols`, `portal`,
@@ -214,6 +231,7 @@ the functions in those two states; they never enter `overall.state`.
 | `absent` | It was looked for and is not there. This is a claim about the desktop and is given only on evidence: A bus name that is neither owned nor listed by D-Bus as activatable, a global the registry does not hold, an interface a running portal does not export. |
 | `broken` | An observation shows a failure. |
 | `not_examined` | Nothing looked, or what looked could not tell. The statements say why: A dissector did not run, the instrument had no display to ask, or a service was not running that D-Bus can start on demand, in which case the reason is "not running; D-Bus can start it on demand; `--wake-portal` has dsisee do so". |
+| `tried_failed` | A route was tried and the instrument could not carry the attempt through: A buffer it had to make for the route (`--buffers dmabuf` of `capture observe`) was not made, at the step and for the reason the statements give. A summary of a build from before 2026-12-15 gave `not_examined` for such a route. It is not a claim about the desktop, raises no finding, and counts in `overall.state` beside `absent` (the same badness). |
 | `assumed` | The only basis is the built-in table. The statement says so and gives the table's stated basis. |
 
 A statement's `records` are indexes into the capture's `records`, counted from zero. Its `dissectors` are
@@ -423,10 +441,30 @@ A figure that cannot be given is absent, and `compositor_process_not_given` or `
 why: One reading only, a value that was not read, two readings of two processes, or a counter that is
 lower at the end. Nothing here is a verdict, and no finding rests on it.
 
+`streams` is present for a capture of a screen cast and lists, for each such capture, how its stream was
+negotiated, read from the records: `source`, `node_id`, `states` (each state the stream entered), `negotiation`
+(as in the `summary` of `dsisee capture observe`), `format_history` (each `Format` the stream was handed, with
+`format`, `width`, `height`, `modifier` where fixed and `modifier_open` where it was still a choice) and
+`renegotiations`, how many times a `Format` changed the pixel format or the size from the one before it, and,
+for a run that held buffers (`--hold-buffers`), `held`: Each release with `held`, `asked`, `hold_for_ms`,
+`held_for_ns`, `none_arrived_for_ns`, `returned_meanwhile` and `why`, as the `buffers_released` record says
+them.
+Fixing the modifier of the format that was offered is not a renegotiation. The text form prints it as a
+`Stream of` part under the rates.
+
 `refused` lists each duration that was asked for and not computed because its two stamps are on different
 clocks: `ext_image_copy.presentation_to_ready`, `wlr_screencopy.presentation_to_ready`,
-`portal_screencast.pts_to_arrival` and `audio.monitor_stream.stream_time_to_arrival`, from the time of a
-buffer's time report to the buffer's arrival.
+`portal_screencast.pts_to_arrival` (unless it is computed, below) and `audio.monitor_stream.stream_time_to_arrival`,
+from the time of a buffer's time report to the buffer's arrival.
+
+`portal_screencast.pts_to_arrival`, a frame's age when the instrument had it, is computed on the check that
+makes two clock names one clock (below), where the capture holds a `presentation_clock` record of the
+portal-screencast dissector whose `clock_id` is the `instrument_clock_id` of the capture's header, on one
+machine and boot. A buffer's `pts` names no clock, so it is read as a time on the clock the compositor named
+for its presentation times, which a producer that stamps buffers with the compositor's presentation time
+satisfies and this figure does not show. A `pts` later than the arrival of its own buffer cannot be on that
+clock, is left out and counted (`left_out`), and a capture that names another clock, names none or is of an
+earlier build is listed under `refused` with why.
 
 One kind of duration with two clock names is computed, in one case. Given the captures of an
 input-to-pixels measurement together, the report holds the figures of `dsitell glass` as

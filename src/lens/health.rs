@@ -46,6 +46,10 @@ pub(crate) enum State {
     Broken,
     /// No dissector looked. The statements say why.
     NotExamined,
+    /// The route was tried and the instrument could not carry the attempt
+    /// through: A buffer it had to make for the route was not made. It says
+    /// nothing against the desktop, and no finding rests on it.
+    TriedFailed,
     /// The only basis is the built-in table.
     Assumed,
 }
@@ -58,6 +62,7 @@ impl State {
             Self::Absent => "absent",
             Self::Broken => "broken",
             Self::NotExamined => "not examined",
+            Self::TriedFailed => "tried and failed",
             Self::Assumed => "assumed",
         }
     }
@@ -71,7 +76,7 @@ impl State {
     pub(crate) fn badness(self) -> u8 {
         match self {
             Self::Broken => 3,
-            Self::Absent => 2,
+            Self::Absent | Self::TriedFailed => 2,
             Self::Present => 1,
             Self::Working | Self::NotExamined | Self::Assumed => 0,
         }
@@ -1333,6 +1338,92 @@ fn unowned_frontend(
     state
 }
 
+/// The portal calls a session dissector made, as the portal function's
+/// statements, for a capture that lists no `portal` dissector. Each is the
+/// session's own record of what it asked the portal and how long the portal
+/// took; none says which interfaces the frontend exports beyond the version
+/// the session read. `None` when no session dissector made a call, which
+/// leaves the portal not examined.
+fn portal_from_sessions(view: &View<'_>, statements: &mut Vec<Statement>) -> Option<State> {
+    let mut made_calls = false;
+    let mut answered = false;
+    for (mechanism, session) in [
+        ("eis", "RemoteDesktop"),
+        (cast_timing::MECHANISM_ID, "ScreenCast"),
+        (INJECT_EIS, "RemoteDesktop"),
+        (INPUT_CAPTURE_MECHANISM, "InputCapture"),
+    ] {
+        let steps: Vec<(usize, &Record)> = view
+            .of(mechanism)
+            .into_iter()
+            .filter(|(_, r)| r.member.starts_with("portal_"))
+            .collect();
+        if steps.is_empty() {
+            continue;
+        }
+        made_calls = true;
+        // A session that ended in a fault shows the calls it made, and the
+        // last of them may be the one the portal refused.
+        let faulted = !view.members(mechanism, "session_fault").is_empty();
+        answered |= !faulted;
+        let timed: Vec<String> = steps
+            .iter()
+            .map(|(_, r)| {
+                let name = r.member.strip_prefix("portal_").unwrap_or(&r.member);
+                match r
+                    .stamp("phase_end")
+                    .zip(r.stamp("phase_start"))
+                    .and_then(|(end, start)| end.value_ns.checked_sub(start.value_ns))
+                {
+                    Some(ns) => format!("{name} {:.1} ms", ns as f64 / 1e6),
+                    None => name.to_owned(),
+                }
+            })
+            .collect();
+        statements.push(Statement::on_records(
+            format!(
+                "the portal frontend {} {} call(s) of the `{mechanism}` {}'s {session} session \
+                 ({}); the capture lists no `portal` dissector, so the interfaces it exports \
+                 were not read",
+                if faulted {
+                    "was called for"
+                } else {
+                    "answered"
+                },
+                steps.len(),
+                kind_of(mechanism),
+                timed.join(", ")
+            ),
+            steps.iter().map(|(index, _)| *index).collect(),
+        ));
+        for (index, record) in view.of(mechanism) {
+            if record.member.ends_with("_version")
+                && let Some(version) = record.field("version").and_then(Native::as_u64)
+            {
+                statements.push(Statement::on_records(
+                    format!("{session} is exported, version {version}"),
+                    vec![index],
+                ));
+            }
+            if record.member == "session_fault" {
+                let kind = text(record, "kind").unwrap_or("failed").replace('_', " ");
+                statements.push(Statement::on_records(
+                    format!(
+                        "the {session} session ended in a fault ({kind}): {}",
+                        text(record, "message").unwrap_or("no message was recorded")
+                    ),
+                    vec![index],
+                ));
+            }
+        }
+    }
+    made_calls.then_some(if answered {
+        State::Working
+    } else {
+        State::NotExamined
+    })
+}
+
 fn assess_portal(view: &View<'_>, portal: &PortalFacts<'_>, raised: &mut Raised) -> FunctionHealth {
     let mut statements = Vec::new();
     if portal.ran
@@ -1342,8 +1433,15 @@ fn assess_portal(view: &View<'_>, portal: &PortalFacts<'_>, raised: &mut Raised)
     }
     statements.extend(started_for_a_session(view, raised));
     let state = if !portal.ran {
-        statements.push(view.why_not("portal"));
-        State::NotExamined
+        // A capture of one command that opens a portal session (`capture
+        // observe`, `eis probe`) lists no `portal` dissector, and still
+        // holds every call it made to the portal and the portal's answers.
+        if let Some(state) = portal_from_sessions(view, &mut statements) {
+            state
+        } else {
+            statements.push(view.why_not("portal"));
+            State::NotExamined
+        }
     } else if let Some((index, false)) = portal.frontend {
         unowned_frontend(portal, index, raised, &mut statements)
     } else if let Some((index, record)) = portal.unread {
@@ -1438,6 +1536,8 @@ fn state_of_routes(routes: &[Route]) -> State {
         State::Working
     } else if any(State::Present) {
         State::Present
+    } else if any(State::TriedFailed) {
+        State::TriedFailed
     } else if !counted.is_empty() && counted.iter().all(|s| *s == State::Absent) {
         State::Absent
     } else if any(State::Assumed) {
@@ -1809,6 +1909,12 @@ fn protocol_route(view: &View<'_>, raised: &mut Raised, spec: &ProtocolRoute) ->
             if let Some(refused) = refused {
                 raised.raise("CAP-014", refused);
                 state = State::Broken;
+            } else if matches!(state, State::NotExamined | State::Present) {
+                // The instrument had no buffer to copy into, so nothing was
+                // asked of the compositor: The route was tried, and the
+                // reason is in the statements above. It is the instrument's
+                // side that fell short, so the route is not called broken.
+                state = State::TriedFailed;
             }
         }
         Looked::FellShort {
@@ -1871,6 +1977,46 @@ fn screen_cast_from_portal(
     }
 }
 
+/// What the stream was negotiated to, and how: The format and the buffers it
+/// settled on, each `Format` it was handed, and its states.
+fn negotiation_statements(
+    view: &View<'_>,
+    cast: &cast_timing::CastTiming,
+    statements: &mut Vec<Statement>,
+) {
+    let mechanism = cast_timing::MECHANISM_ID;
+    let indexes_of = |member: &str| view.indexes_of_member(mechanism, member);
+    let format_records: Vec<usize> = view
+        .members(mechanism, "param_changed")
+        .into_iter()
+        .filter(|(_, r)| r.payload.at(&["id", "name"]).and_then(Native::as_str) == Some("Format"))
+        .map(|(index, _)| index)
+        .collect();
+    if let Some(negotiation) = &cast.negotiation {
+        for line in cast_timing::negotiation_text(negotiation) {
+            statements.push(Statement::on_records(
+                line,
+                format_records
+                    .iter()
+                    .copied()
+                    .chain(indexes_of("buffer"))
+                    .collect(),
+            ));
+        }
+    }
+    for line in cast_timing::held_text(&cast.held) {
+        statements.push(Statement::on_records(line, indexes_of("buffers_released")));
+    }
+    for line in cast_timing::history_text(cast) {
+        let rests_on = if line.starts_with("Stream states") {
+            indexes_of("state_changed")
+        } else {
+            format_records.clone()
+        };
+        statements.push(Statement::on_records(line, rests_on));
+    }
+}
+
 /// What the screen cast dissector's own records show, when it ran: A session
 /// that was started, the streams it was answered with, and whether buffers
 /// came.
@@ -1911,6 +2057,24 @@ fn screen_cast_observed(
         ),
         indexes_of(&["portal_start", "stream"]),
     ));
+
+    // `all` is every modifier the node lists: One that lists none is a
+    // result, since a run that asked for DMA-BUFs then offered none.
+    if cast.modifiers.asked.as_deref() == Some("all") && cast.modifiers.offered.is_empty() {
+        statements.push(Statement::on_records(
+            format!(
+                "--modifiers all found no modifier on the node, so no DMA-BUF format was \
+                 offered{}",
+                cast.modifiers
+                    .note
+                    .as_ref()
+                    .map_or_else(String::new, |note| format!(": {note}"))
+            ),
+            indexes_of(&["stream_connect", "node_param"]),
+        ));
+    }
+
+    negotiation_statements(view, &cast, statements);
 
     if cast.buffers > 0 {
         let share = |part: Option<f64>| part.map_or(0.0, |p| p * 100.0);

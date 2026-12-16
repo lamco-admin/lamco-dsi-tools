@@ -32,6 +32,14 @@ use serde::Serialize;
 use super::soak::{MACHINE_MECHANISM, MACHINE_MEMBER};
 use crate::record::{Native, Record};
 
+/// What a reading's `when` says of a reading taken in a quiet window before
+/// the capture (`dsisee capture observe --quiet-reference`), when nothing was
+/// capturing: The two ends of it. They belong to no run, so the figures of
+/// [`over_window`] leave them out, and [`per_frame`] sets them against the
+/// run's.
+pub(crate) const REFERENCE_START: &str = "reference_start";
+pub(crate) const REFERENCE_END: &str = "reference_end";
+
 /// The states of the first line of `/proc/stat` that together are all of a
 /// processor's time. `guest` and `guest_nice` are left out, since the kernel
 /// counts them inside `user` and `nice` as well.
@@ -225,6 +233,14 @@ fn machine_spent(first: &Record, last: &Record) -> Result<MachineSpent, String> 
     })
 }
 
+/// Whether a reading was taken in the quiet window and not in the run.
+fn is_reference(record: &Record) -> bool {
+    matches!(
+        record.field("when").and_then(Native::as_str),
+        Some(REFERENCE_START | REFERENCE_END)
+    )
+}
+
 /// What a capture's readings of the machine's state say was spent from the
 /// first of them to the last, by arrival. Nothing comes back for a capture
 /// with no reading that has the counters as members, which is one with no
@@ -236,6 +252,7 @@ pub(crate) fn over_window(records: &[Record]) -> Option<Spent> {
         .enumerate()
         .filter(|(_, r)| r.mechanism_id == MACHINE_MECHANISM && r.member == MACHINE_MEMBER)
         .filter(|(_, r)| r.field("cpu_ticks").is_some() || r.field("compositor_process").is_some())
+        .filter(|(_, r)| !is_reference(r))
         .collect();
     readings.sort_by_key(|(_, r)| r.instrument_arrival_ns);
     let (&(first_at, first), &(last_at, last)) = (readings.first()?, readings.last()?);
@@ -315,6 +332,244 @@ pub(crate) fn over_window(records: &[Record]) -> Option<Spent> {
         machine,
         machine_not_given,
     })
+}
+
+/// What the compositor's process spent over one window, between two
+/// readings.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub(crate) struct WindowCost {
+    pub from_record: usize,
+    pub to_record: usize,
+    /// Between the arrival of the two readings, on the instrument's clock.
+    pub elapsed_ns: u64,
+    /// Ticks in user and in system mode together.
+    pub ticks: u64,
+}
+
+/// What the compositor spent for each frame a capture took, set against what
+/// it spends over the same time unasked: The run's ticks, the ticks of a
+/// quiet window before it in which nothing was capturing, and the frames the
+/// run delivered. Every figure is worked out from the counters of the
+/// readings, and a figure that cannot be is absent with why. It is no verdict
+/// and raises no finding.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub(crate) struct FrameCost {
+    /// The frames or buffers the run delivered.
+    pub frames: u64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub run: Option<WindowCost>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reference: Option<WindowCost>,
+    pub clock_ticks_per_second: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub process: Option<NamedProcess>,
+    /// The run's ticks less the quiet window's rate over the run's time. It
+    /// is below zero where the compositor spent less during the run than it
+    /// does unasked, which is what noise looks like and is not rounded away.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub net_ticks: Option<f64>,
+    /// Milliseconds of the compositor's processor time for each frame: The
+    /// run's ticks alone, and the net ticks.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub gross_ms_per_frame: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub net_ms_per_frame: Option<f64>,
+    /// Why a figure is not given, when one is not.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub not_given: Option<String>,
+}
+
+/// The frames a capture delivered: The ready frames of a Wayland capture
+/// protocol, or the buffers of a screen cast. The cursor's own session has
+/// frames of its own, which are not the source's.
+fn frames_delivered(records: &[Record]) -> u64 {
+    let of_protocols: usize = super::frame_timing::PROTOCOLS
+        .iter()
+        .filter(|protocol| protocol.member_prefix.is_empty())
+        .map(|protocol| super::frame_timing::summarize(records, protocol).frames_ready)
+        .sum();
+    (of_protocols + super::cast_timing::summarize(records).buffers) as u64
+}
+
+/// One window of the compositor's process between two readings, with the
+/// pid and start time that say which process it was.
+fn window_cost(
+    from: (usize, &Record),
+    to: (usize, &Record),
+) -> Result<(WindowCost, ProcessSpent, u64), String> {
+    let elapsed_ns =
+        to.1.instrument_arrival_ns
+            .saturating_sub(from.1.instrument_arrival_ns);
+    let process = process_spent(from.1, to.1, None, elapsed_ns)?;
+    let started = counter(from.1, &["compositor_process", "starttime_ticks"])?;
+    Ok((
+        WindowCost {
+            from_record: from.0,
+            to_record: to.0,
+            elapsed_ns,
+            ticks: process.user_ticks + process.system_ticks,
+        },
+        process,
+        started,
+    ))
+}
+
+/// What the compositor spent for each frame the capture took, against a quiet
+/// window taken before it. Nothing for a capture with no quiet window, which
+/// is every capture that was not asked for one.
+pub(crate) fn per_frame(records: &[Record]) -> Option<FrameCost> {
+    let reading = |when: &str, last: bool| {
+        let mut found = records.iter().enumerate().filter(|(_, r)| {
+            r.mechanism_id == MACHINE_MECHANISM
+                && r.member == MACHINE_MEMBER
+                && r.field("when").and_then(Native::as_str) == Some(when)
+        });
+        if last {
+            found.next_back()
+        } else {
+            found.next()
+        }
+    };
+    let reference = (
+        reading(REFERENCE_START, false)?,
+        reading(REFERENCE_END, true)?,
+    );
+    let frames = frames_delivered(records);
+    let mut given = FrameCost {
+        frames,
+        run: None,
+        reference: None,
+        clock_ticks_per_second: None,
+        process: None,
+        net_ticks: None,
+        gross_ms_per_frame: None,
+        net_ms_per_frame: None,
+        not_given: None,
+    };
+    let Some(run) = reading("start", false).zip(reading("end", true)) else {
+        given.not_given =
+            Some("the capture holds no reading of the run's start and end".to_owned());
+        return Some(given);
+    };
+    let figures = (|| {
+        let (quiet, quiet_process, quiet_started) = window_cost(reference.0, reference.1)?;
+        let (ran, ran_process, ran_started) = window_cost(run.0, run.1)?;
+        if (quiet_process.pid, quiet_started) != (ran_process.pid, ran_started) {
+            return Err(format!(
+                "the quiet window and the run are of two processes (pid {} started at tick {}, \
+                 and pid {} started at tick {})",
+                quiet_process.pid, quiet_started, ran_process.pid, ran_started
+            ));
+        }
+        let rate = |record: &Record| {
+            record
+                .field("clock_ticks_per_second")
+                .and_then(Native::as_u64)
+        };
+        let ticks_per_second = rate(reference.0.1)
+            .filter(|first| rate(run.1.1) == Some(*first) && rate(run.0.1) == Some(*first))
+            .filter(|rate| *rate > 0)
+            .ok_or_else(|| {
+                "the tick rate is not the same in every reading, so no seconds are given".to_owned()
+            })?;
+        if quiet.elapsed_ns == 0 || ran.elapsed_ns == 0 {
+            return Err("a window of no length gives no rate".to_owned());
+        }
+        Ok((quiet, ran, ran_process, ticks_per_second))
+    })();
+    match figures {
+        Err(why) => given.not_given = Some(why),
+        Ok((quiet, ran, process, ticks_per_second)) => {
+            let unasked_rate = quiet.ticks as f64 / quiet.elapsed_ns as f64;
+            let net_ticks = ran.ticks as f64 - unasked_rate * ran.elapsed_ns as f64;
+            let per_frame_ms = |ticks: f64| {
+                (frames > 0).then(|| ticks / ticks_per_second as f64 * 1000.0 / frames as f64)
+            };
+            given.gross_ms_per_frame = per_frame_ms(ran.ticks as f64);
+            given.net_ms_per_frame = per_frame_ms(net_ticks);
+            if frames == 0 {
+                given.not_given = Some("the run delivered no frame".to_owned());
+            }
+            given.net_ticks = Some(net_ticks);
+            given.clock_ticks_per_second = Some(ticks_per_second);
+            given.process = Some(NamedProcess {
+                pid: process.pid,
+                comm: process.comm,
+            });
+            given.run = Some(ran);
+            given.reference = Some(quiet);
+        }
+    }
+    Some(given)
+}
+
+impl FrameCost {
+    /// The figures as lines for a person, with the records they rest on.
+    pub(crate) fn to_text(&self) -> String {
+        let mut out = String::new();
+        let (Some(run), Some(quiet)) = (&self.run, &self.reference) else {
+            let _ = writeln!(
+                out,
+                "The compositor's cost per captured frame: Not given: {}",
+                self.not_given
+                    .as_deref()
+                    .unwrap_or("no reason was recorded")
+            );
+            return out;
+        };
+        let rests_on = format!(
+            "[records {}, {}, {}, {}]",
+            quiet.from_record, quiet.to_record, run.from_record, run.to_record
+        );
+        let ticks = |ticks: u64, elapsed_ns: u64| {
+            format!("{ticks} ticks over {:.3} s", elapsed_ns as f64 / 1e9)
+        };
+        let _ = writeln!(
+            out,
+            "The compositor's cost per captured frame, {} frame(s) delivered:",
+            self.frames
+        );
+        let _ = writeln!(
+            out,
+            "  Its process{} spent {} in the run, and {} in the quiet window before it, in which \
+             nothing was capturing  {rests_on}",
+            self.process
+                .as_ref()
+                .map_or_else(String::new, |process| format!(
+                    " (pid {}, `{}`)",
+                    process.pid,
+                    process.comm.as_deref().unwrap_or("name not read")
+                )),
+            ticks(run.ticks, run.elapsed_ns),
+            ticks(quiet.ticks, quiet.elapsed_ns),
+        );
+        match (self.net_ms_per_frame, self.gross_ms_per_frame) {
+            (Some(net), Some(gross)) => {
+                let _ = writeln!(
+                    out,
+                    "  {net:.3} ms for each frame beyond what it spends unasked ({} ticks net), \
+                     {gross:.3} ms for each frame counting all of the run",
+                    self.net_ticks
+                        .map_or_else(|| "?".to_owned(), |net| format!("{net:.1}"))
+                );
+            }
+            _ => {
+                let _ = writeln!(
+                    out,
+                    "  No figure for each frame: {}",
+                    self.not_given
+                        .as_deref()
+                        .unwrap_or("no reason was recorded")
+                );
+            }
+        }
+        out.push_str(
+            "  A tick is a whole count (the tick rate gives its length), so a short run or a \
+             short quiet window is coarse, and a net figure below zero is what the compositor \
+             spends unasked varying, not a negative cost. No figure here is a verdict.\n",
+        );
+        out
+    }
 }
 
 impl Spent {
@@ -853,5 +1108,119 @@ mod tests {
         assert_eq!(process.user_ticks, 1290);
         assert_eq!(process.seconds, None);
         assert!(spent.to_text().contains("no seconds are given"));
+    }
+
+    /// A screen cast's six buffers, with the machine's state read twice in a
+    /// quiet window of two seconds and twice around a run of five, as
+    /// `capture observe --quiet-reference 2` writes them. The compositor's
+    /// process spent 6 ticks (3 a second) in the quiet window and 40 in the
+    /// run.
+    fn with_a_quiet_window() -> Vec<Record> {
+        let mut records = crate::capture::parse(
+            include_str!("../../tests/fixtures/captures/gnome-screencast.json"),
+            "fixture",
+        )
+        .unwrap()
+        .records;
+        let at = |seconds: u64| 1_000_000_000 * seconds;
+        records.extend([
+            reading(REFERENCE_START, at(1), [0, 0, 0, 0, 1000, 500]),
+            reading(REFERENCE_END, at(3), [0, 0, 0, 0, 1004, 502]),
+            reading("start", at(4), [0, 0, 0, 0, 1010, 505]),
+            reading("end", at(9), [0, 0, 0, 0, 1040, 515]),
+        ]);
+        records
+    }
+
+    #[test]
+    fn the_compositors_cost_per_frame_is_the_runs_ticks_less_the_quiet_windows_rate_over_each_frame()
+     {
+        let records = with_a_quiet_window();
+        let given = per_frame(&records).unwrap();
+        assert_eq!(given.frames, 6);
+        assert_eq!(given.not_given, None);
+        let (quiet, run) = (
+            given.reference.as_ref().unwrap(),
+            given.run.as_ref().unwrap(),
+        );
+        assert_eq!((quiet.ticks, quiet.elapsed_ns), (6, 2_000_000_000));
+        assert_eq!((run.ticks, run.elapsed_ns), (40, 5_000_000_000));
+        // 3 ticks a second unasked over 5 seconds is 15 ticks, so 25 are
+        // the capture's: 0.25 s over 6 frames. All 40 are 0.4 s over 6.
+        assert!((given.net_ticks.unwrap() - 25.0).abs() < 1e-9);
+        assert!((given.net_ms_per_frame.unwrap() - 41.666_666).abs() < 1e-3);
+        assert!((given.gross_ms_per_frame.unwrap() - 66.666_666).abs() < 1e-3);
+        assert_eq!(given.process.as_ref().unwrap().pid, 1423);
+        // The quiet window rests on its own records, the run on its own.
+        assert_eq!(
+            (
+                quiet.to_record - quiet.from_record,
+                run.to_record - run.from_record
+            ),
+            (1, 1)
+        );
+        let said = given.to_text();
+        assert!(said.contains("6 frame(s) delivered"), "{said}");
+        assert!(
+            said.contains("41.667 ms for each frame beyond what it spends unasked"),
+            "{said}"
+        );
+        assert!(
+            said.contains("66.667 ms for each frame counting all of the run"),
+            "{said}"
+        );
+
+        // The two readings of the quiet window are no part of the run.
+        let spent = over_window(&records).unwrap();
+        assert_eq!(spent.from.when, "start");
+        assert_eq!(spent.to.when, "end");
+        assert_eq!(spent.compositor_process.unwrap().user_ticks, 30);
+    }
+
+    #[test]
+    fn a_capture_with_no_quiet_window_has_no_cost_per_frame() {
+        let mut records = with_a_quiet_window();
+        records.retain(|record| !is_reference(record));
+        assert_eq!(per_frame(&records), None);
+    }
+
+    #[test]
+    fn two_processes_or_no_frame_give_no_figure_and_say_why() {
+        let mut records = with_a_quiet_window();
+        let last = records.len() - 1;
+        set(
+            &mut records[last],
+            &["compositor_process", "starttime_ticks"],
+            Native::U64(9),
+        );
+        let first = records.len() - 2;
+        set(
+            &mut records[first],
+            &["compositor_process", "starttime_ticks"],
+            Native::U64(9),
+        );
+        let given = per_frame(&records).unwrap();
+        assert!(
+            given
+                .not_given
+                .as_deref()
+                .unwrap()
+                .contains("two processes")
+        );
+        assert_eq!(given.net_ms_per_frame, None);
+        assert!(given.to_text().contains("Not given"));
+
+        let mut none = with_a_quiet_window();
+        none.retain(|record| record.mechanism_id == MACHINE_MECHANISM);
+        let given = per_frame(&none).unwrap();
+        assert_eq!(given.frames, 0);
+        assert_eq!(given.gross_ms_per_frame, None);
+        assert_eq!(given.net_ms_per_frame, None);
+        assert_eq!(
+            given.not_given.as_deref(),
+            Some("the run delivered no frame")
+        );
+        // The ticks are still there to read.
+        assert_eq!(given.run.unwrap().ticks, 40);
     }
 }

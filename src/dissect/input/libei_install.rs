@@ -322,6 +322,7 @@ pub(crate) async fn run_diagnose(
     let sink = CaptureSink {
         json: sink.json || args.format == "json",
         out: sink.out.clone(),
+        shareable: sink.shareable,
     };
     if sink.emit(&capture.with_summary(&summary))? {
         return Ok(());

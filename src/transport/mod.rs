@@ -39,6 +39,8 @@ pub(crate) mod pipewire;
 pub(crate) mod portal_clipboard;
 #[cfg(any(feature = "eis", feature = "capture"))]
 pub(crate) mod portal_session;
+#[cfg(feature = "capture")]
+pub(crate) mod presentation_clock;
 pub(crate) mod program;
 #[cfg(feature = "eis")]
 pub(crate) mod remote_desktop;
