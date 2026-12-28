@@ -335,8 +335,8 @@ where
 ///
 /// An error the bus or the portal answered a call with goes through the one
 /// conversion of `dbus`, whichever of the library's wrappers it arrived in, so
-/// its name and its message are in the fault. The library's own text for such
-/// an error names neither.
+/// its name and its message are in the fault. The library's own text can't be
+/// counted on for that: Before zbus 6.9 it named neither.
 pub(crate) fn fault_of_portal(error: &ashpd::Error, doing: &str) -> Fault {
     use zbus::DBusError;
 
@@ -408,8 +408,6 @@ mod tests {
         let refused = ashpd::Error::Portal(PortalError::ZBus(zbus::Error::FDO(Box::new(
             zbus::fdo::Error::Failed("No streams available".to_owned()),
         ))));
-        // The library's own text names neither the error nor its message.
-        assert!(!refused.to_string().contains("No streams available"));
         let fault = fault_of_portal(&refused, "calling OpenPipeWireRemote");
         assert_eq!(fault.kind, FaultKind::Failed);
         assert_eq!(

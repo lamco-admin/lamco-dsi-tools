@@ -8,6 +8,18 @@ crate changes, so the two need not stay equal.
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-28
+
+This release has one fix, a dependency's. The helper crate `lamco-dmabuf-read` is not changed and stays at
+0.4.3.
+
+### Fixed
+
+- **A message with an unknown header field no longer cuts a program off from the bus**
+  (RUSTSEC-2026-0724). zbus stopped reading its connection for good at such a message. On a dbus-broker 37
+  session bus, one signal from another program ended a running `dsisee portal probe --soak` early, and the
+  report still said it had run its length. zbus is now 6.9.0, which reads past such a field.
+
 ## [0.6.0] - 2026-12-16
 
 A capture file is now created readable by its owner only, which changes a default on purpose. `--out` on

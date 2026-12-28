@@ -330,6 +330,24 @@ loop`.
 These runs read each desktop's state and ran one loop each. They did not capture a screen, read a
 stream, or use the options that release 0.6.0 added to `capture observe`.
 
+The builds of release 0.6.1, made from commit 13da47e of the development tree (the released source differs
+from it only in documents), were run on 2026-12-28 on four virtual machines. The x86_64 `full` build ran
+`dsisee check --out`, `dsitell health` of its capture and the closed loop described above. The 64-bit ARM
+machine is fully emulated, so no time taken there says anything of a real one.
+
+| Desktop | What was run |
+|---|---|
+| Hyprland 0.57.2 (Arch Linux, kernel 7.3.11) | `dsisee check`: 4 findings, all notices or information (the compositor's version command gave no answer, the session's type was `tty`, the portal had not been started, and `/dev/uinput` was not openable by the user). The closed loop over the wlroots virtual keyboard: 10 of 10 steps paired; 0.176 ms at the median and 0.306 ms at the 95th percentile |
+| GNOME Shell 50.1 (Ubuntu 26, kernel 7.0.0-56-generic) | `dsisee check`: 3 findings. The closed loop on the kernel route: 10 of 10 steps paired; 0.222 ms at the median and 0.356 ms at the 95th percentile |
+| KDE Plasma, KWin 6.8.4 (Fedora 44, kernel 7.3.11) | `dsisee check`: 2 findings. The closed loop on the kernel route: 10 of 10 steps paired; 0.227 ms at the median and 0.390 ms at the 95th percentile |
+| GNOME Shell 48.7 (Debian 13, kernel 6.12.118, emulated aarch64) | Both aarch64 builds (`full` and `portable`): `dsisee check --wake-portal`, `dsitell health`, `dsitell bundle`, and a closed loop on the kernel route with a fullscreen witness and a pointer click at the middle of the screen first. Each paired 10 of 10 keys |
+
+On the Hyprland machine, whose session bus is run by dbus-broker 37, another program sent one signal with an
+unknown header field to a running `dsisee portal probe --soak 20s`. The `full` build of 0.6.0 stopped
+watching after 6 seconds, reported that it had run its length and exited 0. The build of 0.6.1 watched for
+the 20 seconds and recorded the name changes that came after the signal. With the same signal without that
+field, both ran the 20 seconds.
+
 The builds for 64-bit ARM (aarch64) of release 0.4.0 were run on 2026-12-04 (UTC) on one desktop: GNOME
 Shell 48.7 on Debian 13, with PipeWire 1.4.2, on a fully emulated machine, so no time taken there says
 anything of a real one.
